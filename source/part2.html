@@ -1,0 +1,81 @@
+/* ===== code blocks ===== */
+const OPS={on:"turn ON",off:"turn OFF",wait:"wait",beep:"play tune",repeat:"repeat",ifon:"if input is ON",ifoff:"if input is OFF",end:"end"};
+let run=null;
+const newRun=()=>({pc:0,out:[0,0,0,0],wait:0,stack:[],in:[false,false]});
+function matchEnd(P,i){let d=0;for(let k=i;k<P.length;k++){const o=P[k].op;if(o==="repeat"||o==="ifon"||o==="ifoff")d++;if(o==="end"&&--d===0)return k}return P.length}
+function step(r,P,dt){
+ if(!P.length)return;
+ if(r.wait>0){r.wait-=dt;if(r.wait>0)return}
+ for(let k=0;k<60;k++){
+  if(r.pc>=P.length){r.pc=0;r.stack=[];return}
+  const b=P[r.pc],at=r.pc++;
+  if(b.op==="on")r.out[b.a]=1;
+  else if(b.op==="off")r.out[b.a]=0;
+  else if(b.op==="wait"){r.wait+=b.a;r.at=at;return}
+  else if(b.op==="beep"){r.tune=true}
+  else if(b.op==="repeat")r.stack.push({t:"r",at:r.pc,n:b.a-1,end:matchEnd(P,at)});
+  else if(b.op==="ifon"||b.op==="ifoff"){if(r.in[b.a]===(b.op==="ifon"))r.stack.push({t:"i",end:matchEnd(P,at)});else r.pc=matchEnd(P,at)+1}
+  else if(b.op==="end"){const s=r.stack[r.stack.length-1];if(s){if(s.t==="r"&&s.n>0){s.n--;r.pc=s.at}else r.stack.pop()}}
+  r.at=at;
+ }
+}
+function codeText(P){let d=1,s="while True:\n";const pin=a=>"D"+(a+1),inp=a=>"IN"+(a+1);
+ P.forEach(b=>{if(b.op==="end"){d=Math.max(1,d-1);return}const pad="    ".repeat(d);
+  if(b.op==="on")s+=pad+pin(b.a)+".on()\n";
+  if(b.op==="off")s+=pad+pin(b.a)+".off()\n";
+  if(b.op==="wait")s+=pad+"sleep("+b.a+")\n";
+  if(b.op==="beep")s+=pad+"play_tune()\n";
+  if(b.op==="repeat"){s+=pad+"for i in range("+b.a+"):\n";d++}
+  if(b.op==="ifon"){s+=pad+"if "+inp(b.a)+".is_on():\n";d++}
+  if(b.op==="ifoff"){s+=pad+"if not "+inp(b.a)+".is_on():\n";d++}
+ });return P.length?s:s+"    pass\n"}
+
+/* ===== jobs ===== */
+/* parts: [type,x,y]  sol: ["index.pin","index.pin"] */
+const has=(ps,t)=>ps.filter(p=>p.type===t);
+const lit=p=>power(p)>.6;
+/* set the controls, solve until settled, read result */
+function trial(set){
+ const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
+ const ev=solve(ps,wires,.05,null);
+ return {ps,bad:ev.length>0,get:t=>has(ps,t),all:t=>{const a=has(ps,t);return a.length>0&&a.every(lit)},none:t=>has(ps,t).every(p=>power(p)<.05)};
+}
+/* run the program for a while with fixed sensors and record the outputs */
+function record(set,secs){
+ const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
+ const r=newRun(),log=[];let bad=false;
+ for(let t=0;t<secs;t+=.05){
+  if(solve(ps,wires,.05,r).length)bad=true;
+  const m=has(ps,"mcu")[0];if(!m||!m.pw)return {log:[],bad,nopower:true};
+  r.in=m.in;step(r,prog,.05);
+  solve(ps,wires,.05,r);
+  const o={};LOADS.forEach(t=>o[t]=has(ps,t).map(p=>power(p)>.35));log.push(o);
+ }
+ return {log,bad};
+}
+const changes=(log,t,i)=>{let c=0;for(let k=1;k<log.length;k++)if(log[k][t][i]!==log[k-1][t][i])c++;return c};
+const ever=(log,t)=>log.some(o=>o[t].some(x=>x));
+const onOff=(ctl,load)=>()=>{const a=trial({[ctl]:false}),b=trial({[ctl]:true});return !a.bad&&!b.bad&&a.none(load)&&b.all(load)};
+const mcuBase=["0.1","1.0"],mcuGnd=["0.0","1.1"];
+const JOBS=[
+ {n:"First light",d:"Make the bulb glow. Tap a pin, then tap another pin to run a wire. Current needs a full loop.",p:[["battery",150,200],["bulb",150,380]],s:[["0.1","1.1"],["1.0","0.0"]],ok:()=>trial({}).all("bulb")},
+ {n:"Porch switch",d:"Wire the switch so it turns the porch light on and off.",p:[["battery",150,180],["switch",300,300],["bulb",150,420]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("switch","bulb")},
+ {n:"Gentle LED",d:"Light the LED without burning it out. Put the resistor in its path. + goes toward battery +.",p:[["battery",150,180],["resistor",300,300],["led",150,420]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","0.0"]],ok:()=>{const a=trial({});return !a.bad&&a.all("led")}},
+ {n:"Ding dong",d:"Ring the doorbell only while the button is held.",p:[["battery",150,180],["button",300,300],["bell",150,420]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("button","bell")},
+ {n:"Two full-bright lamps",d:"Light both bulbs at full brightness. Give each bulb its own loop to the battery. That is called parallel.",p:[["battery",150,160],["bulb",150,320],["bulb",150,460]],s:[["0.1","1.1"],["1.0","0.0"],["0.1","2.1"],["2.0","0.0"]],ok:()=>{const a=trial({});return !a.bad&&a.all("bulb")}},
+ {n:"Share the push",d:"Now wire two bulbs one after the other so both glow dim. That is called series.",p:[["battery",150,160],["bulb",150,320],["bulb",150,460]],s:[["0.1","1.1"],["1.0","2.1"],["2.0","0.0"]],ok:()=>{const b=trial({}).get("bulb");return b.every(p=>power(p)>.3&&power(p)<.7)}},
+ {n:"Fan speed",d:"Make the dimmer knob change the fan speed.",p:[["battery",150,180],["pot",300,300],["motor",150,420]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:()=>{const a=power(trial({v_pot:0}).get("motor")[0]),b=power(trial({v_pot:200}).get("motor")[0]);return a>.8&&b<a-.3}},
+ {n:"Safety first",d:"Put the fuse right after battery +, then run a switch and heater. A fuse protects the whole loop.",p:[["battery",150,160],["fuse",310,250],["switch",310,400],["heater",150,480]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.1"],["3.0","0.0"]],ok:()=>{const a=trial({switch:true});if(a.bad||!a.all("heater"))return false;const f=has(parts,"fuse")[0],bk=parts,wk=wires;parts=bk.filter(p=>p!==f);wires=wk.filter(w=>!w.a.startsWith(f.id+":")&&!w.b.startsWith(f.id+":"));const b=trial({switch:true});parts=bk;wires=wk;return b.none("heater")}},
+ {n:"Night light",d:"Turn the lamp on only when it gets dark.",p:[["battery",150,180],["light",300,300],["bulb",150,420]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("light","bulb")},
+ {n:"Barn door",d:"Open the barn door with the servo when something moves outside.",p:[["battery",150,180],["motion",300,300],["servo",150,420]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("motion","servo")},
+ {n:"Sump pump",d:"Start the pump when water reaches the sensor. Protect it with a fuse.",p:[["battery",150,160],["fuse",310,250],["water",310,400],["pump",150,480]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.1"],["3.0","0.0"]],ok:onOff("water","pump")},
+ {n:"Relay helper",d:"Use a small switch to work the relay coil, and let the relay contacts run the fan from the second battery.",p:[["battery",100,150],["switch",260,130],["relay",230,300],["battery",100,460],["motor",330,460]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","0.0"],["3.1","2.2"],["2.3","4.1"],["4.0","3.0"]],ok:()=>{const a=trial({switch:false}),b=trial({switch:true});const r=b.get("relay")[0];return a.none("motor")&&b.all("motor")&&!b.bad&&r.st.c}},
+ {n:"Transistor tap",d:"Let the water sensor feed a tiny current to the transistor Base (through the resistor). The transistor then runs the buzzer.",p:[["battery",100,200],["water",250,110],["resistor",250,240],["transistor",300,400],["buzzer",100,400]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.0"],["0.1","4.1"],["4.0","3.1"],["3.2","0.0"]],ok:()=>{const a=trial({water:false}),b=trial({water:true});return a.none("buzzer")&&b.all("buzzer")&&Math.abs(b.get("water")[0].I)<.05}},
+ {n:"Slow fade",d:"Wire the button to the LED, then put the capacitor across the LED path so it fades out after you let go. Capacitor + on the + side.",p:[["battery",100,170],["button",300,170],["capacitor",300,310],["resistor",200,450],["led",330,540]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","0.0"],["1.1","3.0"],["3.1","4.0"],["4.1","0.0"]],ok:()=>{const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:p.type==="button"}));for(let i=0;i<40;i++){solve(ps,wires,.05,null);ps.forEach(p=>{if(p.nq!==undefined)p.q=p.nq})}const l=has(ps,"led")[0];if(!lit(l))return false;has(ps,"button")[0].on=false;for(let i=0;i<3;i++){solve(ps,wires,.05,null);ps.forEach(p=>{if(p.nq!==undefined)p.q=p.nq})}return power(l)>.1}},
+ {n:"Sunshine garden",d:"Run the garden pump from the solar panel. Cover the panel and it should stop.",p:[["solar",150,200],["pump",150,400]],s:[["0.1","1.1"],["1.0","0.0"]],ok:()=>{const a=trial({solar:false}),b=trial({solar:true});return power(a.get("pump")[0])>.5&&b.none("pump")}},
+ {n:"Code: blinker",d:"Power the computer from the battery. Wire D1 to the resistor, LED, then GND. In Code, make it blink: on, wait, off, wait.",code:1,p:[["battery",100,180],["mcu",260,300],["resistor",440,190],["led",440,420]],s:[...mcuBase.map((_,i)=>i?["0.0","1.1"]:["0.1","1.0"]),["1.4","2.0"],["2.1","3.0"],["3.1","1.1"]],sol:[{op:"on",a:0},{op:"wait",a:.5},{op:"off",a:0},{op:"wait",a:.5}],ok:()=>{const r=record({},6);return !r.bad&&r.log.length&&changes(r.log,"led",0)>=4}},
+ {n:"Code: traffic light",d:"Three LEDs on D1, D2, D3, each with a resistor. Light only one at a time, taking turns.",code:1,p:[["battery",90,110],["mcu",180,330],["resistor",370,180],["led",500,180],["resistor",370,330],["led",500,330],["resistor",370,480],["led",500,480]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.0"],["2.1","3.0"],["3.1","1.1"],["1.5","4.0"],["4.1","5.0"],["5.1","1.1"],["1.6","6.0"],["6.1","7.0"],["7.1","1.1"]],sol:[0,1,2].flatMap(i=>[{op:"on",a:i},{op:"wait",a:1},{op:"off",a:i}]),ok:()=>{const r=record({},9);if(r.bad||!r.log.length)return false;const seen=[0,0,0];let two=0;r.log.forEach(o=>{const on=o.led;if(on.filter(Boolean).length>1)two++;on.forEach((v,i)=>{if(v)seen[i]=1})});return seen.every(Boolean)&&two<3&&[0,1,2].every(i=>changes(r.log,"led",i)>=2)}},
+ {n:"Code: doorbell tune",d:"Wire a button from 5V to IN1, and the buzzer from D1 to GND. Buzz only when IN1 is on.",code:1,p:[["battery",90,110],["mcu",250,320],["button",90,330],["buzzer",430,320]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.4","3.1"],["3.0","1.1"]],sol:[{op:"off",a:0},{op:"ifon",a:0},{op:"on",a:0},{op:"wait",a:.5},{op:"end"}],ok:()=>{const a=record({button:false},3),b=record({button:true},3);return a.log.length&&!a.bad&&!ever(a.log,"buzzer")&&ever(b.log,"buzzer")}},
+ {n:"Code: smart house",d:"Motion sensor on IN1 runs the bulb on D1. Heat sensor on IN2 runs the fan on D2. Each only when its sensor is on.",code:1,p:[["battery",90,100],["mcu",260,330],["motion",90,310],["temp",90,470],["bulb",450,220],["motor",450,420]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:[{op:"off",a:0},{op:"off",a:1},{op:"ifon",a:0},{op:"on",a:0},{op:"end"},{op:"ifon",a:1},{op:"on",a:1},{op:"end"},{op:"wait",a:.5}],ok:()=>{const q=(m,t)=>record({motion:m,temp:t},3);const a=q(false,false),b=q(true,false),c=q(false,true);return a.log.length&&!ever(a.log,"bulb")&&!ever(a.log,"motor")&&ever(b.log,"bulb")&&!ever(b.log,"motor")&&ever(c.log,"motor")&&!ever(c.log,"bulb")}}
+];
+/* 5V outputs run the bulb and fan a bit softer than a battery does, which is fine */

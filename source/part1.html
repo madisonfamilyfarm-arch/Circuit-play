@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch Circuit</title>
+<meta name="claude:search" content="A hand-sketched electronics wiring and coding game on a whiteboard. Connect batteries, switches, bulbs, sensors, relays and a microcontroller, mount parts in a walkable 3D house, route wires around pipes, ducts and doors, and program it with code blocks. Realistic, sketch, blueprint, chalkboard and neon looks. Also known as a circuit builder or circuit simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sketch Circuit">
+<link rel="icon" href="ICONDATA">
+<link rel="apple-touch-icon" href="ICONDATA">
+<style>
+:root{--panel:#fbf6e8;--note:#fff6b8;--btn:#fff;--paper:#fbfaf5;--ink:#22262e;--blue:#1f5fbf;--red:#c8372d;--green:#22804a;--yel:#ffd84a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Patrick Hand","Comic Neue","Chalkboard SE","Comic Sans MS",cursive;font-size:17px}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;padding:6px 12px;cursor:pointer;box-shadow:2px 2px 0 #0002;white-space:nowrap}
+button:active{transform:translate(1px,1px)}
+button.on{background:var(--yel)}
+#top{display:flex;gap:6px;padding:7px 8px;align-items:center;overflow-x:auto;border-bottom:2px solid var(--ink)}
+#top .sp{flex:1}
+#job{padding:5px 10px;display:flex;gap:8px;align-items:center;border-bottom:2px dashed #0003;min-height:44px}
+#jobtext{flex:1;line-height:1.15;font-size:16px}
+#main{flex:1;position:relative;min-height:0}
+canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#tray{display:flex;gap:6px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:2px solid var(--ink)}
+.part{display:flex;flex-direction:column;align-items:center;padding:2px 4px;min-width:74px;font-size:13px}
+.part canvas{width:64px;height:44px}
+#info{position:absolute;left:8px;right:8px;bottom:8px;max-width:430px;background:var(--btn);border:2px solid var(--ink);border-radius:14px 4px 16px 5px;padding:9px 11px;box-shadow:3px 4px 0 #0002;display:none}
+#info .row{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap;align-items:center}
+#info input{flex:1;min-width:140px}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--yel);border:2px solid var(--ink);border-radius:12px 4px;padding:6px 14px;display:none;width:max-content;max-width:92%;text-align:center;z-index:5}
+.modal{position:fixed;inset:0;background:#2226;display:none;align-items:center;justify-content:center;z-index:10;padding:14px}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:18px 6px 20px 7px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:16px}
+.sheet h2{font-size:25px;margin-bottom:8px}
+.sheet p{margin:7px 0;line-height:1.3}
+.jobs{display:grid;gap:7px;margin:8px 0}
+.jobs button{text-align:left;white-space:normal}
+#code{position:absolute;inset:0;overflow:auto;display:none;padding:10px;background-image:repeating-linear-gradient(transparent,transparent 29px,#1f5fbf22 30px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.blk{display:flex;align-items:center;gap:5px;background:var(--btn);border:2px solid var(--ink);border-radius:8px 3px 10px 3px;padding:4px 6px;margin:4px 0;max-width:520px}
+.blk.run{background:var(--yel)}
+.blk.sel{outline:3px dashed var(--blue)}
+.blk .lab{flex:1;white-space:nowrap}
+.blk button{padding:1px 9px;box-shadow:none}
+.blk select{font:inherit;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper)}
+pre{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--btn);border:2px dashed var(--ink);padding:8px;margin-top:10px;overflow:auto;max-width:520px;-webkit-user-select:text;user-select:text}
+body{background:var(--panel)}
+#top,#job,#tray{background:var(--panel)}
+#top{gap:4px;padding:6px 5px}#top button{padding:4px 7px;font-size:15px}
+#job{flex-wrap:wrap}#jobtext{flex:1 0 100%}#job button{padding:4px 12px}
+#job #bTeach{background:var(--yel)}
+#jobtext b{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:20px;border-bottom:2px solid var(--red)}
+#lbar{display:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:2px solid var(--ink);background:var(--panel)}
+#lcap{background:var(--note);border:1.5px solid #c9b85a;border-radius:6px;box-shadow:2px 3px 0 #0002;padding:7px 10px;font-size:18px;line-height:1.25;height:112px;overflow:auto;transform:rotate(-.3deg)}
+.lrow{display:flex;gap:7px;margin-top:6px;align-items:center;flex-wrap:wrap}.lrow button{padding:4px 12px}
+select{font:inherit;color:var(--ink);border:2px solid var(--ink);border-radius:12px 4px;background:var(--btn);padding:2px 6px}
+.teaching #job,.teaching #bHint{display:none}.teaching #board{pointer-events:none}
+#bWalk{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:var(--yel);display:none}
+#walk{display:none;position:fixed;inset:0;z-index:8;background:#e8f4ff}#wcv{width:100%;height:100%;touch-action:none;display:block}
+#wx{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top))}
+#stick{position:absolute;left:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:110px;height:110px;border:2.5px solid var(--ink);border-radius:50%;background:#fffdf599;touch-action:none;display:flex;align-items:center;justify-content:center}
+#knob{width:48px;height:48px;border-radius:50%;background:var(--yel);border:2px solid var(--ink);pointer-events:none}
+#whint{position:absolute;right:10px;bottom:calc(30px + env(safe-area-inset-bottom));background:var(--note);border:1.5px solid #c9b85a;padding:6px 10px;max-width:55%;font-size:15px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body[data-look=real]{--panel:#23272d;--note:#343a42;--btn:#3a414a;--paper:#2b3036;--ink:#f0ede6;--yel:#e8a93a;--red:#e8a93a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+body[data-look=blueprint]{--panel:#163c78;--note:#1f4f97;--btn:#1d4a8f;--paper:#1d4a8f;--ink:#eaf2ff;--yel:#ffd34d;--red:#ffd34d}
+body[data-look=chalk]{--panel:#22302a;--note:#34463f;--btn:#2b3a34;--paper:#2b3a34;--ink:#f1f0e6;--yel:#f3d774;--red:#f3a08f}
+body[data-look=neon]{--panel:#0a0a16;--note:#17152e;--btn:#14122a;--paper:#0e0d1e;--ink:#c9f6ff;--yel:#3fe8ff;--red:#ff4fd8}
+body[data-look=real] button,body[data-look=real] .sheet,body[data-look=real] #lcap,body[data-look=real] #info,body[data-look=real] .blk{border-radius:9px;border-color:#59626d;transform:none}
+body[data-look=real] #jobtext b{font-family:inherit;font-weight:700;font-size:15px}body[data-look=real] #jobtext{font-size:14px}body[data-look=real] #top button{font-size:12.5px;padding:5px 5px}
+body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
+.lk{display:flex;align-items:center;gap:8px}.lk i{width:26px;height:26px;border:3px solid;border-radius:6px;display:block}
+#bWalk{color:#1c1c1c}#toast{position:fixed;top:calc(64px + env(safe-area-inset-top));z-index:12}
+#walk{--ink:#f3f1ea;--btn:#2b3138ee;--yel:#ffc04a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;background:#a9cbea;-webkit-touch-callout:none}
+#walk[data-look3=sketch]{--ink:#22262e;--btn:#fffdf5f2;--yel:#ffd84a}#walk[data-look3=blueprint]{--btn:#1d4a8fee;--ink:#eaf2ff}#walk[data-look3=chalk]{--btn:#2b3a34f2;--ink:#f1f0e6;--yel:#f3d774}#walk[data-look3=neon]{--btn:#0e0d1ef2;--ink:#c9f6ff;--yel:#3fe8ff}
+#walk[data-look3=sketch],#walk[data-look3=chalk]{font-family:"Patrick Hand",cursive;font-size:16px}
+#walk button{border-radius:9px;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);padding:6px 10px;box-shadow:0 2px 6px #0003;font-size:.95em}
+#walk[data-look3=sketch] button,#walk[data-look3=chalk] button{border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
+#ov3{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#walk #wx{position:static}#walk[style*="block"]~#toast{top:calc(134px + env(safe-area-inset-top))}#top{gap:3px}#top button{padding:4px 6px;font-size:14px}#hud3{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 6px 0;pointer-events:none}#hud3>*{pointer-events:auto}
+.r3{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.r3::-webkit-scrollbar,#tray3::-webkit-scrollbar{display:none}
+#j3{background:var(--btn);margin-top:6px;border-radius:9px;padding:7px 10px;line-height:1.28;max-width:640px;max-height:94px;overflow:auto}#j3 .r3{margin-top:6px}
+#low3{position:absolute;left:0;right:0;bottom:0}
+#bar3{display:none;gap:6px;align-items:center;flex-wrap:wrap;background:var(--btn);margin:0 6px 6px;border-radius:9px;padding:8px 10px;max-width:640px}#bar3 span{flex:1 1 100%;line-height:1.25}#bar3 input{flex:1;min-width:130px}
+#tray3{display:flex;gap:5px;overflow-x:auto;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--btn) 80%,transparent);scrollbar-width:none}
+#tray3 .part{min-width:76px;padding:3px 4px;font-size:11.5px;flex:none}.pic{width:70px;height:42px;overflow:hidden;display:flex;align-items:center;justify-content:center}.pic img{width:144px;height:144px;flex:none;pointer-events:none}.pic img.far{width:66px;height:66px}
+#low3 #stick{position:static;width:96px;height:96px;margin:0 0 8px 12px;background:color-mix(in srgb,var(--btn) 45%,transparent);border-width:2px}#knob{width:42px;height:42px}
+#tl3{display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}#tl3>*{pointer-events:auto}#tr3{display:flex;flex-direction:column;gap:6px;margin:0 8px 8px 0;align-items:flex-end}
+#ov3load{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#23272d;color:#f3f1ea;font-size:20px;z-index:3}
+#cs3{position:absolute;inset:0;display:none;flex-direction:column;background:var(--panel);z-index:4;padding-top:env(safe-area-inset-top);color:var(--ink)}#cs3>button{align-self:flex-start;margin:8px}#code.in3{position:relative;flex:1;inset:auto}
+@media (min-width:800px){#j3{max-height:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top">
+  <button id="bJobs">Jobs</button>
+  <button id="tBoard" class="on">Board</button>
+  <button id="tHouse">House</button>
+  <button id="t3D">3D</button>
+  <button id="tCode">Code</button>
+  <button id="bLook">Look</button>
+  <span class="sp"></span>
+  <button id="bSound">Sound</button>
+  <button id="bHelp">Help</button>
+ </div>
+ <div id="job"><div id="jobtext"></div><button id="bTeach">Teach me</button><button id="bHint">Show me</button><button id="bCheck">Check</button></div>
+ <div id="main">
+  <canvas id="board" class="full"></canvas>
+  <canvas id="house" class="full" style="display:none"></canvas>
+  <div id="code"></div>
+  <button id="bWalk">Build in the 3D house</button>
+  <div id="info"></div>
+  
+ </div>
+ <div id="lbar"><div id="lcap" aria-live="polite"></div><div class="lrow"><button id="lprev">Back</button><button id="lpause">Pause</button><button id="lnext">Next</button><span id="lcount"></span></div><div class="lrow"><label>Voice <select id="lvoice"></select></label><button id="lmute">Voice on</button><button id="lstop">Stop lesson</button></div></div>
+ <div id="tray"></div>
+</div>
+<div id="walk"><canvas id="wcv"></canvas><canvas id="ov3"></canvas>
+<div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="code3">Code</button><button id="look3b">Look</button><button id="say3">Read it</button><button id="wipe3">Start over</button></div>
+<div id="j3"><div id="jt3"></div></div><div class="r3" style="margin-top:6px"><button id="chk3" class="on">Check</button><button id="hint3" class="on">Hint</button><button id="show3">Show me</button><button id="bring3">Bring in my whiteboard</button></div></div>
+<div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
+<div id="cs3"><button id="cx3">Back to the house</button></div><div id="ov3load">Building the house...</div></div>
+<div id="toast"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+"use strict";
+/* ===== sketch pen ===== */
+let seed=1,boil=0;
+const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const reseed=s=>{seed=((s*9301+boil*4999)%2147483646+2147483646)%2147483646+1;rnd();rnd()};
+let pen=null; /* {i,n,p}: strokes draw themselves one after another */
+const part01=()=>{if(!pen)return 1;return Math.max(0,Math.min(1,pen.p*pen.n-pen.i++))};
+const INK="#22262e",BLUE="#1f5fbf",RED="#c8372d",GREEN="#22804a";
+const j=a=>(rnd()-.5)*2*a;
+function line(c,x1,y1,x2,y2,col=INK,w=2,a=1.3){
+ const u=part01();if(!u)return;x2=x1+(x2-x1)*u;y2=y1+(y2-y1)*u;
+ c.strokeStyle=TC(col);c.lineCap="round";
+ for(let k=0;k<2;k++){c.lineWidth=k?w*.5:w;c.beginPath();c.moveTo(x1+j(a),y1+j(a));
+  c.quadraticCurveTo((x1+x2)/2+j(a*2),(y1+y2)/2+j(a*2),x2+j(a),y2+j(a));c.stroke()}
+}
+function poly(c,p,col,w,close,fill){
+ if(fill){c.save();if(pen)c.globalAlpha*=Math.max(0,pen.p*2-1);c.fillStyle=TF(fill);c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.fill();c.restore()}
+ for(let i=0;i<p.length-1;i++)line(c,p[i][0],p[i][1],p[i+1][0],p[i+1][1],col,w);
+ if(close){const a=p[p.length-1];line(c,a[0],a[1],p[0][0],p[0][1],col,w)}
+}
+const rect=(c,x,y,w,h,col,lw,fill)=>poly(c,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],col,lw,true,fill);
+function ell(c,x,y,rx,ry,col=INK,w=2,fill){
+ const u=part01();
+ if(fill){c.save();if(pen)c.globalAlpha*=Math.max(0,pen.p*2-1);c.fillStyle=TF(fill);c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();c.restore()}
+ if(!u)return;
+ c.strokeStyle=TC(col);c.lineWidth=w*.85;
+ for(let k=0;k<2;k++){c.beginPath();const s=rnd()*6;
+  for(let i=0;i<=14*u;i++){const t=s+i/13*6.283,px=x+Math.cos(t)*(rx+j(1.2)),py=y+Math.sin(t)*(ry+j(1.2));i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+}
+const circ=(c,x,y,r,col,w,fill)=>ell(c,x,y,r,r,col,w,fill);
+function txt(c,s,x,y,size=15,col=INK,al="center"){if(pen&&pen.p<.8)return;c.fillStyle=TC(col);c.font=size+'px "Patrick Hand","Chalkboard SE","Comic Sans MS",cursive';c.textAlign=al;c.textBaseline="middle";c.fillText(s,x,y)}
+function glow(c,x,y,r,rgb,a){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+
+/* ===== parts ===== */
+const two=(a="",b="")=>[[-50,0,a],[50,0,b]];
+const T={
+ battery:{n:"Battery 9V",t:two("-","+"),info:"Pushes electricity. It leaves the + end and must get back to the - end."},
+ solar:{n:"Solar panel",t:two("-","+"),info:"Makes electricity from sunlight. Tap it to cover or uncover it.",tog:1},
+ switch:{n:"Switch",t:two(),info:"Tap to flip. Open means the path is broken.",tog:1},
+ button:{n:"Push button",t:two(),info:"Connects only while you hold it.",hold:1},
+ bulb:{n:"Light bulb",t:two(),R:90,info:"A thin wire that glows when current runs through it."},
+ led:{n:"LED",t:two("+","-"),info:"One-way light. Current goes in the + side. Always give it a resistor."},
+ rgb:{n:"Color LED",t:[[-50,-24,"R"],[-50,0,"G"],[-50,24,"B"],[50,0,"-"]],info:"Three little lights in one. Mix red, green and blue. It has resistors built in."},
+ resistor:{n:"Resistor",t:two(),info:"Slows the current down. Bigger number means slower."},
+ pot:{n:"Dimmer knob",t:two(),info:"A resistor you can turn. Tap it, then slide."},
+ motor:{n:"Fan motor",t:two(),R:45,info:"Spins when current flows. Swap the wires and it spins backward."},
+ buzzer:{n:"Buzzer",t:two(),R:200,info:"Makes a buzzing tone."},
+ bell:{n:"Doorbell",t:two(),R:100,info:"Ding dong."},
+ speaker:{n:"Speaker",t:two(),R:80,info:"Turns electricity into sound."},
+ heater:{n:"Heater coil",t:two(),R:60,info:"Gets hot and glows orange."},
+ pump:{n:"Water pump",t:two(),R:50,info:"Moves water. Great for the garden."},
+ servo:{n:"Servo (door)",t:two(),R:100,info:"A motor that swings to a set spot. It opens the barn door."},
+ lock:{n:"Magnet lock",t:two(),R:80,info:"An electromagnet. It holds tight when powered."},
+ fuse:{n:"Fuse",t:two(),info:"A safety link. It melts if too much current tries to get through."},
+ capacitor:{n:"Capacitor",t:two("+","-"),info:"A tiny energy tank. It fills up, then lets it back out."},
+ diode:{n:"Diode",t:two(">",""),info:"A one-way door. Current passes from the left pin to the right."},
+ transistor:{n:"Transistor",t:[[-50,0,"Base"],[50,-30,"C"],[50,30,"E"]],info:"A switch run by electricity. A little current into Base lets C flow to E."},
+ relay:{n:"Relay",t:[[-55,-28,"coil"],[-55,28,"coil"],[55,-28,"sw"],[55,28,"sw"]],info:"Power the coil side and a magnet closes the switch side."},
+ light:{n:"Dark sensor",t:two(),info:"Connects when it gets dark. Tap to cover it.",tog:1},
+ motion:{n:"Motion sensor",t:two(),info:"Connects when something moves. Tap to wave at it.",tog:1},
+ temp:{n:"Heat sensor",t:two(),info:"Connects when it gets hot. Tap to warm it up.",tog:1},
+ water:{n:"Water sensor",t:two(),info:"Connects when water touches it. Tap to splash it.",tog:1},
+ meter:{n:"Meter",t:two(),info:"Put it in the path, like a switch. It shows how much current flows."},
+ mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then write code in the Code tab. The 5V pin also feeds sensors wired to IN1 and IN2."}
+};
+const SRC=["battery","solar"];
+const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock"];
+
+/* ===== state ===== */
+let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
+let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
+let prog=[];
+function mk(type,x,y,extra){return Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{})}
+
+/* ===== solver (node voltages) ===== */
+function solve(ps,ws,dt,run){
+ const key=(p,t)=>p.id+":"+t,par={};
+ const find=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
+ ps.forEach(p=>T[p.type].t.forEach((_,t)=>par[key(p,t)]=key(p,t)));
+ ws.forEach(w=>{const a=find(w.a),b=find(w.b);if(a!==b)par[a]=b});
+ const idx={};let n=0;
+ const N=(p,t)=>{const r=find(key(p,t));if(idx[r]===undefined)idx[r]=n++;return idx[r]};
+ ps.forEach(p=>p.n=T[p.type].t.map((_,t)=>N(p,t)));
+ ps.forEach(p=>{p.st=p.st||{}});
+ let v=new Array(n).fill(0);
+ for(let it=0;it<30;it++){
+  const G=Array.from({length:n},(_,i)=>{const r=new Float64Array(n+1);r[i]=1e-11;return r});
+  const R=(a,b,r)=>{const g=1/r;G[a][a]+=g;G[b][b]+=g;G[a][b]-=g;G[b][a]-=g};
+  /* source of volts e from b up to a, internal resistance r */
+  const S=(a,b,e,r)=>{R(a,b,r);G[a][n]+=e/r;G[b][n]-=e/r};
+  const D=(a,b,on,vf,r)=>on?S(a,b,vf,r):R(a,b,1e7);
+  ps.forEach(p=>{
+   const q=p.n,s=p.st,t=p.type;
+   if(p.dead){return}
+   if(T[t].R)R(q[0],q[1],T[t].R);
+   else if(t==="battery")S(q[1],q[0],9,.5);
+   else if(t==="solar"){if(!p.on)S(q[1],q[0],9,3)}
+   else if(t==="switch"||t==="button"||t==="light"||t==="motion"||t==="temp"||t==="water"){R(q[0],q[1],p.on?.05:1e11)}
+   else if(t==="resistor")R(q[0],q[1],p.val);
+   else if(t==="pot")R(q[0],q[1],p.val+1);
+   else if(t==="fuse")R(q[0],q[1],.1);
+   else if(t==="meter")R(q[0],q[1],.1);
+   else if(t==="led")D(q[0],q[1],s.d,2,15);
+   else if(t==="diode")D(q[0],q[1],s.d,.7,1);
+   else if(t==="rgb"){[0,1,2].forEach(k=>D(q[k],q[3],s["d"+k],2,330))}
+   else if(t==="capacitor"){const C=.004;R(q[0],q[1],dt/C+1);const i=p.q/(dt/C+1);G[q[0]][n]+=i;G[q[1]][n]-=i}
+   else if(t==="transistor"){D(q[0],q[2],s.d,.7,1000);R(q[1],q[2],s.d?2:1e7)}
+   else if(t==="relay"){R(q[0],q[1],150);R(q[2],q[3],s.c?.05:1e11)}
+   else if(t==="mcu"){R(q[0],q[1],2000);R(q[2],q[1],10000);R(q[3],q[1],10000);
+    if(s.pw)[0,1,2,3].forEach(k=>{if(run&&run.out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],run?50:1e7)})}
+  });
+  for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(G[r][c])>Math.abs(G[m][c]))m=r;[G[c],G[m]]=[G[m],G[c]];
+   for(let r=c+1;r<n;r++){const f=G[r][c]/G[c][c];if(f)for(let k=c;k<=n;k++)G[r][k]-=f*G[c][k]}}
+  v=new Array(n).fill(0);
+  for(let r=n-1;r>=0;r--){let s=G[r][n];for(let k=r+1;k<n;k++)s-=G[r][k]*v[k];v[r]=s/G[r][r]}
+  let changed=false;
+  const flip=(s,k,val)=>{if(!!s[k]!==val){s[k]=val;changed=true}};
+  ps.forEach(p=>{const q=p.n,s=p.st,V=(a,b)=>v[q[a]]-v[q[b]];
+   const dio=(k,a,b,vf)=>{const d=V(a,b);if(!s[k]&&d>vf+.001)flip(s,k,true);else if(s[k]&&d<vf-.001)flip(s,k,false)};
+   if(p.type==="led")dio("d",0,1,2);
+   if(p.type==="diode")dio("d",0,1,.7);
+   if(p.type==="rgb")[0,1,2].forEach(k=>dio("d"+k,k,3,2));
+   if(p.type==="transistor")dio("d",0,2,.7);
+   if(p.type==="relay")flip(s,"c",Math.abs(V(0,1))>4);
+   if(p.type==="mcu")flip(s,"pw",V(0,1)>4);
+  });
+  if(!changed)break;
+ }
+ const events=[];
+ ps.forEach(p=>{const q=p.n,s=p.st,t=p.type,V=q.length>1?v[q[0]]-v[q[1]]:0;p.V=V;p.I=0;p.lit=[0,0,0];
+  if(p.dead)return;
+  if(T[t].R)p.I=V/T[t].R;
+  else if(t==="battery")p.I=(9-(v[q[1]]-v[q[0]]))/.5;
+  else if(t==="solar")p.I=p.on?0:(9-(v[q[1]]-v[q[0]]))/3;
+  else if(T[t].tog||T[t].hold)p.I=p.on?V/.05:0;
+  else if(t==="resistor")p.I=V/p.val;
+  else if(t==="pot")p.I=V/(p.val+1);
+  else if(t==="fuse"||t==="meter")p.I=V/.1;
+  else if(t==="led")p.I=s.d?(V-2)/15:0;
+  else if(t==="diode")p.I=s.d?(V-.7):0;
+  else if(t==="rgb")[0,1,2].forEach(k=>p.lit[k]=s["d"+k]?Math.min(1,(v[q[k]]-v[q[3]]-2)/330/.009):0);
+  else if(t==="capacitor"){const C=.004,i=(V-p.q)/(dt/C+1);p.I=i;p.nq=p.q+i*dt/C}
+  else if(t==="relay")p.I=V/150;
+  else if(t==="mcu"){p.pw=s.pw;p.in=[v[q[2]]-v[q[1]]>2.5,v[q[3]]-v[q[1]]>2.5]}
+  if(SRC.includes(t)&&p.I>1.5)events.push([p,"short"]);
+  if(t==="led"&&p.I>.06)events.push([p,"burn"]);
+  if(t==="fuse"&&Math.abs(p.I)>.6)events.push([p,"blow"]);
+ });
+ return events;
+}
+/* how strongly a load is working: 0..1+ */
+function power(p){
+ if(p.dead)return 0;const a=Math.abs(p.I);
+ if(p.type==="led")return a>.001?Math.min(1,a/.015):0;
+ if(p.type==="rgb")return Math.max(...p.lit);
+ const full=9/(T[p.type].R||90),r=a/full;return r<.12?0:r;
+}

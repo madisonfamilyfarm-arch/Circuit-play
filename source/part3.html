@@ -1,0 +1,94 @@
+/* ===== drawing parts ===== */
+function drawPart(c,p,now,tray){
+ if(look2==="real"&&sprReady&&sprite(c,p,now,tray))return;
+ const u=tray||!p.born?1:(now-p.born)/(p.draw||700);if(u<=0)return;
+ if(u<1){c.save();c.globalAlpha=0;pen={i:0,n:1,p:1};paintPart(c,p,now,tray);const n=pen.i;c.restore();pen={i:0,n,p:u};paintPart(c,p,now,tray);pen=null}
+ else paintPart(c,p,now,tray);
+}
+function paintPart(c,p,now,tray){
+ const t=p.type,d=T[t];reseed(p.id*31+7);
+ const pw=tray?0:power(p);
+ c.save();c.translate(p.x,p.y);
+ const lead=(x1,x2)=>line(c,x1,0,x2,0);
+ const leads=(a=24)=>{lead(-50,-a);lead(a,50)};
+ switch(t){
+ case"battery":leads(28);rect(c,-28,-17,52,34,INK,2.2,"#ffe9a8");rect(c,24,-7,6,14);txt(c,"9V",-3,0,17);break;
+ case"solar":leads(32);poly(c,[[-32,18],[-22,-20],[34,-20],[24,18]],INK,2,true,p.on?"#8a8f99":"#9cc4f2");for(let i=-1;i<2;i++)line(c,-12+i*17+5,-20,-12+i*17-5,18,INK,1.2);line(c,-27,-1,29,-1,INK,1.2);if(!p.on){circ(c,-34,-30,6,"#d99a00",2,"#ffd84a")}break;
+ case"switch":leads(20);circ(c,-20,0,4,INK,2,INK);circ(c,20,0,4,INK,2,INK);line(c,-20,0,p.on?20:14,p.on?-3:-24,RED,4);break;
+ case"button":leads(20);circ(c,-18,0,4);circ(c,18,0,4);{const y=p.on?-4:-15;line(c,-22,y,22,y,INK,3);line(c,0,y,0,y-9);rect(c,-12,y-18,24,10,INK,2,RED)}break;
+ case"bulb":if(pw>.02)glow(c,0,-12,30+55*Math.min(1,pw),"255,200,30",Math.min(.95,pw));leads(12);circ(c,0,-14,20,INK,2.2,pw>.5?"#fff3a0":pw>.02?"#fff8d8":"#fff");rect(c,-11,4,22,14,INK,2,"#ccc");poly(c,[[-7,4],[-9,-14],[-3,-8],[3,-18],[9,-12],[7,4]],pw>.05?"#e06a00":INK,1.6);break;
+ case"led":if(pw>.02)glow(c,0,-6,24+40*pw,"255,60,40",pw);leads(14);poly(c,[[-14,14],[14,0],[-14,-14]],INK,2.2,true,pw>.05?"#ff6b55":"#ffd3cc");line(c,15,-14,15,14,INK,3);line(c,0,-18,9,-30,INK,1.5);line(c,10,-14,19,-26,INK,1.5);break;
+ case"rgb":{const l=p.lit||[0,0,0],on=Math.max(...l)>.05,col=`rgb(${90+165*l[0]|0},${90+165*l[1]|0},${90+165*l[2]|0})`;if(on)glow(c,4,0,70,`${l[0]*255|0},${l[1]*255|0},${l[2]*255|0}`,.9);[-24,0,24].forEach((y,i)=>line(c,-50,y,-14,y/2,[RED,GREEN,BLUE][i]));circ(c,4,0,21,INK,2.2,on?col:"#eee");lead(25,50)}break;
+ case"resistor":leads(26);rect(c,-26,-11,52,22,INK,2,"#f0d2a0");{const s=String(p.val),dig=["#222","#7a4a20","#c8372d","#e07b20","#e8c400","#22804a","#1f5fbf","#8a3ab0","#888","#eee"];[s[0],s[1]||"0",String(Math.max(0,s.length-2))].forEach((v,i)=>line(c,-14+i*10,-10,-14+i*10,10,dig[+v],4,.6))}txt(c,p.val+" ohm",0,23,13);break;
+ case"pot":leads(20);circ(c,0,0,21,INK,2.2,"#dfe6ee");{const a=-2.4+p.val/300*4.8-1.57;line(c,0,0,Math.cos(a)*19,Math.sin(a)*19,BLUE,4)}txt(c,p.val+" ohm",0,32,13);break;
+ case"motor":case"pump":leads(24);circ(c,0,0,24,INK,2.2,t==="pump"?"#cfe6ff":"#eee");c.save();c.rotate(p.ang||0);for(let i=0;i<3;i++){c.rotate(2.094);ell(c,11,0,10,5,INK,1.7,t==="pump"?"#5b9ee8":"#aeb8c4")}c.restore();circ(c,0,0,3,INK,2,INK);if(t==="pump"&&pw>.1)for(let i=0;i<3;i++){const k=(now/500+i/3)%1;circ(c,14+k*16,-22-k*14+k*k*20,3,BLUE,1.5,"#8cc4ff")}break;
+ case"buzzer":leads(20);circ(c,0,0,21,INK,2.2,"#555");circ(c,0,0,6,"#fff",1.5);waves(c,pw,now);break;
+ case"bell":{leads(22);const s=pw>.1?Math.sin(now/35)*5:0;c.save();c.rotate(s*.03);poly(c,[[-22,12],[-15,-12],[-5,-21],[5,-21],[15,-12],[22,12]],INK,2.2,true,"#ffd36a");circ(c,s,18,5,INK,2,INK);c.restore();waves(c,pw,now)}break;
+ case"speaker":leads(20);rect(c,-20,-10,13,20,INK,2,"#bbb");poly(c,[[-7,-10],[13,-23],[13,23],[-7,10]],INK,2,true,"#ddd");waves(c,pw,now);break;
+ case"heater":{if(pw>.1)glow(c,0,0,48,"255,120,0",Math.min(.8,pw));leads(30);const q=[[-30,0]];for(let i=0;i<6;i++)q.push([-25+i*10,i%2?15:-15]);q.push([30,0]);poly(c,q,pw>.1?"#e8500c":INK,3)}break;
+ case"servo":{leads(24);rect(c,-24,-14,48,30,INK,2,"#7fb3ff");const a=-(tray?0:(p.ang||0));c.save();c.translate(8,-14);c.rotate(a);line(c,0,0,-32,-4,INK,5);c.restore();circ(c,8,-14,6,INK,2,"#fff")}break;
+ case"lock":leads(20);rect(c,-20,-6,40,28,INK,2,pw>.1?"#ffd84a":"#ddd");{const y=pw>.1?0:-8;poly(c,[[-11,-6],[-11,-22+y],[11,-22+y],[11,-6+y]],INK,4)}break;
+ case"fuse":leads(26);rect(c,-26,-10,52,20,INK,2,"#eaf6ff");rect(c,-26,-10,9,20,INK,2,"#999");rect(c,17,-10,9,20,INK,2,"#999");if(p.dead){line(c,-17,0,-6,6,INK,2);line(c,17,0,7,-5,INK,2)}else line(c,-17,0,17,0,INK,1.5);break;
+ case"capacitor":leads(9);line(c,-9,-20,-9,20,INK,4);line(c,9,-20,9,20,INK,4);{const f=Math.min(1,(p.q||0)/9);if(f>.02){c.fillStyle=TF("#1f5fbf66");c.fillRect(-7,18-36*f,14,36*f)}}break;
+ case"diode":leads(14);poly(c,[[-14,14],[14,0],[-14,-14]],INK,2.2,true,"#555");line(c,15,-15,15,15,INK,3.5);break;
+ case"transistor":circ(c,6,0,27,INK,2.2,p.st&&p.st.d?"#fff3a0":"#fff");lead(-50,-6);line(c,-6,-16,-6,16,INK,4);line(c,-6,-7,26,-22);line(c,26,-22,50,-30);line(c,-6,7,26,22);line(c,26,22,50,30);poly(c,[[13,21],[22,20],[17,12]],INK,2,true,INK);break;
+ case"relay":rect(c,-38,-40,76,80,INK,2.2,"#fdeedd");line(c,-55,-28,-22,-28);line(c,-55,28,-22,28);for(let i=0;i<6;i++)ell(c,-22,-20+i*8,9,4,"#a0561e",1.8);line(c,-22,-28,-22,-22);line(c,-22,24,-22,28);line(c,55,-28,18,-28);line(c,18,-28,18,-14);line(c,55,28,18,28);line(c,18,28,18,12);circ(c,18,12,3);line(c,18,12,p.st&&p.st.c?18:4,-14,RED,3.5);break;
+ case"light":case"motion":case"temp":case"water":{leads(24);rect(c,-24,-22,48,44,INK,2.2,p.on?"#fff1a8":"#fff");
+   if(t==="light"){if(p.on){circ(c,0,0,11,INK,2,"#44506a");circ(c,6,-4,9,"#fff1a8",1,"#fff1a8")}else{circ(c,0,0,8,"#d99a00",2,"#ffd84a");for(let i=0;i<8;i++){const a=i*.785;line(c,Math.cos(a)*11,Math.sin(a)*11,Math.cos(a)*17,Math.sin(a)*17,"#d99a00")}}}
+   if(t==="motion"){circ(c,0,-11,5);line(c,0,-6,0,7);line(c,0,7,-7,17);line(c,0,7,8,16);line(c,0,-2,-9,p.on?-10:5);line(c,0,-2,9,p.on?5*Math.sin(now/90):5)}
+   if(t==="temp"){rect(c,-4,-17,8,24);circ(c,0,11,7,INK,2,RED);line(c,0,8,0,p.on?-13:2,RED,5)}
+   if(t==="water"){poly(c,[[0,-16],[10,3],[6,13],[-6,13],[-10,3]],BLUE,2.4,true,p.on?"#4d9bf0":"#e8f3ff")}
+  }break;
+ case"meter":leads(28);rect(c,-28,-24,56,48,INK,2.2,"#fff");{for(let i=0;i<=6;i++){const a=3.6+i*.37;line(c,Math.cos(a)*19,12+Math.sin(a)*19,Math.cos(a)*24,12+Math.sin(a)*24,INK,1)}const a=3.6+Math.min(1,Math.abs(p.I||0)/.4)*2.22;line(c,0,12,Math.cos(a)*22,12+Math.sin(a)*22,RED,2.5);txt(c,Math.round(Math.abs(p.I||0)*1000)+" mA",0,35,14)}break;
+ case"mcu":rect(c,-58,-80,116,160,INK,2.6,"#bfe6c8");rect(c,-24,-24,48,48,INK,2,"#333");txt(c,"BRAIN",0,0,13,"#fff");rect(c,-14,-80,28,16,INK,2,"#ccc");
+   d.t.forEach((q,i)=>{line(c,q[0],q[1],q[0]<0?-58:58,q[1]);txt(c,q[2],q[0]<0?-40:40,q[1],14)});
+   circ(c,30,-62,5,INK,1.5,p.pw?"#2fe06a":"#667");if(p.pw&&run)[0,1,2,3].forEach(k=>{if(run.out[k])circ(c,58,-60+40*k,7,GREEN,2.5)});break;
+ }
+ if(p.dead&&t!=="fuse"){line(c,-20,-20,20,20,RED,4);line(c,20,-20,-20,20,RED,4);for(let i=0;i<3;i++){const k=(now/900+i/3)%1;circ(c,-8+i*8+Math.sin(k*9)*5,-20-k*34,4+k*7,"#8889",1.5)}}
+ c.restore();
+ if(!tray&&t!=="mcu"){d.t.forEach(q=>{if(q[2])txt(c,q[2],p.x+q[0]*.92,p.y+q[1]-13,q[2].length>2?11:16,q[2]==="+"?RED:INK)})}
+}
+function waves(c,pw,now){if(pw<.1)return;for(let i=0;i<3;i++){const k=(now/600+i/3)%1;c.globalAlpha=1-k;c.strokeStyle=BLUE;c.lineWidth=2.5;c.beginPath();c.arc(8,0,22+k*26,-.8,.8);c.stroke()}c.globalAlpha=1}
+
+/* ===== board view ===== */
+const cv=document.getElementById("board"),ctx=cv.getContext("2d");
+const hv=document.getElementById("house"),htx=hv.getContext("2d");
+let W=0,H=0,dpr=1,cam={x:0,y:0,z:1};
+function resize(){const m=document.getElementById("main");W=m.clientWidth;H=m.clientHeight;dpr=Math.min(2,devicePixelRatio||1);for(const e of[cv,hv]){e.width=W*dpr;e.height=H*dpr}}
+function fit(){resize();if(!parts.length){cam={x:0,y:0,z:Math.min(1,W/500)};return}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;parts.forEach(p=>{const big=p.type==="mcu";x0=Math.min(x0,p.x-(big?90:65));x1=Math.max(x1,p.x+(big?90:65));y0=Math.min(y0,p.y-(big?100:55));y1=Math.max(y1,p.y+(big?100:55))});
+ const z=Math.min(1.5,W/(x1-x0+20),H/(y1-y0+30));cam={z,x:(W-(x0+x1)*z)/2,y:(H-(y0+y1)*z)/2}}
+const pinPos=k=>{const [id,t]=k.split(":").map(Number),p=parts.find(q=>q.id===id);return p?[p.x+T[p.type].t[t][0],p.y+T[p.type].t[t][1]]:null};
+function wireCurve(w){const a=pinPos(w.a),b=pinPos(w.b);if(!a||!b)return null;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),sag=Math.min(60,L*.18);
+ const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+sag;return u=>[(1-u)*(1-u)*a[0]+2*u*(1-u)*mx+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*my+u*u*b[1]]}
+/* current in each wire, from the parts on its net */
+function wireFlow(){
+ const net={};const add=(k,i)=>{net[k]=(net[k]||0)+i};
+ parts.forEach(p=>{if(p.dead||p.type==="mcu")return;const t=p.type;
+  if(t==="transistor"){return}if(t==="rgb")return;
+  let i=p.I;if(t==="relay"){return}
+  const sgn=SRC.includes(t)?[-1,1]:[-1,1];add(p.id+":0",sgn[0]*i);add(p.id+":1",sgn[1]*i)});
+ /* push each pin's surplus along a spanning tree of the wires */
+ const adj={};wires.forEach((w,i)=>{w.I=0;(adj[w.a]=adj[w.a]||[]).push([w.b,i]);(adj[w.b]=adj[w.b]||[]).push([w.a,i])});
+ const seen={};
+ const walk=k=>{seen[k]=1;let s=net[k]||0;for(const [o,i] of adj[k]||[]){if(seen[o])continue;const sub=walk(o);const w=wires[i];w.I=w.a===o?sub:-sub;s+=sub}return s};
+ const srcPins=parts.filter(p=>SRC.includes(p.type)).map(p=>p.id+":1");
+ [...srcPins,...Object.keys(adj)].forEach(k=>{if(!seen[k]&&adj[k])walk(k)});
+}
+const WCOL=["#22262e","#1f5fbf","#c8372d","#22804a","#8a3ab0","#c26a00"];
+function drawBoard(now,dt){
+ ctx.setTransform(dpr,0,0,dpr,0,0);boardBack(ctx,28*cam.z);
+ ctx.translate(cam.x,cam.y);ctx.scale(cam.z,cam.z);
+ if(!parts.length&&!les){const x=(W/2-cam.x)/cam.z,y=(H/2-cam.y)/cam.z;txt(ctx,"Blank whiteboard",x,y-18,30);txt(ctx,"tap a part below to draw it here",x,y+16,18)}
+ wires.forEach((w,i)=>{const f=wireCurve(w);if(!f)return;reseed(i*13+5);
+  const prog=Math.max(0,Math.min(1,(now-w.born)/(w.dur||600))),col=sel===w?"#ff8a00":WCOL[w.col%6];
+  if(!prog)return;if(look2==="real")realWire(ctx,f,WCOL[w.col%6],prog,sel===w);else{let prev=f(0);for(let k=1;k<=12*prog;k++){const q=f(k/12);line(ctx,prev[0],prev[1],q[0],q[1],col,sel===w?5:3,.9);prev=q}}
+  if(Math.abs(w.I)>.002){w.ph=((w.ph||0)+dt*Math.sign(w.I)*Math.min(1.4,.25+Math.abs(w.I)*5))%1;
+   const n=Math.max(2,Math.round(Math.hypot(...[0,1].map(a=>f(1)[a]-f(0)[a]))/34));
+   for(let k=0;k<n;k++){const q=f(((k/n+w.ph)%1+1)%1);ctx.fillStyle=TF("#ffb300");ctx.beginPath();ctx.arc(q[0],q[1],4,0,7);ctx.fill();ctx.strokeStyle=look2==="real"?"#0006":INK;ctx.lineWidth=1;ctx.stroke()}}
+ });
+ parts.forEach(p=>drawPart(ctx,p,now));
+ parts.forEach(p=>T[p.type].t.forEach((q,t)=>{if(p.born&&now<p.born+(p.draw||700)*.8)return;reseed(p.id*7+t);const k=p.id+":"+t,x=p.x+q[0],y=p.y+q[1];if(look2==="real"){const r=pend===k?10:6.5,g=ctx.createRadialGradient(x-2,y-2,.5,x,y,r);g.addColorStop(0,"#fff6d6");g.addColorStop(1,pend===k?"#ff8a00":"#a87a2a");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle="#0007";ctx.lineWidth=1;ctx.stroke();const n=T[p.type].t[t][2];if(n&&p.type!=="mcu"){ctx.shadowColor="#000";ctx.shadowBlur=4;txt(ctx,n,x+(q[0]<0?-1:1)*(n.length>1?20:15),y,n.length>2?12:16,n==="+"?"#ff9c8a":"#fff");ctx.shadowBlur=0}return}circ(ctx,x,y,pend===k?11:6.5,pend===k?"#ff8a00":INK,2,pend===k?"#ffd84a":"#fff")}));
+ drawMark(ctx,now);
+ if(pend&&drag&&drag.kind==="wire"&&drag.moved){const a=pinPos(pend);line(ctx,a[0],a[1],drag.wx,drag.wy,"#ff8a00",3)}
+}
