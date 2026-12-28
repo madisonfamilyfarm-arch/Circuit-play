@@ -1,5 +1,7 @@
 /* ===== the 3D house: walk, mount parts, run wires around real obstacles ===== */
-let H3=null,hDone={};try{const n=localStorage.getItem("sc-h3d2");if(n)hDone=JSON.parse(n);else{const o=JSON.parse(localStorage.getItem("sc-h3done")||"{}");/* a mission was added in second place */for(const k in o)hDone[+k?+k+1:0]=o[k]}}catch(e){}
+let H3=null,hDone={};/* stars are kept by mission name, so adding missions never mixes them up */
+try{const n=localStorage.getItem("sc-h3d3"),at=nm=>HJ.findIndex(q=>q.n===nm);let N={};if(n)N=JSON.parse(n);else{const L2=HJ.map(q=>q.n).filter(q=>q!=="Bridge both ways"),L1=L2.filter(q=>q!=="Locked front door"),d2=localStorage.getItem("sc-h3d2"),o=JSON.parse(d2||localStorage.getItem("sc-h3done")||"{}"),L=d2?L2:L1;for(const k in o)if(L[k])N[L[k]]=o[k]}for(const k in N)if(at(k)>=0)hDone[at(k)]=N[k]}catch(e){}
+const saveStars=()=>{const N={};for(const k in hDone)N[HJ[k].n]=hDone[k];try{localStorage.setItem("sc-h3d3",JSON.stringify(N))}catch(e){}};
 function loadBabylon(){return window.BABYLON?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
 /* solid things: [x0,y0,z0,x1,y1,z1], tag, walk = blocks you, surf = parts can mount on it */
 const SOL=[];let ROOMSET=[];
@@ -40,12 +42,12 @@ function buildNav(){
 /* places people walk: steps, paths and the barn floor. Wires stay off them when there is any other way */
 const WALKS=[[-2.1,.05,-6.5,-5.2],[-1.8,-.2,-15,-6.4],[4.2,5.8,5.2,6.3],[5.75,6.6,5.3,6.2],[6.6,7.6,.2,6.2],[7.6,9.2,.2,1.4],[10.4,11.7,.2,1.4],[11.6,18.4,-2.6,4.2]];
 const trip=m=>m.n[1]<=0?1:m.p[1]>0?14:WALKS.some(w=>m.p[0]>w[0]&&m.p[0]<w[1]&&m.p[2]>w[2]&&m.p[2]<w[3])?14:1.5;
-function autoWire(A,C){if(!NAV)buildNav();const{nodes,link}=NAV,PB=parts.filter(p=>p.pos&&p.nrm);
+function autoWire(A,C){if(!NAV)buildNav();const{nodes,link}=NAV,PB=parts.filter(p=>p.pos&&p.nrm),US=new Set(),uk=p=>p.map(v=>Math.round(v*10)).join();if(H3||wires.length)wires.forEach(w=>{const P=w.P||[];for(let i=0;i+1<P.length;i++){const L=V3.dist(P[i].p,P[i+1].p),n=Math.ceil(L/.1)||1;for(let k=0;k<=n;k++)US.add(uk(P[i].p.map((v,m)=>v+(P[i+1].p[m]-v)*k/n)))}});
  const near=E=>{const a=axisOf(E.n),r=[];nodes.forEach((q,k)=>{if(q.n[a]===E.n[a]&&Math.abs(q.p[a]-E.p[a])<.03){const d=V3.dist(q.p,E.p);if(d<.42&&!segHit(E.p,q.p))r.push([k,d])}});r.sort((x,y)=>x[1]-y[1]);/* leave a screw outward, not across the face of a part */const c=r.filter(([k])=>!PB.some(p=>V3.dist(p.pos,nodes[k].p)<.17));return(c.length?c:r).slice(0,9)};
  const s=near(A),g=new Map(near(C));if(!s.length||!g.size)return null;
  const D=new Map(),from=new Map(),heap=[];const push=(f,k)=>{heap.push([f,k]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}},pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[i][0]<=heap[c][0])break;[heap[i],heap[c]]=[heap[c],heap[i]];i=c}}return t};
  const H=k=>V3.dist(nodes[k].p,C.p)*.98;s.forEach(([k,d])=>{D.set(k,d*1.3);push(d*1.3+H(k),k)});const shut=new Set();let end=null;
- while(heap.length){const[,k]=pop();if(shut.has(k))continue;shut.add(k);if(g.has(k)){end=k;break}const q=nodes[k],fr=from.get(k);for(const[h,w,via]of link(q)){if(shut.has(h))continue;let c=w;const m=nodes[h];c*=trip(m);if(PB.some(p=>p.nrm.join()===m.n.join()&&V3.dist(p.pos,m.p)<.17))c+=.5;if(fr&&!via&&!fr.via){const a=nodes[fr.k];if(Math.abs((m.p[0]-q.p[0])-(q.p[0]-a.p[0]))+Math.abs((m.p[1]-q.p[1])-(q.p[1]-a.p[1]))+Math.abs((m.p[2]-q.p[2])-(q.p[2]-a.p[2]))>.01)c+=.12}
+ while(heap.length){const[,k]=pop();if(shut.has(k))continue;shut.add(k);if(g.has(k)){end=k;break}const q=nodes[k],fr=from.get(k);for(const[h,w,via]of link(q)){if(shut.has(h))continue;let c=w;const m=nodes[h];c*=trip(m);if(PB.some(p=>p.nrm.join()===m.n.join()&&V3.dist(p.pos,m.p)<.17))c+=.5;if(US.has(uk(m.p)))c+=.3;if(fr&&!via&&!fr.via){const a=nodes[fr.k];if(Math.abs((m.p[0]-q.p[0])-(q.p[0]-a.p[0]))+Math.abs((m.p[1]-q.p[1])-(q.p[1]-a.p[1]))+Math.abs((m.p[2]-q.p[2])-(q.p[2]-a.p[2]))>.01)c+=.12}
    const n=D.get(k)+c;if(n<(D.get(h)??1e9)){D.set(h,n);from.set(h,{k,via});push(n+H(h),h)}}}
  if(end===null)return null;const steps=[];for(let k=end;k!==undefined;){const f=from.get(k);steps.unshift({k,via:f&&f.via});k=f?f.k:undefined}
  let P=[A];const holes=[];steps.forEach((st,i)=>{const q=nodes[st.k];if(st.via==="hole"){const a=nodes[steps[i-1].k];holes.push({a:{p:a.p,n:a.n},b:{p:q.p,n:q.n}});P.push({p:a.p,n:a.n,h:1},{p:q.p,n:q.n,h:1})}else if(st.via)P.push(...st.via.slice(1));else P.push({p:q.p,n:q.n})});P.push(C);
@@ -327,7 +329,7 @@ function start3D(job){
   const off=(k,q)=>V3.dist(pinOf(k).p,q.p)>.03,todo=wires.filter(w=>w.a.startsWith(id)||w.b.startsWith(id)),old=todo.map(w=>w.P),touch=q=>old.some(P=>P.some((e,i)=>{if(!i)return false;const a=P[i-1].p,b=e.p,L=V3.dist(a,b);return Math.abs(V3.dist(a,q.p)+V3.dist(q.p,b)-L)<.02}));
   /* wires that were joined onto the middle of one of those come too */
   wires.forEach(w=>{if(!todo.includes(w)&&(off(w.a,w.P[0])&&touch(w.P[0])||off(w.b,w.P[w.P.length-1])&&touch(w.P[w.P.length-1])))todo.push(w)});
-  todo.forEach((w,i)=>{killWire(w);w.P=routeTo(pinOf(w.a),pinOf(w.b),1);w.auto=1;w.sm=null;growWire(w,i*120)});
+  todo.forEach((w,i)=>{killWire(w);w.P=w.P.slice(0,1);w.P=routeTo(pinOf(w.a),pinOf(w.b),1);w.auto=1;w.sm=null;growWire(w,i*120)});
   holes=holes.filter(h=>{if(!busy.has(key(h))||uses(h))return true;h.m.forEach(m=>m.dispose());return false});return holes.filter(h=>!had.has(key(h))).length}
  function turn(p){const was=p.rot||0;for(let i=1;i<4;i++){p.rot=(was+i)%4;if(!fits(p))break}show(p);rewire(p);ping(420,0,.06,"square",.07);saveH()}
  /* choose the far end from a list, then the finder routes it */
@@ -341,7 +343,7 @@ function start3D(job){
   if(!ok){toast(J.code?"Not yet. Check the wires, then the code.":"Not yet. Follow the loop from battery + all the way home to -.",3600);return}
   [523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(HWIN);toast(HWIN,3000);const j=ji;later(()=>{if(H3&&ji===j&&J)finish(HWIN)})}
  function finish(line){
-  const L=wires.reduce((s,w)=>s+wlen(w.P),0),P=par(),st=helped?1:2+(L<=P?1:0);hDone[ji]=Math.max(hDone[ji]||0,st);try{localStorage.setItem("sc-h3d2",JSON.stringify(hDone))}catch(e){}
+  const L=wires.reduce((s,w)=>s+wlen(w.P),0),P=par(),st=helped?1:2+(L<=P?1:0);hDone[ji]=Math.max(hDone[ji]||0,st);saveStars();
   const star=on=>`<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="${on?"#ffc93a":"none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,last=ji===NTR-1,nx=last?null:ji+1<HJ.length?ji+1:null;
   modal(`<h2>${J.q?J.n+": done!":"It works!"}</h2>${J.q?`<p>${line}</p>`:""}<p>${[1,2,3].map(i=>star(i<=st)).join("")}</p><p>${helped?"Do it without Show me for more stars.":"You worked it out yourself."} You used ${L.toFixed(1)} m of wire${L<=P?", nice and short.":`. Under ${P.toFixed(1)} m earns a star.`}</p><p><button id="nx3">${nx===null?"Build freely":J.q?"Next mission":"Next job"}</button> <button id="sy3">Stay here</button></p>`);
   $("nx3").onclick=()=>{close_();loadH(nx)};$("sy3").onclick=close_}
