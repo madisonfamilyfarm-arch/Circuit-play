@@ -81,7 +81,7 @@ function buildPart(B,sc,M,type,p,flat){
  const T0=T[type].t.map(q=>[q[0]*G3,-q[1]*G3]);
  const big=type==="mcu";
  /* mounting base with brass screw terminals */
- const by=type==="relay"?.36:type==="rgb"||type==="transistor"?.32:.2,bw=big?.52:Math.max(...T0.map(q=>Math.abs(q[0])))*2-.05;
+ const by=type==="relay"?.36:type==="rgb"||type==="transistor"?.32:type==="sw3"||type==="sw4"?.27:.2,bw=big?.52:Math.max(...T0.map(q=>Math.abs(q[0])))*2-.05;
  if(big)rb(0,0,.012,.5,.7,.014,"pcb",.004);else if(!p.mini)rb(0,0,.01,bw,by,.018,"base",.008);
  (p.mini?[]:T0).forEach((q,i)=>{const s=Math.sign(q[0]);rb(q[0]-s*.028,q[1],.022,.075,.03,.012,"brass",.003);cy("o",q[0],q[1],.03,.036,.022,"brass");cy("o",q[0],q[1],.043,.024,.006,"steel");rb(q[0],q[1],.0465,.019,.004,.003,"black",.001);
   const n=T[type].t[i][2];if(n&&!big)label(n,q[0]*.80,q[1]+(n.length>2?-.032:.034),.0205,n.length>2?.075:.04,.03,n==="+"?"#ff7a66":"#f4f4f0",n.length>2?70:110);if(big)label(n,q[0]*.62,q[1],.0205,.1,.036,"#fff",74)});
@@ -91,6 +91,8 @@ function buildPart(B,sc,M,type,p,flat){
  case"battery":rb(-.012,0,.052,.2,.12,.066,"black",.01);rb(-.055,0,.0525,.105,.1215,.067,"copper",.01);cy("x",.1,.03,.055,.036,.016,"steel");cy("x",.1,-.03,.055,.03,.018,"steel",null,undefined,6);label("9V",.036,0,.0865,.08,.07,"#f2c14a",130);label("+    -",-.055,.02,.0865,.09,.05,"#1b1d20",90);break;
  case"solar":rb(0,0,.035,.3,.24,.02,"steel",.004);rb(0,0,.044,.28,.22,.008,"solar",.002);for(let i=1;i<4;i++)rb(-.14+i*.07,0,.0485,.003,.22,.001,"steel",.0004);for(let i=1;i<5;i++)rb(0,-.11+i*.044,.0485,.28,.0015,.001,"steel",.0004);
   {const c=rb(0,0,.056,.3,.24,.008,"cush",.003,root);upd=()=>c.setEnabled(!!p.on)}break;
+ case"sw3":case"sw4":rb(0,0,.026,.125,.2,.012,"white",.005);rb(0,0,.033,.05,.09,.006,"cream",.002);for(const s of[-1,1])cy("o",0,s*.075,.0325,.011,.003,"steel");label(type==="sw3"?"3":"4",0,-.056,.034,.03,.02,"#6a6f76",120);
+  {const m=own("tr","#5a4a20"),L=type==="sw3"?[[.052,T0[1][1]],[.052,T0[2][1]]]:[];const dots=L.map((q,i)=>{const k=own("td"+i,"#4a4438");cy("o",.05,q[1]*.62,.034,.009,.004,k,root);return k});const n=node(0,0,.032);rb(0,0,.014,.042,.076,.02,"white",.005,n);upd=()=>{n.rotation.x=(p.on?1:-1)*.24;dots.forEach((k,i)=>{const v=(p.on?1:0)===i?1:0;k.emissiveColor.set(2.2*v,1.3*v,.1*v)})}}break;
  case"switch":rb(0,0,.026,.115,.16,.012,"white",.005);rb(0,0,.033,.042,.07,.006,"cream",.002);for(const s of[-1,1])cy("o",0,s*.058,.0325,.011,.003,"steel");
   {const n=node(0,0,.032);rb(0,0,.014,.034,.058,.02,"white",.005,n);upd=()=>n.rotation.x=(p.on?1:-1)*.24}break;
 case"detonator":{rb(0,0,.032,.2,.17,.03,"yellow",.008);for(let i=-3;i<4;i++){const s=rb(i*.028,-.074,.0475,.012,.016,.002,"black",.0005);s.rotation.z=.5}rb(0,.005,.049,.1,.13,.008,"black",.004);cy("o",.078,.055,.05,.014,.006,"steel");const n=node(0,.01,.053);rb(0,0,.012,.07,.15,.026,"dgrey",.01,n);cy("o",0,.03,.028,.044,.008,"steel",n);const b=cy("o",0,.03,.036,.034,.014,"red",n);for(let i=0;i<3;i++)rb(0,-.018-i*.014,.026,.036,.005,.003,"black",.001,n);cy("y",.024,.115,.012,.007,.09,"steel",n);sp(.024,.162,.012,.012,"steel",n);const lm=own("dl","#331111"),l=cy("o",.078,-.03,.05,.013,.006,lm,root);upd=()=>{n.setEnabled(!p.grab);b.position.z=p.on?-.031:-.036;const k=p.on?3:p.grab?.5+.5*Math.sin(performance.now()/260):0;lm.emissiveColor.set(k,k*.08,k*.05)}}break;

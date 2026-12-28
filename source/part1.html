@@ -176,6 +176,8 @@ const T={
  battery:{n:"Battery 9V",t:two("-","+"),info:"Pushes electricity. It leaves the + end and must get back to the - end."},
  solar:{n:"Solar panel",t:two("-","+"),info:"Makes electricity from sunlight. Tap it to cover or uncover it.",tog:1},
  switch:{n:"Switch",t:two(),info:"Tap to flip. Open means the path is broken.",tog:1},
+ sw3:{n:"3-way switch",t:[[-50,0,"COM"],[50,-22,"1"],[50,22,"2"]],info:"Also called a two-way switch. COM is always joined to 1 or to 2, never both. Use a pair to run one light from two places.",tog:1},
+ sw4:{n:"4-way switch",t:[[-50,-22,"A"],[-50,22,"B"],[50,-22,"C"],[50,22,"D"]],info:"Goes in the middle, between two 3-way switches. It goes straight across, or it crosses the wires over.",tog:1},
  button:{n:"Push button",t:two(),info:"Connects only while you hold it.",hold:1},
  detonator:{n:"Detonator",t:two(),info:"A wireless switch. Wire it into a loop, grab the remote, stand back, and press the red button.",hold:1},
  bulb:{n:"Light bulb",t:two(),R:90,info:"A thin wire that glows when current runs through it."},
@@ -235,6 +237,8 @@ function solve(ps,ws,dt,run){
    if(T[t].R)R(q[0],q[1],T[t].R);
    else if(t==="battery")S(q[1],q[0],9,.5);
    else if(t==="solar"){if(!p.on)S(q[1],q[0],9,3)}
+   else if(t==="sw3"){R(q[0],q[p.on?2:1],.05);R(q[0],q[p.on?1:2],1e11)}
+   else if(t==="sw4"){R(q[0],q[p.on?3:2],.05);R(q[1],q[p.on?2:3],.05);R(q[0],q[1],1e11)}
    else if(t==="switch"||t==="button"||t==="detonator"||t==="light"||t==="motion"||t==="temp"||t==="water"){R(q[0],q[1],p.on?.05:1e11)}
    else if(t==="resistor")R(q[0],q[1],p.val);
    else if(t==="pot")R(q[0],q[1],p.val+1);
@@ -272,6 +276,8 @@ function solve(ps,ws,dt,run){
   if(T[t].R)p.I=V/T[t].R;
   else if(t==="battery")p.I=(9-(v[q[1]]-v[q[0]]))/.5;
   else if(t==="solar")p.I=p.on?0:(9-(v[q[1]]-v[q[0]]))/3;
+  else if(t==="sw3")p.I=(v[q[0]]-v[q[p.on?2:1]])/.05;
+  else if(t==="sw4"){p.I=(v[q[0]]-v[q[p.on?3:2]])/.05;p.I2=(v[q[1]]-v[q[p.on?2:3]])/.05}
   else if(T[t].tog||T[t].hold)p.I=p.on?V/.05:0;
   else if(t==="resistor")p.I=V/p.val;
   else if(t==="pot")p.I=V/(p.val+1);

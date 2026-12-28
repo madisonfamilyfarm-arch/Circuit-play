@@ -67,7 +67,7 @@ function showInfo(){
  $("iX").onclick=()=>{sel=null;showInfo()};
  $("iDel").onclick=()=>{if(sel.type){const id=sel.id+":";parts=parts.filter(q=>q!==sel);wires=wires.filter(w=>!w.a.startsWith(id)&&!w.b.startsWith(id))}else wires=wires.filter(w=>w!==sel);sel=null;showInfo()};
  if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;if(sel.sub)sel.sub.forEach(s=>s.dead=false);sel.born=performance.now();showInfo()};
- if($("iTurn"))$("iTurn").onclick=()=>{sel.rot=((sel.rot||0)+1)%4};e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(sel.sub[+b.dataset.sub]));
+ if($("iTurn"))$("iTurn").onclick=()=>{sel.rot=sel.rot>=4?4+(sel.rot-3)%4:((sel.rot||0)+1)%4};e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(sel.sub[+b.dataset.sub]));
  if($("iPot"))$("iPot").oninput=ev=>sel.val=+ev.target.value;
  e.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.val=+b.dataset.v;showInfo()});
 }
@@ -145,13 +145,13 @@ function load(i){
  save();level=i;sel=pend=null;run=newRun();cur=-1;
  if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
   $("jobtext").innerHTML="<b>Free whiteboard.</b> Build anything you like.";}
- else{const J=JOBS[i];parts=J.p.map(([t,x,y],k)=>mk(t,x,y,{born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
+ else{const J=JOBS[i];parts=J.p.map(([t,x,y,rot],k)=>mk(t,x,y,{rot,born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
  $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";
  setView("board");fit();
 }
 $("bHint").onclick=()=>{const J=JOBS[level];
  /* put the job's own parts back, then draw the answer */
- parts=J.p.map(([t,x,y])=>mk(t,x,y,{born:0}));const now=performance.now();
+ parts=J.p.map(([t,x,y,rot])=>mk(t,x,y,{rot,born:0}));const now=performance.now();
  wires=J.s.map(([a,b],k)=>{const f=s=>{const [i,t]=s.split(".").map(Number);return parts[i].id+":"+t};return{a:f(a),b:f(b),born:now+k*700,col:k,I:0}});
  if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}
  sel=pend=null;setView("board");fit();toast(J.code?"Wires are drawing. The code is filled in too.":"Watch the wires draw, then try it.")};

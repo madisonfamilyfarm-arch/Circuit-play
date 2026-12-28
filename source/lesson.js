@@ -31,7 +31,7 @@ function startLesson(){
  parts=[];wires=[];sel=pend=null;prog=J.sol?J.sol.map(b=>({...b})):[];run=newRun();
  /* unlock sound inside this tap */
  player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";player.play().catch(()=>{});
- const slots=J.p.map(([t,x,y])=>mk(t,x,y,{born:1e15}));
+ const slots=J.p.map(([t,x,y,rot])=>mk(t,x,y,{rot,born:1e15}));
  les={i:level,S:buildSteps(level),n:-1,slots,paused:false,mark:null};
  setView("board");$("lbar").style.display="block";$("tray").style.display="none";document.body.classList.add("teaching");resize();
  getPack(voice);stepLesson(0);
@@ -62,7 +62,7 @@ function speakStep(){const n=les.n,started=performance.now(),s=les.S[n];
 function endLesson(tryIt){
  if(!les)return;hush();say.n++;const J=JOBS[les.i];les=null;
  $("lbar").style.display="none";$("tray").style.display="flex";document.body.classList.remove("teaching");
- parts=J.p.map(([t,x,y])=>mk(t,x,y,{born:0}));wires=[];run=newRun();if(!J.code)prog=[];
+ parts=J.p.map(([t,x,y,rot])=>mk(t,x,y,{rot,born:0}));wires=[];run=newRun();if(!J.code)prog=[];
  resize();setView("board");fit();if(tryIt)toast("Your turn. Wire it up, then press Check.");
 }
 /* smooth camera and the hand-drawn circle */
