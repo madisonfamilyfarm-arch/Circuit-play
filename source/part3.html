@@ -17,6 +17,7 @@ function paintPart(c,p,now,tray){
  case"battery":leads(28);rect(c,-28,-17,52,34,INK,2.2,"#ffe9a8");rect(c,24,-7,6,14);txt(c,"9V",-3,0,17);break;
  case"solar":leads(32);poly(c,[[-32,18],[-22,-20],[34,-20],[24,18]],INK,2,true,p.on?"#8a8f99":"#9cc4f2");for(let i=-1;i<2;i++)line(c,-12+i*17+5,-20,-12+i*17-5,18,INK,1.2);line(c,-27,-1,29,-1,INK,1.2);if(!p.on){circ(c,-34,-30,6,"#d99a00",2,"#ffd84a")}break;
  case"switch":leads(20);circ(c,-20,0,4,INK,2,INK);circ(c,20,0,4,INK,2,INK);line(c,-20,0,p.on?20:14,p.on?-3:-24,RED,4);break;
+ case"detonator":leads(24);rect(c,-24,-18,48,36,INK,2.2,"#ffd34d");rect(c,-9,-26,18,38,INK,2,"#3a3f47");circ(c,0,-10,6,INK,2,p.on?"#ff6b55":RED);line(c,6,-26,12,-42,INK,2);circ(c,12,-43,2);if(p.on)for(let i=0;i<2;i++){c.strokeStyle=TC(RED);c.lineWidth=2;c.beginPath();c.arc(12,-43,8+i*7,-1.9,.3);c.stroke()}break;
  case"button":leads(20);circ(c,-18,0,4);circ(c,18,0,4);{const y=p.on?-4:-15;line(c,-22,y,22,y,INK,3);line(c,0,y,0,y-9);rect(c,-12,y-18,24,10,INK,2,RED)}break;
  case"bulb":if(pw>.02)glow(c,0,-12,30+55*Math.min(1,pw),"255,200,30",Math.min(.95,pw));leads(12);circ(c,0,-14,20,INK,2.2,pw>.5?"#fff3a0":pw>.02?"#fff8d8":"#fff");rect(c,-11,4,22,14,INK,2,"#ccc");poly(c,[[-7,4],[-9,-14],[-3,-8],[3,-18],[9,-12],[7,4]],pw>.05?"#e06a00":INK,1.6);break;
  case"led":if(pw>.02)glow(c,0,-6,24+40*pw,"255,60,40",pw);leads(14);poly(c,[[-14,14],[14,0],[-14,-14]],INK,2.2,true,pw>.05?"#ff6b55":"#ffd3cc");line(c,15,-14,15,14,INK,3);line(c,0,-18,9,-30,INK,1.5);line(c,10,-14,19,-26,INK,1.5);break;

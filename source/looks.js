@@ -16,7 +16,7 @@ Promise.all(Object.entries(SPRITES).map(([t,a])=>Promise.all(a.map(s=>new Promis
 let booted=false;
 function sprite(c,p,now,tray){
  const t=p.type,a=SPR[t],pw=tray?0:power(p);if(!a)return false;let i=0;
- if(t==="motor"||t==="pump"){const s=6.283/(t==="motor"?5:6);i=((Math.floor((p.ang||0)/s*5)%5)+5)%5}else if(t==="servo")i=Math.min(3,Math.round((p.ang||0)/.5));else if(t==="fuse")i=p.dead?1:0;else if(a.length>1)i=p.on?1:0;
+ if(t==="detonator")i=p.on?1:0;else if(t==="motor"||t==="pump"){const s=6.283/(t==="motor"?5:6);i=((Math.floor((p.ang||0)/s*5)%5)+5)%5}else if(t==="servo")i=Math.min(3,Math.round((p.ang||0)/.5));else if(t==="fuse")i=p.dead?1:0;else if(a.length>1)i=p.on?1:0;
  c.save();c.translate(p.x,p.y);const u=!p.born||tray?1:Math.min(1,(now-p.born)/500);if(u<=0){c.restore();return true}c.globalAlpha*=u;
  if(!tray){c.shadowColor="#0009";c.shadowBlur=9;c.shadowOffsetX=3;c.shadowOffsetY=6}
  c.drawImage(a[i],-110,-110,220,220);c.shadowColor="transparent";

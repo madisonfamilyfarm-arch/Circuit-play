@@ -161,9 +161,9 @@ $("bCheck").onclick=()=>{audio();
  if(!ok){toast(JOBS[level].code?"Not yet. Check the wiring, then the code blocks.":"Not yet. Trace the loop from battery + all the way back to battery -.",3600);return}
  done[level]=1;try{localStorage.setItem("sc-done",JSON.stringify(done))}catch(e){}
  [523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));
- const nx=level+1<JOBS.length?level+1:null;
- modal(`<h2>Job done!</h2><p>${JOBS[level].n} works. ${Object.keys(done).length} of ${JOBS.length} finished.</p><p><button id="mNext">${nx===null?"Free build":"Next job"}</button> <button id="mStay">Keep playing with it</button></p>`);
- $("mNext").onclick=()=>{close_();load(nx)};$("mStay").onclick=close_};
+ const nx=level+1<JOBS.length?level+1:null,was=level;toast(JOBS[level].n+" works!",3500);
+ clearTimeout(jobT);jobT=setTimeout(()=>{if(level!==was||H3||les)return;modal(`<h2>Job done!</h2><p>${JOBS[level].n} works. ${Object.keys(done).length} of ${JOBS.length} finished.</p><p><button id="mNext">${nx===null?"Free build":"Next job"}</button> <button id="mStay">Keep playing with it</button></p>`);
+ $("mNext").onclick=()=>{close_();load(nx)};$("mStay").onclick=close_},5000)};let jobT=0;
 function modal(h){$("sheet").innerHTML=h;$("modal").style.display="flex"}
 function close_(){hush();$("modal").style.display="none"}
 function jobsList(){modal(`<h2>Jobs</h2>${hjList()}<p><b>On the whiteboard</b></p><div class="jobs"><button data-j="-1">Free whiteboard: every part, no rules</button>${JOBS.map((J,i)=>`<button data-j="${i}" class="${done[i]?"on":""}">${i+1}. ${J.n}${done[i]?" (done)":""}</button>`).join("")}</div>`);
@@ -175,7 +175,7 @@ $("bSound").onclick=()=>{audio();setMute(!isMute())};
 $("bPen").onclick=()=>{penOn=!penOn;sel=null;showInfo();penBar()};$("bMake").onclick=()=>{audio();makerSheet()};$("bBuild").onclick=()=>buildIn3D();$("bBack").onclick=()=>backToHouse(false);
 $("tBoard").onclick=()=>setView("board");$("tHouse").onclick=()=>setView("house");$("tCode").onclick=()=>setView("code");
 $("modal").onclick=e=>{if(e.target.id==="modal")close_()};
-addEventListener("resize",()=>{resize()});
+let wasWide=innerWidth>innerHeight;const fitScreen=()=>{const w=innerWidth>innerHeight;if(H3)return;if(w!==wasWide&&!les){wasWide=w;fit()}else resize()};addEventListener("resize",fitScreen);addEventListener("orientationchange",()=>setTimeout(fitScreen,250));
 
 /* ===== loop ===== */
 let last=performance.now(),shownAt=-1;
