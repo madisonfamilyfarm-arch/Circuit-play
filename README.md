@@ -1,16 +1,22 @@
 # Circuit Play
 
-Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, then build them in a 3D house and use them to fix things.
+Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box them up as your own parts, then use them in a 3D house and yard to fix things.
 
-## Play it
+## Turn on the link (one time)
 
 1. In this repo open **Settings**, then **Pages**.
 2. Under **Branch** pick **main** and **/ (root)**, then **Save**.
-3. Wait a minute or two. The link shows at the top of that page.
+3. Wait a minute or two and refresh. The link shows at the top of that page.
 
-On a phone, open the link and choose **Add to Home Screen** to get it as an app.
+## Put it on a phone, no internet needed after that
+
+1. Open the link in the phone's browser and wait for **Saved on this device**.
+2. iPhone: tap **Share**, then **Add to Home Screen**. Android: tap the menu, then **Add to Home screen** or **Install app**.
+3. Open it once from the new icon while still online. After that it works offline.
 
 ## Files
 
 - `index.html` is the game. The `voice-*.json` files are the spoken lessons.
+- `babylon.js` draws the 3D house (Babylon.js, Apache 2.0 license).
+- `sw.js` saves the game on the device.
 - `source/` has the pieces the game is built from.

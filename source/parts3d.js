@@ -48,7 +48,7 @@ function makeMats(B,sc,simple){
  P("steel","#c4c8cc",1,.28);P("dsteel","#8c9197",1,.42);P("galv","#aab0b4",1,.5);P("copper","#d98352",1,.25);P("brass","#dcb35c",1,.24);P("iron","#26282b",.7,.55);P("chrome","#eef0f2",1,.08);
  P("black","#1b1d20",0,.38);P("dgrey","#3a3e44",0,.5);P("grey","#8b9097",0,.5);P("white","#f3f3f0",0,.32,{cc:.3});P("cream","#efe6cf",0,.35);
  P("red","#c22a22",0,.3,{cc:.5});P("green","#2c8a48",0,.35,{cc:.4});P("blue","#2360b5",0,.3,{cc:.4});P("yellow","#edb21c",0,.35,{cc:.4});P("orange","#e0701c",0,.35);P("pcb","#17603f",0,.4,{cc:.5});P("base","#2c3138",0,.5);P("ceramic","#eadfc8",0,.45);P("tan","#d9b98c",0,.45);
- P("glass","#dff1ff",0,.03,{al:.16});P("bglass","#fff8e6",0,.04,{al:.3});P("gdark","#0e1218",.1,.08,{cc:1});P("solar","#101f4a",.55,.18,{cc:1});P("hay","#d8b45a",0,1,{t:"hay",b:3,s:.7});P("far","#84a08c",0,1);P("blade","#6f9a3f",0,.9,{two:1});P("leaf","#4c7a35",0,.9,{two:1});P("barnred","#a5382d",0,.75,{t:"boards",b:1.6,s:1.5});P("soil","#4a3425",0,1,{t:"path",b:3,s:1});P("water","#4d7f88",0,.04,{al:.8});P("mirror","#ffffff",1,.03);
+ P("glass","#dff1ff",0,.03,{al:.16});P("bglass","#fff8e6",0,.04,{al:.3});P("gdark","#0e1218",.1,.08,{cc:1});P("solar","#101f4a",.55,.18,{cc:1});P("pane","#0e1218",.1,.08);P("hay","#d8b45a",0,1,{t:"hay",b:3,s:.7});P("far","#84a08c",0,1);P("blade","#6f9a3f",0,.9,{two:1});P("leaf","#4c7a35",0,.9,{two:1});P("barnred","#a5382d",0,.75,{t:"boards",b:1.6,s:1.5});P("soil","#4a3425",0,1,{t:"path",b:3,s:1});P("water","#4d7f88",0,.04,{al:.8});P("mirror","#ffffff",1,.03);
  ["#d8453a","#2f6fc4","#2e9150","#e0a21e","#7c4aa6","#26292e"].forEach((h,i)=>P("wire"+i,h,0,.35,{cc:.4}));
  P("bead","#ffb300",0,.4,{em:"#ffb300"});P("hole","#0a0a0a",0,1);
  M.P=P;M.lin=lin;return M}
@@ -82,10 +82,10 @@ function buildPart(B,sc,M,type,p,flat){
  const big=type==="mcu";
  /* mounting base with brass screw terminals */
  const by=type==="relay"?.36:type==="rgb"||type==="transistor"?.32:.2,bw=big?.52:Math.max(...T0.map(q=>Math.abs(q[0])))*2-.05;
- if(big)rb(0,0,.012,.5,.7,.014,"pcb",.004);else rb(0,0,.01,bw,by,.018,"base",.008);
- T0.forEach((q,i)=>{const s=Math.sign(q[0]);rb(q[0]-s*.028,q[1],.022,.075,.03,.012,"brass",.003);cy("o",q[0],q[1],.03,.036,.022,"brass");cy("o",q[0],q[1],.043,.024,.006,"steel");rb(q[0],q[1],.0465,.019,.004,.003,"black",.001);
+ if(big)rb(0,0,.012,.5,.7,.014,"pcb",.004);else if(!p.mini)rb(0,0,.01,bw,by,.018,"base",.008);
+ (p.mini?[]:T0).forEach((q,i)=>{const s=Math.sign(q[0]);rb(q[0]-s*.028,q[1],.022,.075,.03,.012,"brass",.003);cy("o",q[0],q[1],.03,.036,.022,"brass");cy("o",q[0],q[1],.043,.024,.006,"steel");rb(q[0],q[1],.0465,.019,.004,.003,"black",.001);
   const n=T[type].t[i][2];if(n&&!big)label(n,q[0]*.80,q[1]+(n.length>2?-.032:.034),.0205,n.length>2?.075:.04,.03,n==="+"?"#ff7a66":"#f4f4f0",n.length>2?70:110);if(big)label(n,q[0]*.62,q[1],.0205,.1,.036,"#fff",74)});
- if(!big)for(const a of[-1,1])cy("o",a*(bw/2-.018),-by/2+.018,.02,.012,.004,"steel");
+ if(!big&&!p.mini)for(const a of[-1,1])cy("o",a*(bw/2-.018),-by/2+.018,.02,.012,.004,"steel");
  const K=(a)=>Math.min(1,a);
  switch(type){
  case"battery":rb(-.012,0,.052,.2,.12,.066,"black",.01);rb(-.055,0,.0525,.105,.1215,.067,"copper",.01);cy("x",.1,.03,.055,.036,.016,"steel");cy("x",.1,-.03,.055,.03,.018,"steel",null,undefined,6);label("9V",.036,0,.0865,.08,.07,"#f2c14a",130);label("+    -",-.055,.02,.0865,.09,.05,"#1b1d20",90);break;
@@ -129,7 +129,7 @@ function buildPart(B,sc,M,type,p,flat){
  case"meter":rb(0,0,.045,.2,.19,.05,"black",.01);rb(0,.018,.0715,.17,.115,.004,"cream",.002);for(let i=0;i<=10;i++){const a=-.9+i*.18,l=i%5?.008:.014;const m=rb(Math.sin(a)*.078,-.035+Math.cos(a)*.078,.0745,.002,l,.001,"black",.0004);m.rotation.z=-a}label("mA",0,-.02,.0745,.04,.02,"#222222",90);
   {const n=node(0,-.035,.077);rb(0,.038,0,.0025,.076,.0015,"red",.0006,n);cy("o",0,0,0,.014,.004,"black",n);upd=()=>{const t=.9-Math.min(1,Math.abs(p.I||0)/.4)*1.8;n.rotation.z+=(t-n.rotation.z)*.15};rb(0,.018,.082,.17,.115,.002,"glass",.001,root)}cy("o",0,-.07,.072,.022,.006,"steel");break;
  case"mcu":rb(0,0,.034,.15,.15,.02,"gdark",.004);label("BRAIN",0,0,.0445,.12,.04,"#cfd6dd",64);for(let i=0;i<8;i++)for(const s of[-1,1]){rb(-.0615+i*.0175,s*.083,.026,.007,.022,.006,"steel",.0015);rb(s*.083,-.0615+i*.0175,.026,.022,.007,.006,"steel",.0015)}rb(0,.32,.034,.085,.07,.03,"steel",.005);rb(.08,.2,.03,.05,.025,.018,"steel",.006);for(const q of[[-.09,-.2],[-.05,-.2],[-.01,-.2],[.09,-.16],[.09,-.22],[-.09,.18],[-.05,.18]])rb(q[0],q[1],.024,.022,.013,.01,"tan",.002);cy("o",.05,-.27,.035,.045,.03,"steel");cy("o",-.02,-.28,.03,.03,.02,"black");
-  {const pm=own("pwr","#224422"),pl=rb(-.1,.24,.024,.018,.012,.008,pm,.002,root),o=[0,1,2,3].map(k=>{const m=own("o"+k,"#443311");rb(.125,T0[4+k][1],.024,.014,.014,.008,m,.002,root);return m});upd=()=>{pm.emissiveColor.set(.1*(p.pw?1:0),2.2*(p.pw?1:0),.5*(p.pw?1:0));o.forEach((m,k)=>{const v=p.pw&&run&&run.out[k]?1:0;m.emissiveColor.set(2.6*v,1.4*v,.1*v)})}}break;
+  {const pm=own("pwr","#224422"),pl=rb(-.1,.24,.024,.018,.012,.008,pm,.002,root),o=[0,1,2,3].map(k=>{const m=own("o"+k,"#443311");rb(.125,T0[4+k][1],.024,.014,.014,.008,m,.002,root);return m});upd=()=>{pm.emissiveColor.set(.1*(p.pw?1:0),2.2*(p.pw?1:0),.5*(p.pw?1:0));o.forEach((m,k)=>{const v=p.pw&&(p.run||run)&&(p.run||run).out[k]?1:0;m.emissiveColor.set(2.6*v,1.4*v,.1*v)})}}break;
  }
  mergeByMat(B,st).forEach(m=>{m.parent=root});
  const scorch=type!=="fuse"?(()=>{const m=B.MeshBuilder.CreateSphere("x",{diameter:.1,segments:8},sc);m.material=M.black;m.scaling.z=.25;m.position.z=-.09;m.parent=root;m.setEnabled(false);return m})():null;

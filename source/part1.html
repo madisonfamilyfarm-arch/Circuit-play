@@ -92,6 +92,11 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
 #cs3{position:absolute;inset:0;display:none;flex-direction:column;background:var(--panel);z-index:4;padding-top:env(safe-area-inset-top);color:var(--ink)}#cs3>button{align-self:flex-start;margin:8px}#code.in3{position:relative;flex:1;inset:auto}
 @media (min-width:800px){#j3{max-height:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#boardtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#boardtools button{padding:4px 10px;font-size:15px}
+#penbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;flex-wrap:wrap;align-items:center}
+#mkn{font:inherit;padding:5px 9px;border:2px solid var(--ink);border-radius:9px;background:var(--btn);color:var(--ink);width:190px}
+#sheet .chips{margin:4px 0 8px}#sheet h3{margin:12px 0 4px}
+.teaching #boardtools{display:none}
 </style>
 </head>
 <body>
@@ -104,7 +109,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
   <button id="tCode">Code</button>
   <button id="bLook">Look</button>
   <span class="sp"></span>
-  <button id="bSound">Sound</button>
+  <button id="bSound">Mute</button>
   <button id="bHelp">Help</button>
  </div>
  <div id="job"><div id="jobtext"></div><button id="bTeach">Teach me</button><button id="bHint">Show me</button><button id="bCheck">Check</button></div>
@@ -113,6 +118,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
   <canvas id="house" class="full" style="display:none"></canvas>
   <div id="code"></div>
   <button id="bWalk">Build in the 3D house</button>
+  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button></div><div id="penbar"></div>
   <div id="info"></div>
   
  </div>
@@ -120,9 +126,9 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
  <div id="tray"></div>
 </div>
 <div id="walk"><canvas id="wcv"></canvas><canvas id="ov3"></canvas>
-<div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="code3">Code</button><button id="look3b">Look</button><button id="say3">Read it</button><button id="wipe3">Start over</button></div>
+<div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="wb3">Whiteboard</button><button id="mute3">Mute</button><button id="time3">Day</button><button id="code3">Code</button><button id="more3">More</button></div>
 <div id="j3"><div id="jt3"></div></div><div class="r3" style="margin-top:6px"><button id="chk3" class="on">Check</button><button id="hint3" class="on">Hint</button><button id="show3">Show me</button><button id="bring3">Bring in my whiteboard</button></div></div>
-<div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
+<div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><button id="flash3" style="display:none">Flashlight</button><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
 <div id="cs3"><button id="cx3">Back to the house</button></div><div id="ov3load">Building the house...</div></div>
 <div id="toast"></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -199,7 +205,7 @@ const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
 let prog=[];
-function mk(type,x,y,extra){return Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{})}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){
@@ -236,7 +242,7 @@ function solve(ps,ws,dt,run){
    else if(t==="transistor"){D(q[0],q[2],s.d,.7,1000);R(q[1],q[2],s.d?2:1e7)}
    else if(t==="relay"){R(q[0],q[1],150);R(q[2],q[3],s.c?.05:1e11)}
    else if(t==="mcu"){R(q[0],q[1],2000);R(q[2],q[1],10000);R(q[3],q[1],10000);
-    if(s.pw)[0,1,2,3].forEach(k=>{if(run&&run.out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],run?50:1e7)})}
+    if(s.pw)[0,1,2,3].forEach(k=>{if((p.run||run)&&(p.run||run).out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],(p.run||run)?50:1e7)})}
   });
   for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(G[r][c])>Math.abs(G[m][c]))m=r;[G[c],G[m]]=[G[m],G[c]];
    for(let r=c+1;r<n;r++){const f=G[r][c]/G[c][c];if(f)for(let k=c;k<=n;k++)G[r][k]-=f*G[c][k]}}
@@ -279,6 +285,7 @@ function solve(ps,ws,dt,run){
 }
 /* how strongly a load is working: 0..1+ */
 function power(p){
+ if(p.sub)return Math.max(0,...p.sub.map(power));
  if(p.dead)return 0;const a=Math.abs(p.I);
  if(p.type==="led")return a>.001?Math.min(1,a/.015):0;
  if(p.type==="rgb")return Math.max(...p.lit);

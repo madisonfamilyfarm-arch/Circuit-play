@@ -36,19 +36,19 @@ const has=(ps,t)=>ps.filter(p=>p.type===t);
 const lit=p=>power(p)>.6;
 /* set the controls, solve until settled, read result */
 function trial(set){
- const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
- const ev=solve(ps,wires,.05,null);
+ const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
+ const ev=solve(ps,FL[1],.05,null);
  return {ps,bad:ev.length>0,get:t=>has(ps,t),all:t=>{const a=has(ps,t);return a.length>0&&a.every(lit)},none:t=>has(ps,t).every(p=>power(p)<.05)};
 }
 /* run the program for a while with fixed sensors and record the outputs */
 function record(set,secs){
- const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
+ const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
  const r=newRun(),log=[];let bad=false;
  for(let t=0;t<secs;t+=.05){
-  if(solve(ps,wires,.05,r).length)bad=true;
+  if(solve(ps,FL[1],.05,r).length)bad=true;
   const m=has(ps,"mcu")[0];if(!m||!m.pw)return {log:[],bad,nopower:true};
   r.in=m.in;step(r,prog,.05);
-  solve(ps,wires,.05,r);
+  solve(ps,FL[1],.05,r);
   const o={};LOADS.forEach(t=>o[t]=has(ps,t).map(p=>power(p)>.35));log.push(o);
  }
  return {log,bad};
@@ -76,6 +76,11 @@ const JOBS=[
  {n:"Code: blinker",d:"Power the computer from the battery. Wire D1 to the resistor, LED, then GND. In Code, make it blink: on, wait, off, wait.",code:1,p:[["battery",100,180],["mcu",260,300],["resistor",440,190],["led",440,420]],s:[...mcuBase.map((_,i)=>i?["0.0","1.1"]:["0.1","1.0"]),["1.4","2.0"],["2.1","3.0"],["3.1","1.1"]],sol:[{op:"on",a:0},{op:"wait",a:.5},{op:"off",a:0},{op:"wait",a:.5}],ok:()=>{const r=record({},6);return !r.bad&&r.log.length&&changes(r.log,"led",0)>=4}},
  {n:"Code: traffic light",d:"Three LEDs on D1, D2, D3, each with a resistor. Light only one at a time, taking turns.",code:1,p:[["battery",90,110],["mcu",180,330],["resistor",370,180],["led",500,180],["resistor",370,330],["led",500,330],["resistor",370,480],["led",500,480]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.0"],["2.1","3.0"],["3.1","1.1"],["1.5","4.0"],["4.1","5.0"],["5.1","1.1"],["1.6","6.0"],["6.1","7.0"],["7.1","1.1"]],sol:[0,1,2].flatMap(i=>[{op:"on",a:i},{op:"wait",a:1},{op:"off",a:i}]),ok:()=>{const r=record({},9);if(r.bad||!r.log.length)return false;const seen=[0,0,0];let two=0;r.log.forEach(o=>{const on=o.led;if(on.filter(Boolean).length>1)two++;on.forEach((v,i)=>{if(v)seen[i]=1})});return seen.every(Boolean)&&two<3&&[0,1,2].every(i=>changes(r.log,"led",i)>=2)}},
  {n:"Code: doorbell tune",d:"Wire a button from 5V to IN1, and the buzzer from D1 to GND. Buzz only when IN1 is on.",code:1,p:[["battery",90,110],["mcu",250,320],["button",90,330],["buzzer",430,320]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.4","3.1"],["3.0","1.1"]],sol:[{op:"off",a:0},{op:"ifon",a:0},{op:"on",a:0},{op:"wait",a:.5},{op:"end"}],ok:()=>{const a=record({button:false},3),b=record({button:true},3);return a.log.length&&!a.bad&&!ever(a.log,"buzzer")&&ever(b.log,"buzzer")}},
- {n:"Code: smart house",d:"Motion sensor on IN1 runs the bulb on D1. Heat sensor on IN2 runs the fan on D2. Each only when its sensor is on.",code:1,p:[["battery",90,100],["mcu",260,330],["motion",90,310],["temp",90,470],["bulb",450,220],["motor",450,420]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:[{op:"off",a:0},{op:"off",a:1},{op:"ifon",a:0},{op:"on",a:0},{op:"end"},{op:"ifon",a:1},{op:"on",a:1},{op:"end"},{op:"wait",a:.5}],ok:()=>{const q=(m,t)=>record({motion:m,temp:t},3);const a=q(false,false),b=q(true,false),c=q(false,true);return a.log.length&&!ever(a.log,"bulb")&&!ever(a.log,"motor")&&ever(b.log,"bulb")&&!ever(b.log,"motor")&&ever(c.log,"motor")&&!ever(c.log,"bulb")}}
+ {n:"Code: smart house",d:"Motion sensor on IN1 runs the bulb on D1. Heat sensor on IN2 runs the fan on D2. Each only when its sensor is on.",code:1,p:[["battery",90,100],["mcu",260,330],["motion",90,310],["temp",90,470],["bulb",450,220],["motor",450,420]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:[{op:"off",a:0},{op:"off",a:1},{op:"ifon",a:0},{op:"on",a:0},{op:"end"},{op:"ifon",a:1},{op:"on",a:1},{op:"end"},{op:"wait",a:.5}],ok:()=>{const q=(m,t)=>record({motion:m,temp:t},3);const a=q(false,false),b=q(true,false),c=q(false,true);return a.log.length&&!ever(a.log,"bulb")&&!ever(a.log,"motor")&&ever(b.log,"bulb")&&!ever(b.log,"motor")&&ever(c.log,"motor")&&!ever(c.log,"bulb")}},
+ {n:"Either button",d:"Two buttons, one bell. Either button should ring it. Give each button its own path to the bell.",p:[["battery",150,150],["button",90,300],["button",290,300],["bell",190,450]],s:[["0.1","1.0"],["0.1","2.0"],["1.1","3.1"],["2.1","3.1"],["3.0","0.0"]],ok:()=>{const t=(a,b)=>{const F=flat(parts,wires),ps=F[0].map(p=>Object.assign({},p,{st:{},q:0,on:false})),bs=has(ps,"button");bs[0].on=a;bs[1].on=b;solve(ps,F[1],.05,null);return power(has(ps,"bell")[0])>.5};return !t(false,false)&&t(true,false)&&t(false,true)}},
+ {n:"Both at once",d:"A safe door. The magnet lock should work only when both switches are on.",p:[["battery",150,150],["switch",90,300],["switch",290,300],["lock",190,450]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.1"],["3.0","0.0"]],ok:()=>{const t=(a,b)=>{const F=flat(parts,wires),ps=F[0].map(p=>Object.assign({},p,{st:{},q:0,on:false})),bs=has(ps,"switch");bs[0].on=a;bs[1].on=b;solve(ps,F[1],.05,null);return power(has(ps,"lock")[0])>.5};return t(true,true)&&!t(true,false)&&!t(false,true)}},
+ {n:"Purple light",d:"Make the color LED glow purple. Purple is red and blue with no green.",p:[["battery",150,180],["rgb",180,380]],s:[["0.1","1.0"],["0.1","1.2"],["1.3","0.0"]],ok:()=>{const l=trial({}).get("rgb")[0].lit;return l[0]>.3&&l[2]>.3&&l[1]<.1}},
+ {n:"Hallway box",d:"Make a light that comes on when something moves, all with its own battery. When it works, tap Make a part to put it in a box you can stick anywhere.",p:[["battery",150,160],["motion",300,300],["bulb",150,430]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("motion","bulb")},
+ {n:"Sun boss",d:"Let the sun decide when the fan runs. The solar panel powers the relay coil, and the relay runs the fan from the battery.",p:[["solar",100,150],["relay",220,300],["battery",100,470],["motor",330,470]],s:[["0.1","1.0"],["1.1","0.0"],["2.1","1.2"],["1.3","3.1"],["3.0","2.0"]],ok:()=>{const a=trial({solar:false}),b=trial({solar:true});return a.all("motor")&&b.none("motor")}}
 ];
 /* 5V outputs run the bulb and fan a bit softer than a battery does, which is fine */

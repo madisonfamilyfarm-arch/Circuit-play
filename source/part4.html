@@ -48,7 +48,7 @@ function ping(f,at,dur,type="sine",vol=.12){if(!ac||!soundOn)return;const o=ac.c
 const HUM={buzzer:[420,"square",.035],speaker:[262,"triangle",.09],motor:[85,"sawtooth",.02],pump:[60,"sawtooth",.025]};
 function sounds(){
  if(!ac)return;const want={};
- parts.forEach(p=>{const pw=power(p);if(HUM[p.type]&&pw>.15)want[p.type]=Math.min(1,pw);
+ leaves(parts).forEach(p=>{const pw=power(p);if(HUM[p.type]&&pw>.15)want[p.type]=Math.min(1,pw);
   if(p.type==="bell"){const on=pw>.3;if(on&&!bellWas[p.id]){ping(660,0,.8);ping(523,.35,1)}bellWas[p.id]=on}});
  for(const k in HUM){const on=soundOn&&want[k];
   if(on&&!voices[k]){const o=ac.createOscillator(),g=ac.createGain();o.type=HUM[k][1];g.gain.value=HUM[k][2];o.connect(g);g.connect(ac.destination);o.start();voices[k]=o}
@@ -63,10 +63,11 @@ function showInfo(){
  const e=$("info");if(!sel||view!=="board"){e.style.display="none";return}
  e.style.display="block";
  if(!sel.type){e.innerHTML='<b>Wire</b><div class="row"><button id="iDel">Erase wire</button><button id="iX">Close</button></div>'}
- else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead?'<button id="iFix">Replace it</button>':""}<button id="iDel">Remove</button><button id="iX">Close</button></div>`}
+ else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead||p.sub&&p.sub.some(s=>s.dead)?'<button id="iFix">Replace it</button>':""}${p.sub?p.sub.map((s,i)=>T[s.type].tog?`<button data-sub="${i}">${T[s.type].n}</button>`:"").join(""):""}<button id="iTurn">Turn</button><button id="iDel">Remove</button><button id="iX">Close</button></div>`}
  $("iX").onclick=()=>{sel=null;showInfo()};
  $("iDel").onclick=()=>{if(sel.type){const id=sel.id+":";parts=parts.filter(q=>q!==sel);wires=wires.filter(w=>!w.a.startsWith(id)&&!w.b.startsWith(id))}else wires=wires.filter(w=>w!==sel);sel=null;showInfo()};
- if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;sel.born=performance.now();showInfo()};
+ if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;if(sel.sub)sel.sub.forEach(s=>s.dead=false);sel.born=performance.now();showInfo()};
+ if($("iTurn"))$("iTurn").onclick=()=>{sel.rot=((sel.rot||0)+1)%4};e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(sel.sub[+b.dataset.sub]));
  if($("iPot"))$("iPot").oninput=ev=>sel.val=+ev.target.value;
  e.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.val=+b.dataset.v;showInfo()});
 }
@@ -76,29 +77,29 @@ function addWire(a,b){if(a===b||a.split(":")[0]===undefined)return;if(wires.some
 let drag=null;const pts=new Map();let pinch=null;
 const world=(x,y)=>[(x-cam.x)/cam.z,(y-cam.y)/cam.z];
 const local=e=>{const r=e.currentTarget.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-function pinAt(x,y){let best=null,bd=Math.max(17,24/cam.z);parts.forEach(p=>T[p.type].t.forEach((q,t)=>{const d=Math.hypot(p.x+q[0]-x,p.y+q[1]-y);if(d<bd){bd=d;best=p.id+":"+t}}));return best}
+function pinAt(x,y){let best=null,bd=Math.max(17,24/cam.z);parts.forEach(p=>T[p.type].t.forEach((q,t)=>{const rq=RP(p,q),d=Math.hypot(p.x+rq[0]-x,p.y+rq[1]-y);if(d<bd){bd=d;best=p.id+":"+t}}));return best}
 const partAt=(x,y)=>[...parts].reverse().find(p=>{const m=p.type==="mcu";return Math.abs(x-p.x)<(m?62:p.type==="relay"?42:38)&&Math.abs(y-p.y)<(m?84:p.type==="relay"?44:34)});
 function wireAt(x,y){let best=null,bd=14/cam.z;wires.forEach(w=>{const f=wireCurve(w);if(f)for(let k=0;k<=24;k++){const q=f(k/24),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=w}}});return best}
-cv.addEventListener("pointerdown",e=>{audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.addEventListener("pointerdown",e=>{audio();if(penOn&&!pts.size){const [px,py]=local(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}stroke={c:penCol,w:3.5,p:[world(px,py).map(v=>Math.round(v*10)/10)],id:e.pointerId};return}try{cv.setPointerCapture(e.pointerId)}catch(_){}
  const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
  if(pts.size===2){if(drag&&drag.p&&T[drag.p.type].hold)drag.p.on=false;drag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z,w:world((a[0]+b[0])/2,(a[1]+b[1])/2)};return}
  const [x,y]=world(sx,sy),pin=pinAt(x,y);
  if(pin){const was=pend;if(was&&was!==pin){addWire(was,pin);pend=null;drag=null;return}pend=pin;drag={kind:"wire",sx,sy,wx:x,wy:y,was:was===pin};sel=null;showInfo();return}
  const p=partAt(x,y);
- if(p){drag={kind:"part",p,sx,sy,ox:p.x-x,oy:p.y-y};if(T[p.type].hold)p.on=true;return}
+ if(p){drag={kind:"part",p,sx,sy,ox:p.x-x,oy:p.y-y};if(T[p.type].hold)p.on=true;if(p.sub)p.sub.forEach(s=>{if(T[s.type].hold)s.on=true});return}
  drag={kind:"pan",sx,sy,cx:cam.x,cy:cam.y};
 });
-cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
+cv.addEventListener("pointermove",e=>{if(stroke&&e.pointerId===stroke.id){const q=world(...local(e)),l=stroke.p[stroke.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>2)stroke.p.push(q.map(v=>Math.round(v*10)/10));return}if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
  if(pinch&&pts.size>=2){const [a,b]=[...pts.values()];cam.z=Math.max(.3,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));cam.x=(a[0]+b[0])/2-pinch.w[0]*cam.z;cam.y=(a[1]+b[1])/2-pinch.w[1]*cam.z;return}
  if(!drag)return;if(Math.hypot(sx-drag.sx,sy-drag.sy)>9)drag.moved=true;const [x,y]=world(sx,sy);
  if(drag.kind==="wire"){drag.wx=x;drag.wy=y}
  if(drag.kind==="part"&&drag.moved){drag.p.x=Math.round(x+drag.ox);drag.p.y=Math.round(y+drag.oy)}
  if(drag.kind==="pan"){cam.x=drag.cx+sx-drag.sx;cam.y=drag.cy+sy-drag.sy}
 });
-function up(e){if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;drag=null;return}
+function up(e){if(stroke&&e.pointerId===stroke.id){notes.push({c:stroke.c,w:stroke.w,p:stroke.p});stroke=null;saveNotes();return}if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;drag=null;return}
  const d=drag;drag=null;if(!d)return;const [x,y]=world(sx,sy);
  if(d.kind==="wire"){if(d.moved){const to=pinAt(x,y);if(to&&to!==pend)addWire(pend,to);pend=null}else if(d.was)pend=null}
- if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(!d.moved){if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
+ if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(p.sub){p.sub.forEach(s=>{if(T[s.type].hold)s.on=false});if(!d.moved){const g=p.sub.filter(s=>T[s.type].tog);if(g.length===1)flipOn(g[0])}}if(!d.moved){if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
  if(d.kind==="pan"&&!d.moved){sel=wireAt(x,y);pend=null;showInfo()}
 }
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -108,11 +109,11 @@ hv.addEventListener("pointerdown",e=>{audio();const [x,y]=local(e),h=houseHit.fi
 addEventListener("pointerup",()=>{if(held){held.on=false;held=null}});addEventListener("pointercancel",()=>{if(held){held.on=false;held=null}});
 
 function freeSpot(k){const big=k==="mcu";const c=world(W/2,H/2);for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=Math.round(c[0]+Math.cos(a*.785)*r*70),y=Math.round(c[1]+Math.sin(a*.785)*r*70);if(!parts.some(p=>{const b=big||p.type==="mcu";return Math.abs(p.x-x)<(b?160:125)&&Math.abs(p.y-y)<(b?135:85)}))return[x,y]}return c}
-function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";Object.keys(T).forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
+function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
  const g=c.getContext("2d");const s=k==="mcu"?.72:1.55;if(look2==="real"){const z=k==="mcu"?.76:k==="relay"||k==="rgb"||k==="transistor"?1.35:1.6;g.translate(96,66);g.scale(z,z)}else{g.translate(96,k==="bulb"?80:70);g.scale(s,s)}const was=boil;boil=0;drawPart(g,{id:200+i,type:k,x:0,y:0,val:k==="resistor"?330:100,on:false,st:{},born:0,ang:0,q:0,I:0},0,true);boil=was;
  b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}})}
 
-function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.display=v==="house"?"block":"none";$("code").style.display=v==="code"?"block":"none";$("tray").style.display=v==="code"||les?"none":"flex";$("bWalk").style.display=v==="house"?"block":"none";
+function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.display=v==="house"?"block":"none";$("code").style.display=v==="code"?"block":"none";$("tray").style.display=v==="code"||les?"none":"flex";$("boardtools").style.display=v==="board"?"flex":"none";$("bBack").style.display=H3away?"":"none";penBar();$("bWalk").style.display=v==="house"?"block":"none";
  [["tBoard","board"],["tHouse","house"],["tCode","code"]].forEach(([i,n])=>$(i).classList.toggle("on",v===n));resize();showInfo();if(v==="code")drawCode()}
 
 /* code editor */
@@ -136,13 +137,13 @@ function drawCode(){const e=$("code");const m=parts.find(p=>p.type==="mcu");
  e.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{audio();const k=btn.dataset.add;if(k==="clear"){prog=[];cur=-1}else{const b={op:k,a:k==="wait"?.5:k==="repeat"?3:0};const at=cur<0?prog.length:cur+1;const add=k==="repeat"||k==="ifon"||k==="ifoff"?[b,{op:"end"}]:[b];prog.splice(at,0,...add);cur=cur<0?(add.length>1?prog.length-2:-1):at}changed()});
 }
 function changed(){run=newRun();drawCode();save()}
-function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on})=>({id,type,x,y,val,on})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
+function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot})=>({id,type,x,y,val,on,rot})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
 
 /* jobs */
 function load(i){
  if(les)endLesson(false);if(H3)return;
  save();level=i;sel=pend=null;run=newRun();cur=-1;
- if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
+ if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
   $("jobtext").innerHTML="<b>Free whiteboard.</b> Build anything you like.";}
  else{const J=JOBS[i];parts=J.p.map(([t,x,y],k)=>mk(t,x,y,{born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
  $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";
@@ -168,9 +169,10 @@ function close_(){hush();$("modal").style.display="none"}
 function jobsList(){modal(`<h2>Jobs</h2>${hjList()}<p><b>On the whiteboard</b></p><div class="jobs"><button data-j="-1">Free whiteboard: every part, no rules</button>${JOBS.map((J,i)=>`<button data-j="${i}" class="${done[i]?"on":""}">${i+1}. ${J.n}${done[i]?" (done)":""}</button>`).join("")}</div>`);
  $("sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{close_();open3D(+b.dataset.h<0?null:+b.dataset.h)});
  $("sheet").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{audio();close_();load(+b.dataset.j<0?null:+b.dataset.j)})}
-function help(){modal(`<h2>Sketch Circuit</h2><p><b>Wire:</b> tap one round pin, then another. Or drag between them.</p><p><b>Use:</b> tap a switch or sensor to flip it. Hold a push button.</p><p><b>Move:</b> drag a part. Drag empty paper to slide the board. Pinch to zoom.</p><p><b>Erase:</b> tap a wire or a part, then choose erase or remove.</p><p><b>Teach me</b> draws it slowly and talks you through it. <b>Show me</b> draws the answer. <b>Check</b> tests your work. The orange dots show current.</p><p><b>3D house:</b> mount parts on real walls and run wires around pipes, ducts and doors. <b>Look</b> changes the style.</p><p>Guide voice: <select id="mVoice">${voiceOptions()}</select> <button id="mTest">Test voice</button></p><p><button id="mGo">Start</button> <button id="mJobs">Pick a job</button> <button id="m3">3D house</button></p>`);$("mGo").onclick=()=>{audio();close_()};$("mJobs").onclick=jobsList;$("m3").onclick=()=>{close_();open3D()};$("mVoice").onchange=e=>setVoice(e.target.value);$("mTest").onclick=()=>{audio();muted=false;$("lmute").textContent="Voice on";say(HITEST)}}
+function help(){modal(`<h2>Sketch Circuit</h2><p><b>Wire:</b> tap one round pin, then another. Or drag between them.</p><p><b>Use:</b> tap a switch or sensor to flip it. Hold a push button.</p><p><b>Move:</b> drag a part. Drag empty paper to slide the board. Pinch to zoom.</p><p><b>Erase:</b> tap a wire or a part, then choose erase or remove.</p><p><b>Teach me</b> draws it slowly and talks you through it. <b>Show me</b> draws the answer. <b>Check</b> tests your work. The orange dots show current.</p><p><b>Make a part:</b> box up your circuit, name it and sketch on it. <b>Pen</b> lets you draw notes. <b>Turn</b> spins a part around.</p><p><b>3D house:</b> mount parts on real walls and run wires around pipes, ducts and doors. <b>Look</b> changes the style.</p><p>Guide voice: <select id="mVoice">${voiceOptions()}</select> <button id="mTest">Test voice</button></p><p><button id="mGo">Start</button> <button id="mJobs">Pick a job</button> <button id="m3">3D house</button></p>`);$("mGo").onclick=()=>{audio();close_()};$("mJobs").onclick=jobsList;$("m3").onclick=()=>{close_();open3D()};$("mVoice").onchange=e=>setVoice(e.target.value);$("mTest").onclick=()=>{audio();muted=false;$("lmute").textContent="Voice on";say(HITEST)}}
 $("bJobs").onclick=jobsList;$("bHelp").onclick=help;
-$("bSound").onclick=()=>{soundOn=!soundOn;audio();$("bSound").textContent=soundOn?"Sound":"Sound off"};
+$("bSound").onclick=()=>{audio();setMute(!isMute())};
+$("bPen").onclick=()=>{penOn=!penOn;sel=null;showInfo();penBar()};$("bMake").onclick=()=>{audio();makerSheet()};$("bBuild").onclick=()=>buildIn3D();$("bBack").onclick=()=>backToHouse(false);
 $("tBoard").onclick=()=>setView("board");$("tHouse").onclick=()=>setView("house");$("tCode").onclick=()=>setView("code");
 $("modal").onclick=e=>{if(e.target.id==="modal")close_()};
 addEventListener("resize",()=>{resize()});
@@ -182,15 +184,16 @@ function frame(now){
  const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
  boil=calm?0:Math.floor(now/320)%3;
  if(!run)run=newRun();
- const m=parts.find(p=>p.type==="mcu");
- const ev=solve(parts,wires,dt,run);
- parts.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq});
+ const m=parts.find(p=>p.type==="mcu"),FL=flat(parts,wires),LV=FL[0];
+ const ev=solve(LV,FL[1],dt,run);
+ parts.forEach(b=>{if(b.sub)b.sub.forEach(p=>{if(p.run&&p.type==="mcu"){if(p.pw){p.run.in=p.in;step(p.run,T[b.type].box.prog||[],dt)}else p.run=newRun()}})});
+ LV.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq});
  if(m&&m.pw){run.in=m.in;step(run,prog,dt);if(run.tune){run.tune=false;if(now-tuneT>900){tuneT=now;[523,659,784,659,1047].forEach((f,k)=>ping(f,k*.16,.2,"square",.06))}}}
  else run=newRun();
  ev.forEach(([p,why])=>{
   if(why==="short"){if(!p.warned||now-p.warned>3000){p.warned=now;toast("Short circuit! + is joined straight to - with nothing to slow it. Erase a wire.",3400);ping(90,0,.4,"sawtooth",.15)}}
   else{p.dead=true;toast(why==="burn"?"Pop! The LED got too much current. Give it a resistor, then replace it.":"The fuse melted and protected the circuit.",3600);ping(140,0,.3,"square",.14);if(sel===p)showInfo()}});
- parts.forEach(p=>{const pw=power(p);
+ LV.forEach(p=>{const pw=power(p);
   if(p.type==="motor"||p.type==="pump")p.ang+=dt*14*Math.min(1.3,pw)*(p.I<0?-1:1);
   if(p.type==="servo")p.ang+=((pw>.15?1.5:0)-p.ang)*Math.min(1,dt*5)});
  wireFlow();sounds();lessonCam(dt,now);
@@ -200,7 +203,7 @@ function frame(now){
 }
 addEventListener("pagehide",save);setInterval(save,4000);
 const hot=window.claude&&window.claude.hot;
-function start(d){buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
+function start(d){try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
 hot&&hot.snapshot&&hot.snapshot(()=>({level}));
 hot&&hot.ready?hot.ready(start):start((hot&&hot.data)||{});
 </script>

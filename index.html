@@ -93,6 +93,11 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
 #cs3{position:absolute;inset:0;display:none;flex-direction:column;background:var(--panel);z-index:4;padding-top:env(safe-area-inset-top);color:var(--ink)}#cs3>button{align-self:flex-start;margin:8px}#code.in3{position:relative;flex:1;inset:auto}
 @media (min-width:800px){#j3{max-height:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#boardtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#boardtools button{padding:4px 10px;font-size:15px}
+#penbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;flex-wrap:wrap;align-items:center}
+#mkn{font:inherit;padding:5px 9px;border:2px solid var(--ink);border-radius:9px;background:var(--btn);color:var(--ink);width:190px}
+#sheet .chips{margin:4px 0 8px}#sheet h3{margin:12px 0 4px}
+.teaching #boardtools{display:none}
 </style>
 </head>
 <body>
@@ -105,7 +110,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
   <button id="tCode">Code</button>
   <button id="bLook">Look</button>
   <span class="sp"></span>
-  <button id="bSound">Sound</button>
+  <button id="bSound">Mute</button>
   <button id="bHelp">Help</button>
  </div>
  <div id="job"><div id="jobtext"></div><button id="bTeach">Teach me</button><button id="bHint">Show me</button><button id="bCheck">Check</button></div>
@@ -114,6 +119,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
   <canvas id="house" class="full" style="display:none"></canvas>
   <div id="code"></div>
   <button id="bWalk">Build in the 3D house</button>
+  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button></div><div id="penbar"></div>
   <div id="info"></div>
   
  </div>
@@ -121,9 +127,9 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
  <div id="tray"></div>
 </div>
 <div id="walk"><canvas id="wcv"></canvas><canvas id="ov3"></canvas>
-<div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="code3">Code</button><button id="look3b">Look</button><button id="say3">Read it</button><button id="wipe3">Start over</button></div>
+<div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="wb3">Whiteboard</button><button id="mute3">Mute</button><button id="time3">Day</button><button id="code3">Code</button><button id="more3">More</button></div>
 <div id="j3"><div id="jt3"></div></div><div class="r3" style="margin-top:6px"><button id="chk3" class="on">Check</button><button id="hint3" class="on">Hint</button><button id="show3">Show me</button><button id="bring3">Bring in my whiteboard</button></div></div>
-<div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
+<div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><button id="flash3" style="display:none">Flashlight</button><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
 <div id="cs3"><button id="cx3">Back to the house</button></div><div id="ov3load">Building the house...</div></div>
 <div id="toast"></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -246,7 +252,7 @@ const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
 let prog=[];
-function mk(type,x,y,extra){return Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{})}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){
@@ -283,7 +289,7 @@ function solve(ps,ws,dt,run){
    else if(t==="transistor"){D(q[0],q[2],s.d,.7,1000);R(q[1],q[2],s.d?2:1e7)}
    else if(t==="relay"){R(q[0],q[1],150);R(q[2],q[3],s.c?.05:1e11)}
    else if(t==="mcu"){R(q[0],q[1],2000);R(q[2],q[1],10000);R(q[3],q[1],10000);
-    if(s.pw)[0,1,2,3].forEach(k=>{if(run&&run.out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],run?50:1e7)})}
+    if(s.pw)[0,1,2,3].forEach(k=>{if((p.run||run)&&(p.run||run).out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],(p.run||run)?50:1e7)})}
   });
   for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(G[r][c])>Math.abs(G[m][c]))m=r;[G[c],G[m]]=[G[m],G[c]];
    for(let r=c+1;r<n;r++){const f=G[r][c]/G[c][c];if(f)for(let k=c;k<=n;k++)G[r][k]-=f*G[c][k]}}
@@ -326,6 +332,7 @@ function solve(ps,ws,dt,run){
 }
 /* how strongly a load is working: 0..1+ */
 function power(p){
+ if(p.sub)return Math.max(0,...p.sub.map(power));
  if(p.dead)return 0;const a=Math.abs(p.I);
  if(p.type==="led")return a>.001?Math.min(1,a/.015):0;
  if(p.type==="rgb")return Math.max(...p.lit);
@@ -369,19 +376,19 @@ const has=(ps,t)=>ps.filter(p=>p.type===t);
 const lit=p=>power(p)>.6;
 /* set the controls, solve until settled, read result */
 function trial(set){
- const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
- const ev=solve(ps,wires,.05,null);
+ const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
+ const ev=solve(ps,FL[1],.05,null);
  return {ps,bad:ev.length>0,get:t=>has(ps,t),all:t=>{const a=has(ps,t);return a.length>0&&a.every(lit)},none:t=>has(ps,t).every(p=>power(p)<.05)};
 }
 /* run the program for a while with fixed sensors and record the outputs */
 function record(set,secs){
- const ps=parts.map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
+ const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
  const r=newRun(),log=[];let bad=false;
  for(let t=0;t<secs;t+=.05){
-  if(solve(ps,wires,.05,r).length)bad=true;
+  if(solve(ps,FL[1],.05,r).length)bad=true;
   const m=has(ps,"mcu")[0];if(!m||!m.pw)return {log:[],bad,nopower:true};
   r.in=m.in;step(r,prog,.05);
-  solve(ps,wires,.05,r);
+  solve(ps,FL[1],.05,r);
   const o={};LOADS.forEach(t=>o[t]=has(ps,t).map(p=>power(p)>.35));log.push(o);
  }
  return {log,bad};
@@ -409,11 +416,18 @@ const JOBS=[
  {n:"Code: blinker",d:"Power the computer from the battery. Wire D1 to the resistor, LED, then GND. In Code, make it blink: on, wait, off, wait.",code:1,p:[["battery",100,180],["mcu",260,300],["resistor",440,190],["led",440,420]],s:[...mcuBase.map((_,i)=>i?["0.0","1.1"]:["0.1","1.0"]),["1.4","2.0"],["2.1","3.0"],["3.1","1.1"]],sol:[{op:"on",a:0},{op:"wait",a:.5},{op:"off",a:0},{op:"wait",a:.5}],ok:()=>{const r=record({},6);return !r.bad&&r.log.length&&changes(r.log,"led",0)>=4}},
  {n:"Code: traffic light",d:"Three LEDs on D1, D2, D3, each with a resistor. Light only one at a time, taking turns.",code:1,p:[["battery",90,110],["mcu",180,330],["resistor",370,180],["led",500,180],["resistor",370,330],["led",500,330],["resistor",370,480],["led",500,480]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.0"],["2.1","3.0"],["3.1","1.1"],["1.5","4.0"],["4.1","5.0"],["5.1","1.1"],["1.6","6.0"],["6.1","7.0"],["7.1","1.1"]],sol:[0,1,2].flatMap(i=>[{op:"on",a:i},{op:"wait",a:1},{op:"off",a:i}]),ok:()=>{const r=record({},9);if(r.bad||!r.log.length)return false;const seen=[0,0,0];let two=0;r.log.forEach(o=>{const on=o.led;if(on.filter(Boolean).length>1)two++;on.forEach((v,i)=>{if(v)seen[i]=1})});return seen.every(Boolean)&&two<3&&[0,1,2].every(i=>changes(r.log,"led",i)>=2)}},
  {n:"Code: doorbell tune",d:"Wire a button from 5V to IN1, and the buzzer from D1 to GND. Buzz only when IN1 is on.",code:1,p:[["battery",90,110],["mcu",250,320],["button",90,330],["buzzer",430,320]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.4","3.1"],["3.0","1.1"]],sol:[{op:"off",a:0},{op:"ifon",a:0},{op:"on",a:0},{op:"wait",a:.5},{op:"end"}],ok:()=>{const a=record({button:false},3),b=record({button:true},3);return a.log.length&&!a.bad&&!ever(a.log,"buzzer")&&ever(b.log,"buzzer")}},
- {n:"Code: smart house",d:"Motion sensor on IN1 runs the bulb on D1. Heat sensor on IN2 runs the fan on D2. Each only when its sensor is on.",code:1,p:[["battery",90,100],["mcu",260,330],["motion",90,310],["temp",90,470],["bulb",450,220],["motor",450,420]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:[{op:"off",a:0},{op:"off",a:1},{op:"ifon",a:0},{op:"on",a:0},{op:"end"},{op:"ifon",a:1},{op:"on",a:1},{op:"end"},{op:"wait",a:.5}],ok:()=>{const q=(m,t)=>record({motion:m,temp:t},3);const a=q(false,false),b=q(true,false),c=q(false,true);return a.log.length&&!ever(a.log,"bulb")&&!ever(a.log,"motor")&&ever(b.log,"bulb")&&!ever(b.log,"motor")&&ever(c.log,"motor")&&!ever(c.log,"bulb")}}
+ {n:"Code: smart house",d:"Motion sensor on IN1 runs the bulb on D1. Heat sensor on IN2 runs the fan on D2. Each only when its sensor is on.",code:1,p:[["battery",90,100],["mcu",260,330],["motion",90,310],["temp",90,470],["bulb",450,220],["motor",450,420]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:[{op:"off",a:0},{op:"off",a:1},{op:"ifon",a:0},{op:"on",a:0},{op:"end"},{op:"ifon",a:1},{op:"on",a:1},{op:"end"},{op:"wait",a:.5}],ok:()=>{const q=(m,t)=>record({motion:m,temp:t},3);const a=q(false,false),b=q(true,false),c=q(false,true);return a.log.length&&!ever(a.log,"bulb")&&!ever(a.log,"motor")&&ever(b.log,"bulb")&&!ever(b.log,"motor")&&ever(c.log,"motor")&&!ever(c.log,"bulb")}},
+ {n:"Either button",d:"Two buttons, one bell. Either button should ring it. Give each button its own path to the bell.",p:[["battery",150,150],["button",90,300],["button",290,300],["bell",190,450]],s:[["0.1","1.0"],["0.1","2.0"],["1.1","3.1"],["2.1","3.1"],["3.0","0.0"]],ok:()=>{const t=(a,b)=>{const F=flat(parts,wires),ps=F[0].map(p=>Object.assign({},p,{st:{},q:0,on:false})),bs=has(ps,"button");bs[0].on=a;bs[1].on=b;solve(ps,F[1],.05,null);return power(has(ps,"bell")[0])>.5};return !t(false,false)&&t(true,false)&&t(false,true)}},
+ {n:"Both at once",d:"A safe door. The magnet lock should work only when both switches are on.",p:[["battery",150,150],["switch",90,300],["switch",290,300],["lock",190,450]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.1"],["3.0","0.0"]],ok:()=>{const t=(a,b)=>{const F=flat(parts,wires),ps=F[0].map(p=>Object.assign({},p,{st:{},q:0,on:false})),bs=has(ps,"switch");bs[0].on=a;bs[1].on=b;solve(ps,F[1],.05,null);return power(has(ps,"lock")[0])>.5};return t(true,true)&&!t(true,false)&&!t(false,true)}},
+ {n:"Purple light",d:"Make the color LED glow purple. Purple is red and blue with no green.",p:[["battery",150,180],["rgb",180,380]],s:[["0.1","1.0"],["0.1","1.2"],["1.3","0.0"]],ok:()=>{const l=trial({}).get("rgb")[0].lit;return l[0]>.3&&l[2]>.3&&l[1]<.1}},
+ {n:"Hallway box",d:"Make a light that comes on when something moves, all with its own battery. When it works, tap Make a part to put it in a box you can stick anywhere.",p:[["battery",150,160],["motion",300,300],["bulb",150,430]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("motion","bulb")},
+ {n:"Sun boss",d:"Let the sun decide when the fan runs. The solar panel powers the relay coil, and the relay runs the fan from the battery.",p:[["solar",100,150],["relay",220,300],["battery",100,470],["motor",330,470]],s:[["0.1","1.0"],["1.1","0.0"],["2.1","1.2"],["1.3","3.1"],["3.0","2.0"]],ok:()=>{const a=trial({solar:false}),b=trial({solar:true});return a.all("motor")&&b.none("motor")}}
 ];
 /* 5V outputs run the bulb and fan a bit softer than a battery does, which is fine */
 /* ===== drawing parts ===== */
 function drawPart(c,p,now,tray){
+ if(T[p.type].box){if(!tray&&p.born&&now<p.born)return;drawBox(c,p,now,tray);return}
+ if(p.rot&&!p.turned){c.save();c.translate(p.x,p.y);c.rotate(p.rot*Math.PI/2);const x=p.x,y=p.y,rr=p.rot;p.x=p.y=0;p.turned=1;try{drawPart(c,p,now,tray)}finally{p.x=x;p.y=y;p.turned=0;c.restore()}return}
  if(look2==="real"&&sprReady&&sprite(c,p,now,tray))return;
  const u=tray||!p.born?1:(now-p.born)/(p.draw||700);if(u<=0)return;
  if(u<1){c.save();c.globalAlpha=0;pen={i:0,n:1,p:1};paintPart(c,p,now,tray);const n=pen.i;c.restore();pen={i:0,n,p:u};paintPart(c,p,now,tray);pen=null}
@@ -456,11 +470,11 @@ function paintPart(c,p,now,tray){
  case"meter":leads(28);rect(c,-28,-24,56,48,INK,2.2,"#fff");{for(let i=0;i<=6;i++){const a=3.6+i*.37;line(c,Math.cos(a)*19,12+Math.sin(a)*19,Math.cos(a)*24,12+Math.sin(a)*24,INK,1)}const a=3.6+Math.min(1,Math.abs(p.I||0)/.4)*2.22;line(c,0,12,Math.cos(a)*22,12+Math.sin(a)*22,RED,2.5);txt(c,Math.round(Math.abs(p.I||0)*1000)+" mA",0,35,14)}break;
  case"mcu":rect(c,-58,-80,116,160,INK,2.6,"#bfe6c8");rect(c,-24,-24,48,48,INK,2,"#333");txt(c,"BRAIN",0,0,13,"#fff");rect(c,-14,-80,28,16,INK,2,"#ccc");
    d.t.forEach((q,i)=>{line(c,q[0],q[1],q[0]<0?-58:58,q[1]);txt(c,q[2],q[0]<0?-40:40,q[1],14)});
-   circ(c,30,-62,5,INK,1.5,p.pw?"#2fe06a":"#667");if(p.pw&&run)[0,1,2,3].forEach(k=>{if(run.out[k])circ(c,58,-60+40*k,7,GREEN,2.5)});break;
+   circ(c,30,-62,5,INK,1.5,p.pw?"#2fe06a":"#667");if(p.pw&&(p.run||run))[0,1,2,3].forEach(k=>{if((p.run||run).out[k])circ(c,58,-60+40*k,7,GREEN,2.5)});break;
  }
  if(p.dead&&t!=="fuse"){line(c,-20,-20,20,20,RED,4);line(c,20,-20,-20,20,RED,4);for(let i=0;i<3;i++){const k=(now/900+i/3)%1;circ(c,-8+i*8+Math.sin(k*9)*5,-20-k*34,4+k*7,"#8889",1.5)}}
  c.restore();
- if(!tray&&t!=="mcu"){d.t.forEach(q=>{if(q[2])txt(c,q[2],p.x+q[0]*.92,p.y+q[1]-13,q[2].length>2?11:16,q[2]==="+"?RED:INK)})}
+ if(!tray&&t!=="mcu"&&!p.noTag){d.t.forEach(q=>{if(q[2])txt(c,q[2],p.x+q[0]*.92,p.y+q[1]-13,q[2].length>2?11:16,q[2]==="+"?RED:INK)})}
 }
 function waves(c,pw,now){if(pw<.1)return;for(let i=0;i<3;i++){const k=(now/600+i/3)%1;c.globalAlpha=1-k;c.strokeStyle=BLUE;c.lineWidth=2.5;c.beginPath();c.arc(8,0,22+k*26,-.8,.8);c.stroke()}c.globalAlpha=1}
 
@@ -472,11 +486,14 @@ function resize(){const m=document.getElementById("main");W=m.clientWidth;H=m.cl
 function fit(){resize();if(!parts.length){cam={x:0,y:0,z:Math.min(1,W/500)};return}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;parts.forEach(p=>{const big=p.type==="mcu";x0=Math.min(x0,p.x-(big?90:65));x1=Math.max(x1,p.x+(big?90:65));y0=Math.min(y0,p.y-(big?100:55));y1=Math.max(y1,p.y+(big?100:55))});
  const z=Math.min(1.5,W/(x1-x0+20),H/(y1-y0+30));cam={z,x:(W-(x0+x1)*z)/2,y:(H-(y0+y1)*z)/2}}
-const pinPos=k=>{const [id,t]=k.split(":").map(Number),p=parts.find(q=>q.id===id);return p?[p.x+T[p.type].t[t][0],p.y+T[p.type].t[t][1]]:null};
+const RP=(p,q)=>{const r=(p.rot||0)%4;return r===1?[-q[1],q[0]]:r===2?[-q[0],-q[1]]:r===3?[q[1],-q[0]]:[q[0],q[1]]};
+const pinPos=k=>{const [id,t]=k.split(":").map(Number),p=parts.find(q=>q.id===id);if(!p||!T[p.type].t[t])return null;const q=RP(p,T[p.type].t[t]);return[p.x+q[0],p.y+q[1]]};
 function wireCurve(w){const a=pinPos(w.a),b=pinPos(w.b);if(!a||!b)return null;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),sag=Math.min(60,L*.18);
  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+sag;return u=>[(1-u)*(1-u)*a[0]+2*u*(1-u)*mx+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*my+u*u*b[1]]}
 /* current in each wire, from the parts on its net */
 function wireFlow(){
+ const F=flat(parts,wires);wires.forEach(w=>w.I=0);flowIn(F[0],F[1]);F[1].forEach(w=>{if(w.src)w.src.I=w.I})}
+function flowIn(parts,wires){
  const net={};const add=(k,i)=>{net[k]=(net[k]||0)+i};
  parts.forEach(p=>{if(p.dead||p.type==="mcu")return;const t=p.type;
   if(t==="transistor"){return}if(t==="rgb")return;
@@ -493,7 +510,7 @@ const WCOL=["#22262e","#1f5fbf","#c8372d","#22804a","#8a3ab0","#c26a00"];
 function drawBoard(now,dt){
  ctx.setTransform(dpr,0,0,dpr,0,0);boardBack(ctx,28*cam.z);
  ctx.translate(cam.x,cam.y);ctx.scale(cam.z,cam.z);
- if(!parts.length&&!les){const x=(W/2-cam.x)/cam.z,y=(H/2-cam.y)/cam.z;txt(ctx,"Blank whiteboard",x,y-18,30);txt(ctx,"tap a part below to draw it here",x,y+16,18)}
+ drawNotes(ctx);if(!parts.length&&!les&&!notes.length){const x=(W/2-cam.x)/cam.z,y=(H/2-cam.y)/cam.z;txt(ctx,"Blank whiteboard",x,y-18,30);txt(ctx,"tap a part below to draw it here",x,y+16,18)}
  wires.forEach((w,i)=>{const f=wireCurve(w);if(!f)return;reseed(i*13+5);
   const prog=Math.max(0,Math.min(1,(now-w.born)/(w.dur||600))),col=sel===w?"#ff8a00":WCOL[w.col%6];
   if(!prog)return;if(look2==="real")realWire(ctx,f,WCOL[w.col%6],prog,sel===w);else{let prev=f(0);for(let k=1;k<=12*prog;k++){const q=f(k/12);line(ctx,prev[0],prev[1],q[0],q[1],col,sel===w?5:3,.9);prev=q}}
@@ -502,7 +519,7 @@ function drawBoard(now,dt){
    for(let k=0;k<n;k++){const q=f(((k/n+w.ph)%1+1)%1);ctx.fillStyle=TF("#ffb300");ctx.beginPath();ctx.arc(q[0],q[1],4,0,7);ctx.fill();ctx.strokeStyle=look2==="real"?"#0006":INK;ctx.lineWidth=1;ctx.stroke()}}
  });
  parts.forEach(p=>drawPart(ctx,p,now));
- parts.forEach(p=>T[p.type].t.forEach((q,t)=>{if(p.born&&now<p.born+(p.draw||700)*.8)return;reseed(p.id*7+t);const k=p.id+":"+t,x=p.x+q[0],y=p.y+q[1];if(look2==="real"){const r=pend===k?10:6.5,g=ctx.createRadialGradient(x-2,y-2,.5,x,y,r);g.addColorStop(0,"#fff6d6");g.addColorStop(1,pend===k?"#ff8a00":"#a87a2a");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle="#0007";ctx.lineWidth=1;ctx.stroke();const n=T[p.type].t[t][2];if(n&&p.type!=="mcu"){ctx.shadowColor="#000";ctx.shadowBlur=4;txt(ctx,n,x+(q[0]<0?-1:1)*(n.length>1?20:15),y,n.length>2?12:16,n==="+"?"#ff9c8a":"#fff");ctx.shadowBlur=0}return}circ(ctx,x,y,pend===k?11:6.5,pend===k?"#ff8a00":INK,2,pend===k?"#ffd84a":"#fff")}));
+ parts.forEach(p=>T[p.type].t.forEach((q,t)=>{if(p.born&&now<p.born+(p.draw||700)*.8)return;reseed(p.id*7+t);const k=p.id+":"+t,rq=RP(p,q),x=p.x+rq[0],y=p.y+rq[1];if(look2==="real"){const r=pend===k?10:6.5,g=ctx.createRadialGradient(x-2,y-2,.5,x,y,r);g.addColorStop(0,"#fff6d6");g.addColorStop(1,pend===k?"#ff8a00":"#a87a2a");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle="#0007";ctx.lineWidth=1;ctx.stroke();const n=T[p.type].t[t][2];if(n&&p.type!=="mcu"){ctx.shadowColor="#000";ctx.shadowBlur=4;txt(ctx,n,x+Math.sign(rq[0])*(Math.abs(rq[0])>30?(n.length>1?20:15):0),y+(Math.abs(rq[0])>30?0:Math.sign(rq[1])*16),n.length>2?12:16,n==="+"?"#ff9c8a":"#fff");ctx.shadowBlur=0}return}circ(ctx,x,y,pend===k?11:6.5,pend===k?"#ff8a00":INK,2,pend===k?"#ffd84a":"#fff")}));
  drawMark(ctx,now);
  if(pend&&drag&&drag.kind==="wire"&&drag.moved){const a=pinPos(pend);line(ctx,a[0],a[1],drag.wx,drag.wy,"#ff8a00",3)}
 }
@@ -556,7 +573,7 @@ function ping(f,at,dur,type="sine",vol=.12){if(!ac||!soundOn)return;const o=ac.c
 const HUM={buzzer:[420,"square",.035],speaker:[262,"triangle",.09],motor:[85,"sawtooth",.02],pump:[60,"sawtooth",.025]};
 function sounds(){
  if(!ac)return;const want={};
- parts.forEach(p=>{const pw=power(p);if(HUM[p.type]&&pw>.15)want[p.type]=Math.min(1,pw);
+ leaves(parts).forEach(p=>{const pw=power(p);if(HUM[p.type]&&pw>.15)want[p.type]=Math.min(1,pw);
   if(p.type==="bell"){const on=pw>.3;if(on&&!bellWas[p.id]){ping(660,0,.8);ping(523,.35,1)}bellWas[p.id]=on}});
  for(const k in HUM){const on=soundOn&&want[k];
   if(on&&!voices[k]){const o=ac.createOscillator(),g=ac.createGain();o.type=HUM[k][1];g.gain.value=HUM[k][2];o.connect(g);g.connect(ac.destination);o.start();voices[k]=o}
@@ -614,7 +631,7 @@ function makeMats(B,sc,simple){
  P("steel","#c4c8cc",1,.28);P("dsteel","#8c9197",1,.42);P("galv","#aab0b4",1,.5);P("copper","#d98352",1,.25);P("brass","#dcb35c",1,.24);P("iron","#26282b",.7,.55);P("chrome","#eef0f2",1,.08);
  P("black","#1b1d20",0,.38);P("dgrey","#3a3e44",0,.5);P("grey","#8b9097",0,.5);P("white","#f3f3f0",0,.32,{cc:.3});P("cream","#efe6cf",0,.35);
  P("red","#c22a22",0,.3,{cc:.5});P("green","#2c8a48",0,.35,{cc:.4});P("blue","#2360b5",0,.3,{cc:.4});P("yellow","#edb21c",0,.35,{cc:.4});P("orange","#e0701c",0,.35);P("pcb","#17603f",0,.4,{cc:.5});P("base","#2c3138",0,.5);P("ceramic","#eadfc8",0,.45);P("tan","#d9b98c",0,.45);
- P("glass","#dff1ff",0,.03,{al:.16});P("bglass","#fff8e6",0,.04,{al:.3});P("gdark","#0e1218",.1,.08,{cc:1});P("solar","#101f4a",.55,.18,{cc:1});P("hay","#d8b45a",0,1,{t:"hay",b:3,s:.7});P("far","#84a08c",0,1);P("blade","#6f9a3f",0,.9,{two:1});P("leaf","#4c7a35",0,.9,{two:1});P("barnred","#a5382d",0,.75,{t:"boards",b:1.6,s:1.5});P("soil","#4a3425",0,1,{t:"path",b:3,s:1});P("water","#4d7f88",0,.04,{al:.8});P("mirror","#ffffff",1,.03);
+ P("glass","#dff1ff",0,.03,{al:.16});P("bglass","#fff8e6",0,.04,{al:.3});P("gdark","#0e1218",.1,.08,{cc:1});P("solar","#101f4a",.55,.18,{cc:1});P("pane","#0e1218",.1,.08);P("hay","#d8b45a",0,1,{t:"hay",b:3,s:.7});P("far","#84a08c",0,1);P("blade","#6f9a3f",0,.9,{two:1});P("leaf","#4c7a35",0,.9,{two:1});P("barnred","#a5382d",0,.75,{t:"boards",b:1.6,s:1.5});P("soil","#4a3425",0,1,{t:"path",b:3,s:1});P("water","#4d7f88",0,.04,{al:.8});P("mirror","#ffffff",1,.03);
  ["#d8453a","#2f6fc4","#2e9150","#e0a21e","#7c4aa6","#26292e"].forEach((h,i)=>P("wire"+i,h,0,.35,{cc:.4}));
  P("bead","#ffb300",0,.4,{em:"#ffb300"});P("hole","#0a0a0a",0,1);
  M.P=P;M.lin=lin;return M}
@@ -648,10 +665,10 @@ function buildPart(B,sc,M,type,p,flat){
  const big=type==="mcu";
  /* mounting base with brass screw terminals */
  const by=type==="relay"?.36:type==="rgb"||type==="transistor"?.32:.2,bw=big?.52:Math.max(...T0.map(q=>Math.abs(q[0])))*2-.05;
- if(big)rb(0,0,.012,.5,.7,.014,"pcb",.004);else rb(0,0,.01,bw,by,.018,"base",.008);
- T0.forEach((q,i)=>{const s=Math.sign(q[0]);rb(q[0]-s*.028,q[1],.022,.075,.03,.012,"brass",.003);cy("o",q[0],q[1],.03,.036,.022,"brass");cy("o",q[0],q[1],.043,.024,.006,"steel");rb(q[0],q[1],.0465,.019,.004,.003,"black",.001);
+ if(big)rb(0,0,.012,.5,.7,.014,"pcb",.004);else if(!p.mini)rb(0,0,.01,bw,by,.018,"base",.008);
+ (p.mini?[]:T0).forEach((q,i)=>{const s=Math.sign(q[0]);rb(q[0]-s*.028,q[1],.022,.075,.03,.012,"brass",.003);cy("o",q[0],q[1],.03,.036,.022,"brass");cy("o",q[0],q[1],.043,.024,.006,"steel");rb(q[0],q[1],.0465,.019,.004,.003,"black",.001);
   const n=T[type].t[i][2];if(n&&!big)label(n,q[0]*.80,q[1]+(n.length>2?-.032:.034),.0205,n.length>2?.075:.04,.03,n==="+"?"#ff7a66":"#f4f4f0",n.length>2?70:110);if(big)label(n,q[0]*.62,q[1],.0205,.1,.036,"#fff",74)});
- if(!big)for(const a of[-1,1])cy("o",a*(bw/2-.018),-by/2+.018,.02,.012,.004,"steel");
+ if(!big&&!p.mini)for(const a of[-1,1])cy("o",a*(bw/2-.018),-by/2+.018,.02,.012,.004,"steel");
  const K=(a)=>Math.min(1,a);
  switch(type){
  case"battery":rb(-.012,0,.052,.2,.12,.066,"black",.01);rb(-.055,0,.0525,.105,.1215,.067,"copper",.01);cy("x",.1,.03,.055,.036,.016,"steel");cy("x",.1,-.03,.055,.03,.018,"steel",null,undefined,6);label("9V",.036,0,.0865,.08,.07,"#f2c14a",130);label("+    -",-.055,.02,.0865,.09,.05,"#1b1d20",90);break;
@@ -695,7 +712,7 @@ function buildPart(B,sc,M,type,p,flat){
  case"meter":rb(0,0,.045,.2,.19,.05,"black",.01);rb(0,.018,.0715,.17,.115,.004,"cream",.002);for(let i=0;i<=10;i++){const a=-.9+i*.18,l=i%5?.008:.014;const m=rb(Math.sin(a)*.078,-.035+Math.cos(a)*.078,.0745,.002,l,.001,"black",.0004);m.rotation.z=-a}label("mA",0,-.02,.0745,.04,.02,"#222222",90);
   {const n=node(0,-.035,.077);rb(0,.038,0,.0025,.076,.0015,"red",.0006,n);cy("o",0,0,0,.014,.004,"black",n);upd=()=>{const t=.9-Math.min(1,Math.abs(p.I||0)/.4)*1.8;n.rotation.z+=(t-n.rotation.z)*.15};rb(0,.018,.082,.17,.115,.002,"glass",.001,root)}cy("o",0,-.07,.072,.022,.006,"steel");break;
  case"mcu":rb(0,0,.034,.15,.15,.02,"gdark",.004);label("BRAIN",0,0,.0445,.12,.04,"#cfd6dd",64);for(let i=0;i<8;i++)for(const s of[-1,1]){rb(-.0615+i*.0175,s*.083,.026,.007,.022,.006,"steel",.0015);rb(s*.083,-.0615+i*.0175,.026,.022,.007,.006,"steel",.0015)}rb(0,.32,.034,.085,.07,.03,"steel",.005);rb(.08,.2,.03,.05,.025,.018,"steel",.006);for(const q of[[-.09,-.2],[-.05,-.2],[-.01,-.2],[.09,-.16],[.09,-.22],[-.09,.18],[-.05,.18]])rb(q[0],q[1],.024,.022,.013,.01,"tan",.002);cy("o",.05,-.27,.035,.045,.03,"steel");cy("o",-.02,-.28,.03,.03,.02,"black");
-  {const pm=own("pwr","#224422"),pl=rb(-.1,.24,.024,.018,.012,.008,pm,.002,root),o=[0,1,2,3].map(k=>{const m=own("o"+k,"#443311");rb(.125,T0[4+k][1],.024,.014,.014,.008,m,.002,root);return m});upd=()=>{pm.emissiveColor.set(.1*(p.pw?1:0),2.2*(p.pw?1:0),.5*(p.pw?1:0));o.forEach((m,k)=>{const v=p.pw&&run&&run.out[k]?1:0;m.emissiveColor.set(2.6*v,1.4*v,.1*v)})}}break;
+  {const pm=own("pwr","#224422"),pl=rb(-.1,.24,.024,.018,.012,.008,pm,.002,root),o=[0,1,2,3].map(k=>{const m=own("o"+k,"#443311");rb(.125,T0[4+k][1],.024,.014,.014,.008,m,.002,root);return m});upd=()=>{pm.emissiveColor.set(.1*(p.pw?1:0),2.2*(p.pw?1:0),.5*(p.pw?1:0));o.forEach((m,k)=>{const v=p.pw&&(p.run||run)&&(p.run||run).out[k]?1:0;m.emissiveColor.set(2.6*v,1.4*v,.1*v)})}}break;
  }
  mergeByMat(B,st).forEach(m=>{m.parent=root});
  const scorch=type!=="fuse"?(()=>{const m=B.MeshBuilder.CreateSphere("x",{diameter:.1,segments:8},sc);m.material=M.black;m.scaling.z=.25;m.position.z=-.09;m.parent=root;m.setEnabled(false);return m})():null;
@@ -723,6 +740,8 @@ buzzer:"A buzzer shakes back and forth very fast, and that shaking is the sound 
 bell:"A doorbell uses a magnet to tap a chime. Ding, dong.",
 heater:"A heater coil is a long wire that gets hot on purpose. Toasters and stoves work this way.",
 pump:"A water pump is a motor with paddles. The paddles push water up a pipe.",
+rgb:"This is a color L E D. It is really three tiny lights in one. Red, green and blue. Mix them and you can make almost any color.",
+lock:"This is an electromagnet. When current flows, it turns into a magnet and holds on tight. When the current stops, it lets go.",
 servo:"A servo is a motor that turns to one exact spot and stays there. Here it swings the barn door open.",
 fuse:"A fuse is a safety wire. It is made thin on purpose. If something goes wrong and too much current rushes through, the fuse melts first, and everything else stays safe.",
 capacitor:"A capacitor is a tiny tank for electricity. It fills up quickly, and when the power stops, it pours back out.",
@@ -754,11 +773,76 @@ const LESSON=[
 ["Now we give the orders with code. First the wiring.",["The computer gets power. Plus to five V, and minus to ground.",[0,1]],["Then pin D one, through a resistor and the L E D, and down to ground.",[2,3,4]],"Look in the Code tab. Turn on, wait, turn off, wait. It runs from top to bottom, then starts again, forever. That makes it blink."],
 ["A traffic light takes turns. Three lights, three pins.",["Power for the computer first.",[0,1]],["D one gets the first resistor and light.",[2,3,4]],["D two gets the second.",[5,6,7]],["And D three gets the third.",[8,9,10]],"The code turns one light on, waits, turns it off, and moves to the next. Only one is ever lit."],
 ["Here the computer listens before it acts.",["Power for the computer.",[0,1]],["The button goes from five V to I N one. That is the computer's ear.",[2,3]],["The buzzer goes from D one to ground. That is its voice.",[4,5]],"The code asks a question. If I N one is on, buzz. That word, if, is how computers make choices."],
-["Last one. A smart house, with two senses and two jobs.",["Power for the computer.",[0,1]],["The motion sensor listens on I N one, and the heat sensor on I N two.",[2,3,4,5]],["The lamp is on D one, and the fan is on D two.",[6,7,8,9]],"The program checks each sensor over and over, thousands of times a day. Motion runs the light. Heat runs the fan. You just built a smart house."]
+["Last one. A smart house, with two senses and two jobs.",["Power for the computer.",[0,1]],["The motion sensor listens on I N one, and the heat sensor on I N two.",[2,3,4,5]],["The lamp is on D one, and the fan is on D two.",[6,7,8,9]],"The program checks each sensor over and over, thousands of times a day. Motion runs the light. Heat runs the fan. You just built a smart house."],
+["Some houses have a front door and a back door, but only one bell. Let's wire that.",["Plus goes to the first button, and also to the second button.",[0,1]],["The far side of each button goes to the bell.",[2,3]],["And the bell goes back to minus.",[4]],"There are two paths to the bell now, side by side. Close either one and the bell rings. That is how you say or with wires."],
+["This time we want it hard to open. Two switches, and both have to agree.",["Plus goes into the first switch.",[0]],["The first switch goes into the second switch, one after the other.",[1]],["The second switch goes to the lock, and the lock goes back to minus.",[2,3]],"There is only one path, and it has two gaps in it. Both have to be closed. That is how you say and with wires."],
+["Let's mix some light.",["Plus goes to R, the red pin.",[0]],["Plus also goes to B, the blue pin.",[1]],["And the minus side goes home.",[2]],"Your eye sees red and blue together as purple. Add green too, and you get white."],
+["Let's build a light you could stick on any wall. It needs its own battery.",["Plus to the motion sensor.",[0]],["The sensor to the bulb.",[1]],["The bulb back to minus.",[2]],"It works all by itself, with nothing sticking out. That makes it perfect to pack in a box. Tap Make a part, give it a name, and sketch on the lid."],
+["This one lets the sun be the boss, while the battery does the heavy work.",["First the little loop. Solar panel to the relay coil, and back.",[0,1]],["Now the big loop. Battery through the relay to the fan, and home again.",[2,3,4]],"Sunshine powers the coil, the coil pulls the switch closed, and the fan runs from the battery. Cover the panel and it all lets go."]
 ];
 const TRYSAY="Now you try. I will take the wires off. Tap one pin, then another, and put it back together. Then press Check.";
 const HITEST="Hi. I will be your guide. Let's draw some circuits.";
 function lessonLines(){const all=[HITEST,TRYSAY,...Object.values(PARTSAY)];LESSON.forEach(L=>L.forEach(x=>all.push(Array.isArray(x)?x[0]:x)));return [...new Set(all)]}
+/* ===== parts you invent: a circuit packed into a box ===== */
+const AUTO=["motion","light","temp","water","solar"];
+let BOXES=[];try{BOXES=JSON.parse(localStorage.getItem("sc-boxes")||"[]")}catch(e){}
+const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","water","solar","switch","button","pot","meter"];
+const lidImg={};
+function regBox(b){const n=b.pins.length,L=Math.ceil(n/2),R=n-L,t=[];b.pins.forEach((q,i)=>{const left=i<L,c=left?L:R,j2=left?i:i-L;t.push([left?-50:50,(j2-(c-1)/2)*24,q[1]])});
+ T["box"+b.id]={n:b.name,t,info:"You made this one. Inside: "+b.parts.map(p=>T[p[0]].n.toLowerCase()).join(", ")+".",box:b};
+ if(b.lid){const i=new Image();i.src=b.lid;lidImg[b.id]=i}}
+BOXES.forEach(b=>{try{regBox(b)}catch(e){}});
+function fillBox(p){const b=T[p.type].box;p.sub=b.parts.map((q,i)=>({id:p.id+"s"+i,type:q[0],val:q[1],on:!!q[2],x:0,y:0,born:0,dead:false,I:0,V:0,q:0,ang:0,st:{},mini:1,run:q[0]==="mcu"?newRun():undefined}));p.iw=b.wires.map(([a,c])=>{const f=s=>{const[i,t]=s.split(".");return p.id+"s"+i+":"+t};return{a:f(a),b:f(c),I:0}});return p}
+/* open every box up into plain parts and wires for the solver */
+function flat(ps,ws){if(!ps.some(p=>p.sub))return[ps,ws];const O=[],W=[],map={};ps.forEach(p=>{if(!p.sub){O.push(p);return}O.push(...p.sub);W.push(...p.iw);T[p.type].box.pins.forEach((q,i)=>{const[a,t]=q[0].split(".");map[p.id+":"+i]=p.id+"s"+a+":"+t})});ws.forEach(w=>W.push({a:map[w.a]||w.a,b:map[w.b]||w.b,src:w}));return[O,W]}
+const leaves=ps=>ps.some(p=>p.sub)?ps.flatMap(p=>p.sub||[p]):ps;
+const flipOn=p=>{if(H3&&AUTO.includes(p.type))p.cov=!p.cov;else p.on=!p.on;ping(p.on||p.cov?700:450,0,.05,"square",.05)};
+/* the box on the whiteboard */
+function faceOf(p){return p.sub.filter(s=>FACE.includes(s.type))}
+function drawBox(c,p,now,tray){const b=T[p.type].box,sub=p.sub||fillBox({type:p.type,id:"t"}).sub,F=sub.filter(s=>FACE.includes(s.type)).slice(0,6),n=Math.max(1,F.length),cols=n<3?n:n<5?2:3,rows=Math.ceil(n/cols),H=Math.max(44,b.pins.length*14);
+ reseed((+p.id||9)*31+7);c.save();c.translate(p.x,p.y);c.rotate((p.rot||0)*Math.PI/2);T[p.type].t.forEach(q=>line(c,q[0],q[1],Math.sign(q[0])*38,q[1]));rect(c,-38,-H/2-4,76,H+8,INK,2.6,b.color);const im=lidImg[b.id];if(im&&im.complete&&im.naturalWidth){c.globalAlpha*=F.length?.55:1;c.drawImage(im,-36,-H/2-2,72,H+4);c.globalAlpha=1}
+ F.forEach((s,i)=>{c.save();c.translate((i%cols-(cols-1)/2)*(68/cols),((i/cols|0)-(rows-1)/2)*(H/rows)+(s.type==="bulb"?5:0));const k=n<2?.8:n<3?.56:.42;c.scale(k,k);c.beginPath();c.rect(-26,-40,52,80);c.clip();drawPart(c,Object.assign({},s,{x:0,y:0,born:0,noTag:1,id:i+3}),now,tray);c.restore()});c.restore();
+ if(!tray)txt(c,b.name,p.x,p.y+H/2+16,14)}
+/* the box in the 3D house: smooth case, your sketch on the lid, the working bits on the front */
+function buildBox(B,sc,M,p){const b=T[p.type].box,root=new B.TransformNode("part",sc),own=[],kids=[],F=faceOf(p).slice(0,6),n=Math.max(1,F.length),cols=n<3?n:n<5?2:3,rows=Math.ceil(n/cols),W=.34,H=Math.max(.24,b.pins.length*.055,rows*.13);
+ const cm=new B.PBRMaterial("bx",sc);cm.albedoColor=M.lin(b.color);cm.metallic=0;cm.roughness=.42;cm.maxSimultaneousLights=6;own.push(cm);const put=(m,mat)=>{m.material=mat;m.parent=root;return m};const cs=put(rbox(B,sc,W,H,.1,.014),cm);cs.position.z=-.05;
+ for(const x of[-1,1])for(const y of[-1,1]){const s=put(B.MeshBuilder.CreateCylinder("c",{diameter:.014,height:.006,tessellation:12},sc),M.steel);s.rotation.x=Math.PI/2;s.position.set(x*(W/2-.018),y*(H/2-.018),-.102)}
+ if(b.lid){const t=new B.DynamicTexture("lid",{width:240,height:Math.round(240*H/W)},sc,true);t.hasAlpha=true;const g=t.getContext(),z=t.getSize(),dr=()=>{g.clearRect(0,0,z.width,z.height);g.drawImage(lidImg[b.id],0,0,z.width,z.height);t.update()};lidImg[b.id].complete?dr():lidImg[b.id].addEventListener("load",dr);const q=new B.PBRMaterial("lidm",sc);q.albedoTexture=t;q.useAlphaFromAlbedoTexture=true;q.transparencyMode=2;q.metallic=0;q.roughness=.5;q.maxSimultaneousLights=6;const m=put(B.MeshBuilder.CreatePlane("lid",{width:W-.03,height:H-.03},sc),q);m.position.z=-.1015;own.push(q,t)}
+ T[p.type].t.forEach(q=>{const x=q[0]*G3,y=-q[1]*G3,s=Math.sign(x),a=put(rbox(B,sc,.06,.026,.012,.003),M.brass);a.position.set(x-s*.025,y,-.022);const c=put(B.MeshBuilder.CreateCylinder("c",{diameter:.034,height:.022,tessellation:20},sc),M.brass);c.rotation.x=Math.PI/2;c.position.set(x,y,-.03)});
+ F.forEach((s,i)=>{const k=buildPart(B,sc,M,s.type,s,true),z=n<2?.95:n<3?.72:.52;k.root.parent=root;k.root.scaling.setAll(z);k.root.position.set((i%cols-(cols-1)/2)*(.3/cols),-((i/cols|0)-(rows-1)/2)*(H*.92/rows),-.1);kids.push([k,s])});
+ root.getChildMeshes().forEach(m=>{m.isPickable=false;m.receiveShadows=true});
+ return{root,update(){kids.forEach(([k,s])=>k.update(power(s)))},dispose(){kids.forEach(([k])=>k.dispose());own.forEach(o=>o.dispose());root.dispose()}}}
+/* ---- the maker ---- */
+function makerSheet(){const[ps,ws]=flat(parts,wires);if(ps.length<2){modal('<h2>Make a part</h2><p>First build a little circuit on the whiteboard. For example: a battery, a motion sensor and a light, all in one loop. Then come back here and box it up.</p><p><button id="mkx">OK</button></p>');$("mkx").onclick=close_;return}
+ const net={};ws.forEach(w=>{net[w.a]=1;net[w.b]=1});const open=[];ps.forEach((p,i)=>T[p.type].t.forEach((q,t)=>{if(!net[p.id+":"+t])open.push([i+"."+t,T[p.type].n+(q[2]?" "+q[2]:t?" right":" left"),q[2]||String.fromCharCode(65+open.length%26)])}));
+ const colors=["#f2efe6","#ffd34d","#f0806c","#7fb8f0","#8fd08a","#c79af0","#3a3f47"];let col=colors[0],pen2="#22262e",wide=5;
+ modal(`<h2>Make a part</h2><p>This boxes up everything on the whiteboard: ${ps.map(p=>T[p.type].n.toLowerCase()).join(", ")}.</p><p>Name <input id="mkn" maxlength="16" placeholder="Night light" autocomplete="off"></p><p>Box color</p><div class="chips" id="mkc">${colors.map(c=>`<button data-c="${c}" style="background:${c};width:38px;height:34px" aria-label="color"></button>`).join("")}</div><p>Sketch on the lid</p><div class="chips" id="mkp">${["#22262e","#c8372d","#1f5fbf","#22804a","#e07b20","#ffffff"].map(c=>`<button data-c="${c}" style="background:${c};width:34px;height:30px" aria-label="pen"></button>`).join("")}<button id="mkw">Thick</button><button id="mkcl">Clear</button></div><canvas id="mkv" width="480" height="340" style="width:100%;max-width:340px;border:2px solid currentColor;border-radius:10px;touch-action:none;display:block;background:${col}"></canvas>
+ ${open.length?`<p>Screws on the outside, for hooking it to other parts</p><div class="chips" id="mko">${open.slice(0,10).map((o,i)=>`<button data-o="${i}" class="on">${o[1]}</button>`).join("")}</div>`:"<p>It has its own power inside, so it needs no screws. Just stick it on a wall.</p>"}<p><button id="mks" class="on">Save this part</button> <button id="mkx">Cancel</button></p>${BOXES.length?`<p>Your parts</p><div class="chips">${BOXES.map(b=>`<button data-del="${b.id}">Delete ${b.name}</button>`).join("")}</div>`:""}`);
+ $("mkn").value="";const pick=new Set(open.slice(0,10).map((_,i)=>i));const v=$("mkv"),g=v.getContext("2d");let last=null,drew=false;g.lineCap=g.lineJoin="round";const at=e=>{const r=v.getBoundingClientRect();return[(e.clientX-r.left)/r.width*480,(e.clientY-r.top)/r.height*340]};
+ v.onpointerdown=e=>{e.preventDefault();v.setPointerCapture(e.pointerId);last=at(e);drew=true;g.fillStyle=pen2;g.beginPath();g.arc(last[0],last[1],wide/2,0,7);g.fill()};v.onpointermove=e=>{if(!last)return;const q=at(e);g.strokeStyle=pen2;g.lineWidth=wide;g.beginPath();g.moveTo(...last);g.lineTo(...q);g.stroke();last=q};v.onpointerup=v.onpointercancel=()=>last=null;
+ $("mkc").querySelectorAll("button").forEach(b=>b.onclick=()=>{col=b.dataset.c;v.style.background=col});$("mkp").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>pen2=b.dataset.c);$("mkw").onclick=()=>{wide=wide>8?5:13;$("mkw").textContent=wide>8?"Thin":"Thick"};$("mkcl").onclick=()=>{g.clearRect(0,0,480,340);drew=false};
+ if($("mko"))$("mko").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;pick.has(i)?pick.delete(i):pick.add(i);b.classList.toggle("on",pick.has(i))});
+ $("sheet").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=+b.dataset.del,k="box"+id;BOXES=BOXES.filter(q=>q.id!==id);saveBoxes();const gone=parts.filter(p=>p.type===k).map(p=>p.id+":");parts=parts.filter(p=>p.type!==k);wires=wires.filter(w=>!gone.some(g=>w.a.startsWith(g)||w.b.startsWith(g)));[back2()].forEach(q=>q&&q.dropType(k));delete T[k];buildTray();makerSheet()});
+ $("mkx").onclick=close_;$("mks").onclick=()=>{const name=($("mkn").value.trim()||"My part "+(BOXES.length+1)).replace(/[<>&"]/g,"");const ix={};ps.forEach((p,i)=>ix[p.id]=i);const f=k=>{const c=k.lastIndexOf(":");return ix[k.slice(0,c)]+"."+k.slice(c+1)};
+  let lid="";if(drew){const s=document.createElement("canvas");s.width=240;s.height=170;s.getContext("2d").drawImage(v,0,0,240,170);lid=s.toDataURL("image/png")}
+  const m=ps.find(p=>p.type==="mcu");const b={id:Date.now()%1e9,name,color:col,lid,parts:ps.map(p=>[p.type,p.val,p.on&&!AUTO.includes(p.type)?1:0]),wires:ws.map(w=>[f(w.a),f(w.b)]),pins:open.filter((_,i)=>pick.has(i)).map(o=>[o[0],o[2]]),prog:m?(m.prog||prog).map(q=>({...q})):[]};
+  BOXES.push(b);saveBoxes();regBox(b);buildTray();const H=back2();if(H)H.tray();close_();toast(name+" is in your parts now, at the front of the row. Use it here or in the 3D house.",4500);[660,880,1100].forEach((q,i)=>ping(q,i*.08,.2,"triangle",.08))}}
+function saveBoxes(){try{localStorage.setItem("sc-boxes",JSON.stringify(BOXES))}catch(e){toast("This device would not save the part for next time.")}}
+const back2=()=>H3||H3away;
+/* list of parts for the trays: yours first */
+const trayKeys=()=>[...BOXES.map(b=>"box"+b.id).reverse(),...Object.keys(T).filter(k=>!T[k].box)];
+/* ---- pen for sketching on the whiteboard ---- */
+let notes=[],penOn=false,penCol="#1f5fbf",stroke=null;try{notes=JSON.parse(localStorage.getItem("sc-notes")||"[]")}catch(e){}
+const saveNotes=()=>{try{localStorage.setItem("sc-notes",JSON.stringify(notes.slice(-400)))}catch(e){}};
+function drawNotes(c){if(level!==null&&!penOn&&!stroke)return;c.lineCap=c.lineJoin="round";(level===null||penOn?notes:[]).concat(stroke?[stroke]:[]).forEach(s=>{c.strokeStyle=TC(s.c);c.lineWidth=s.w;c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke()})}
+function penBar(){const e=$("penbar");e.style.display=penOn&&view==="board"?"flex":"none";$("bPen").classList.toggle("on",penOn);if(!penOn)return;e.innerHTML=["#22262e","#c8372d","#1f5fbf","#22804a","#e07b20"].map(c=>`<button data-c="${c}" style="background:${c};width:32px;height:30px;${penCol===c?"outline:3px solid #ffb52e":""}" aria-label="pen color"></button>`).join("")+`<button data-e="undo">Undo</button><button data-e="clear">Wipe</button><button data-e="done">Done</button>`;
+ e.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{penCol=b.dataset.c;penBar()});e.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e==="undo")notes.pop();if(b.dataset.e==="clear")notes=[];if(b.dataset.e==="done")penOn=false;saveNotes();penBar()})}
+/* ---- mute ---- */
+const isMute=()=>!soundOn&&muted;
+function setMute(v){soundOn=!v;muted=v;if(v){hush();say.n=(say.n||0)+1}audLab()}
+function audLab(){try{localStorage.setItem("sc-mute",muted?"1":"0");localStorage.setItem("sc-sfx",soundOn?"1":"0")}catch(e){}const l=isMute()?"Unmute":"Mute";for(const i of["bSound","mute3"]){const b=$(i);if(b){b.textContent=l;b.classList.toggle("on",isMute())}}$("lmute").textContent=muted?"Voice off":"Voice on"}
+/* ---- pull the whiteboard up from inside the house, and go back ---- */
+let H3away=null;
 /* ===== narrated lessons: draw slowly, zoom in, circle, explain ===== */
 const VOICES={man:"Man",woman:"Woman",boy:"Boy",girl:"Girl"};
 let voice="man",muted=false,packs={},clip=null,les=null;
@@ -850,7 +934,7 @@ function initLessonUI(){
  $("lprev").onclick=()=>stepLesson(les.n-1);$("lnext").onclick=()=>stepLesson(les.n+1);$("lstop").onclick=()=>endLesson(false);
  $("lpause").onclick=()=>{les.paused=!les.paused;$("lpause").textContent=les.paused?"Play":"Pause";if(les.paused){hush();say.n++}else speakStep()};
  const m=()=>$("lmute").textContent=muted?"Voice off":"Voice on";m();
- $("lmute").onclick=()=>{muted=!muted;m();try{localStorage.setItem("sc-mute",muted?"1":"0")}catch(e){}if(muted)hush();if(les&&!les.paused)speakStep()};
+ $("lmute").onclick=()=>{muted=!muted;m();audLab();try{localStorage.setItem("sc-mute",muted?"1":"0")}catch(e){}if(muted)hush();if(les&&!les.paused)speakStep()};
 }
 /* ===== 3D house jobs. place: [type, x,y,z, nx,ny,nz] ===== */
 const TIPS={
@@ -873,6 +957,121 @@ const HJ=[
 {n:"Smart house",d:"The big one. The computer is in the workshop. The motion sensor in the living room should run the living room lamp on D1. The heat sensor in the kitchen should run the kitchen fan on D2. Wire it, then write the code.",code:1,p:[["battery",1.75,1.5,.07,0,0,1],["mcu",2.9,1.5,.07,0,0,1],["motion",.0,2.35,-.07,0,0,-1],["temp",2.1,1.5,-.07,0,0,-1],["bulb",-1.0,2.7,-1.0,0,-1,0],["motor",3.8,2.7,-1.6,0,-1,0]],s:[["0.1","1.0"],["0.0","1.1"],["1.0","2.0"],["2.1","1.2"],["1.0","3.0"],["3.1","1.3"],["1.4","4.1"],["4.0","1.1"],["1.5","5.1"],["5.0","1.1"]],sol:JOBS[18].sol,ok:JOBS[18].ok}
 ];
 const HWIN="It works. Nice clean wiring.";
+/* ===== more missions, and things in the yard that keep working in free play ===== */
+const NEWQ=[
+{k:"porch",time:"night",n:"Porch light",d:"It is night. Make a porch light that turns itself on in the dark, and off by day.",why:"Nobody wants to get up and flip the porch light every night. A dark sensor can do it for you, all by itself.",hint:"Put the bulb on the ring. Wire battery to dark sensor, dark sensor to bulb, and bulb back to the battery. Then watch what happens when morning comes.",win:"Dark, it is on. Morning, it is off. That light runs itself.",
+ at:[-.65,-8.5,0,.02],ring:["bulb",[-.2,1.5,-5.2],[0,0,-1]],p:[["battery",-.2,1.0,-5.2,0,0,-1],["light",.3,1.0,-5.2,0,0,-1],["bulb",-.2,1.5,-5.2,0,0,-1]],s:[["0.1","1.1"],["1.0","2.1"],["2.0","0.0"]]},
+{k:"hall",time:"night",n:"Midnight snack",d:"You are walking to the kitchen in the dark. Make a light that comes on when you walk up.",why:"It is midnight, and you cannot see where you are stepping. Let a motion sensor turn the light on when you come close.",hint:"Put a motion sensor on the ring, then a battery and a bulb, all in one loop. Back up until it goes dark, then walk toward it.",win:"It saw you coming and lit the way.",
+ at:[-.75,-3.9,.03,.02],ring:["motion",[-.58,1.45,-.07],[0,0,-1]],p:[["battery",-1.1,1.45,-.07,0,0,-1],["motion",-.58,1.45,-.07,0,0,-1],["bulb",-.05,1.45,-.07,0,0,-1]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","0.0"]]},
+{k:"puddle",n:"Giant puddle",d:"Rain left a giant puddle in the front yard. Suck it up with a pump.",why:"That puddle is big enough to swim in. Put a pump down next to it, and it will drop a hose in and drink it dry.",hint:"Pick the pump and tap the grass by the puddle. Put a battery next to it, then wire the two together, either way around.",win:"Slurp. Not a drop left.",
+ at:[-4.5,-6.2,3.25,.42],ring:["pump",[-4.1,-.1,-8.7],[0,1,0]],p:[["battery",-4.1,-.1,-8.2,0,1,0],["pump",-4.1,-.1,-8.7,0,1,0]],s:[["0.0","1.0"],["0.1","1.1"]]},
+{k:"chicks",n:"Cold chicks",d:"The baby chicks are shivering. Give them a heat lamp.",why:"Baby chicks cannot keep themselves warm. Farmers use a heater over the pen until their feathers grow in.",hint:"Put the heater on the ring over the pen and wire it to a battery.",win:"Warm and happy. Look at them run around.",
+ at:[-3.25,6.35,.02,.1],ring:["heater",[-3.0,1.3,10.2],[0,0,-1]],p:[["battery",-3.55,1.3,10.2,0,0,-1],["heater",-3.0,1.3,10.2,0,0,-1]],s:[["0.1","1.0"],["0.0","1.1"]]},
+{k:"garden",n:"Thirsty garden",d:"The sunflowers are drooping. Water them with sunshine power.",why:"The sunflowers are thirsty, and there is no battery out here. But there is plenty of sun.",hint:"Put a pump on the ring by the garden and a solar panel beside it. Wire them together. The sun does the rest.",win:"Look at them stand up. The sun watered its own flowers.",
+ at:[-.1,8.5,1.62,.2],ring:["pump",[2.0,-.1,7.75],[0,1,0]],p:[["solar",1.4,-.1,7.75,0,1,0],["pump",2.0,-.1,7.75,0,1,0]],s:[["0.1","1.0"],["0.0","1.1"]]},
+{k:"train",n:"Runaway train",d:"The toy train is too fast and tips over in the turn. Slow it down.",why:"Straight from the battery, this train goes so fast it falls off the track. It needs something to hold the current back.",hint:"Put a fan motor on the ring to drive the train. Add a dimmer knob in the loop, and turn it up until the train stays on the track.",win:"All the way around, three times, and no crash. That knob is the throttle.",
+ at:[4.6,-6.9,3.14,.2],ring:["motor",[4.6,1.35,-10.92],[0,0,1]],p:[["battery",5.1,1.35,-10.92,0,0,1],["pot",4.1,1.35,-10.92,0,0,1],["motor",4.6,1.35,-10.92,0,0,1]],s:[["0.1","2.0"],["2.1","1.0"],["1.1","0.0"]],val:{pot:40}},
+{k:"rocket",n:"Rocket launch",d:"Launch the rocket. For safety it needs two things: a switch to arm it and a button to fire it.",why:"Real rocket launchers need two steps, so nobody sets one off by bumping it. One switch to arm, and one button to fire.",hint:"The heater on the ring lights the engine. Put a switch and a button in the same loop with the battery. Flip the switch, then hold the button.",win:"Liftoff! Both had to be closed, so it only goes when you mean it.",
+ at:[-7.75,6.1,.04,.03],ring:["heater",[-7.45,1.4,10],[0,0,-1]],p:[["battery",-8.95,1.4,10,0,0,-1],["switch",-8.45,1.4,10,0,0,-1],["button",-7.95,1.4,10,0,0,-1],["heater",-7.45,1.4,10,0,0,-1]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","3.0"],["3.1","0.0"]]},
+{k:"cannon",n:"Pumpkin cannon",d:"Fire a pumpkin and knock down all the cans.",why:"This cannon throws pumpkins. A strong magnet pulls the trigger, so you can stand back and push a button.",hint:"Put a magnet lock on the ring. Wire it in a loop with a battery and a push button. Then press the button and watch.",win:"Boom! Every last can.",
+ at:[6.95,6.65,-.12,.0],ring:["lock",[7.15,1.4,10],[0,0,-1]],p:[["battery",8.15,1.4,10,0,0,-1],["button",7.65,1.4,10,0,0,-1],["lock",7.15,1.4,10,0,0,-1]],s:[["0.0","1.1"],["1.0","2.1"],["2.0","0.1"]]},
+{k:"rain",n:"Laundry alarm",d:"Clean clothes are on the line, and rain is coming. Make an alarm that goes off at the first drops.",why:"If it rains, all that clean laundry gets soaked. A water sensor can feel the first drops and sound the alarm.",hint:"Put a water sensor on the ring, and wire it in one loop with a battery and a buzzer. The rain starts when the alarm is ready.",win:"The alarm caught the first drops. The laundry is saved.",
+ at:[-.35,-8.9,3.2,.06],ring:["water",[.65,1.25,-13.3],[0,0,1]],p:[["battery",1.75,1.25,-13.3,0,0,1],["buzzer",1.2,1.25,-13.3,0,0,1],["water",.65,1.25,-13.3,0,0,1]],s:[["0.1","1.0"],["1.1","2.0"],["2.1","0.0"]]},
+{k:"party",time:"eve",code:1,n:"Chicken dance party",d:"The chickens want a party. Program a light that keeps changing color.",why:"A dance floor needs lights that change by themselves. A computer can turn red, green and blue on and off for you.",hint:"Give the microcontroller power. Wire D one to R, D two to G, D three to B, and the minus side to ground. In the code, turn colors on and off with short waits.",win:"Look at them go. Best barn party ever.",
+ at:[16.2,.95,1.42,.05],ring:["rgb",[18.28,1.35,1.6],[-1,0,0]],p:[["battery",18.28,1.5,3.5,-1,0,0],["mcu",18.28,1.5,2.6,-1,0,0],["rgb",18.28,1.35,1.6,-1,0,0]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.0"],["1.5","2.1"],["1.6","2.2"],["2.3","1.1"]],sol:[0,1,2].flatMap(i=>[{op:"on",a:i},{op:"wait",a:.5},{op:"off",a:i}])}
+].map(q=>Object.assign(q,{q:1}));
+const COACH2={tip:"Too fast. It tipped over. Add a dimmer knob or a resistor to slow it down.",slow:"It barely moves. Let a little more current through.",arm:"It would fire from the button alone. Put a switch in the same loop, so it has to be armed first.",led:"That light is in backward. Current only goes in the plus side. Use Turn, or swap the two wires."};
+
+/* X: tools from the house, plus {T: () => troubles, time(), rain(), setTime, setRain, won, outdoors(p)} */
+function makeToys(X){
+ const{B,sc,M,cam3,redo,sg,SOL}=X,V=(x,y,z)=>new B.Vector3(x,y,z),near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
+ const grp=(x,y,z,par)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);if(par)g.parent=par;return g};
+ const put=(m,mat,par,cast=1)=>{m.material=typeof mat==="string"?M[mat]:mat;m.parent=par;m.isPickable=false;m.receiveShadows=true;if(cast)sg.addShadowCaster(m);return m};
+ const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
+ const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:12},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
+ const rod=(par,x,y,z,d,l,mat,ax="y",d2,t=16)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:t},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
+ const go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v);
+ M.P("puddle","#4b5f63",0,.03,{al:.72});M.P("drop","#cfe8f5",0,.05,{al:.75});M.P("chick","#ffd84a",0,.9);M.P("hen","#f4efe4",0,.9);M.P("hen2","#a8562c",0,.9);M.P("comb","#d8281e",0,.6);M.P("beak","#f09a24",0,.5);M.P("petal","#ffc21a",0,.7,{two:1});M.P("stem","#4f8a36",0,.8);M.P("pumpkin","#ea7a1c",0,.5);M.P("shirt1","#d94b3f",0,.95,{two:1});M.P("shirt2","#3f79c9",0,.95,{two:1});M.P("shirt3","#f3f0e6",0,.95,{two:1});M.P("shirt4","#3f9a58",0,.95,{two:1});
+ /* ---- puddles ---- */
+ const PU=[[-5.5,-9,1.25],[7.75,7.9,.75],[-8,2,1]].map(([x,z,r],i)=>{const m=B.MeshBuilder.CreateDisc("pu",{radius:1,tessellation:48},sc),p=m.getVerticesData("position");const pp=[];for(let q=0;q<p.length;q+=3){const a=Math.atan2(p[q+1],p[q]),k=1+.13*Math.sin(a*3+i)+.08*Math.sin(a*5+2*i);pp.push(p[q]*k,p[q+1]*k,p[q+2])}const v=new B.VertexData();v.positions=pp;v.indices=m.getIndices();v.normals=m.getVerticesData("normal");v.uvs=m.getVerticesData("uv");v.applyToMesh(m);m.rotation.x=Math.PI/2;m.position.set(x,-.082,z);m.material=M.puddle;m.isPickable=false;m.receiveShadows=true;return{x,z,r,m,lev:i<2?1:0}});
+ /* ---- water drops, used for every spray ---- */
+ const dropM=B.MeshBuilder.CreateSphere("dr",{diameter:.045,segments:5},sc);dropM.material=M.drop;dropM.isPickable=false;const drops=[];const dbuf=new Float32Array(16*160);dropM.thinInstanceSetBuffer("matrix",dbuf,16,false);dropM.alwaysSelectAsActiveMesh=true;
+ const spray=(x,y,z,vx,vy,vz,g=6)=>{if(drops.length<160)drops.push([x,y,z,vx,vy,vz,g])};
+ function drawDrops(dt){for(let i=drops.length-1;i>=0;i--){const d=drops[i];d[4]-=d[6]*dt;d[0]+=d[3]*dt;d[1]+=d[4]*dt;d[2]+=d[5]*dt;if(d[1]<-.12)drops.splice(i,1)}dropM.setEnabled(drops.length>0);dbuf.fill(0);drops.forEach((d,i)=>{const o=i*16;dbuf[o]=dbuf[o+5]=dbuf[o+10]=1;dbuf[o+12]=d[0];dbuf[o+13]=d[1];dbuf[o+14]=d[2];dbuf[o+15]=1});dropM.thinInstanceBufferUpdated("matrix")}
+ /* ---- a hose for every running pump ---- */
+ const hoses=new Map();
+ function hose(p,q){const key=p.pos.join()+"|"+q.map(v=>v.toFixed(1)).join();let h=hoses.get(p);if(h&&h.key===key){h.seen=1;return}if(h)h.m.dispose();const a=V3.add(p.pos,p.nrm,.09),b=V3.add(a,p.nrm,.12),c=[(b[0]+q[0])/2,Math.max(q[1]+.03,Math.min(b[1],q[1]+.05)),(b[2]+q[2])/2];const m=B.MeshBuilder.CreateTube("h",{path:B.Curve3.CreateCatmullRomSpline([a,b,c,[q[0],q[1]+.02,q[2]]].map(v=>V(...v)),10).getPoints(),radius:.022,tessellation:10,cap:3},sc);put(m,"green",null);hoses.set(p,{key,m,seen:1})}
+ /* ---- chicks and hens ---- */
+ function bird(big,mat){const g=grp(0,0,0),b=grp(0,0,0,g),s=big?1:.42;ball(b,0,.26*s,0,.26*s,.27*s,.36*s,mat);ball(b,0,.32*s,-.17*s,.16*s,.2*s,.16*s,mat);const h=grp(0,.4*s,.13*s,b);if(big)ball(h,0,-.03*s,0,.12*s,.2*s,.13*s,mat);const hs=big?.13:.2;ball(h,0,.06*s,.02*s,hs*s,hs*s,hs*s,mat);rod(h,0,.05*s,(.03+hs*.62)*s,.05*s,.07*s,"beak","z",.005);for(const q of[-1,1])ball(h,q*hs*.4*s,.08*s,(.02+hs*.3)*s,.026*s,.026*s,.026*s,"black");if(big)for(let i=0;i<3;i++)ball(h,0,.135*s,(.05-i*.035)*s,.02*s,.06*s,.04*s,"comb");const w=[-1,1].map(q=>{const n=grp(q*.125*s,.3*s,0,b);ball(n,0,-.05*s,-.02*s,.04*s,.15*s,.24*s,mat);return n}),l=[-1,1].map(q=>{const n=grp(q*.06*s,.15*s,0,g);rod(n,0,-.075*s,0,.02*s,.15*s,"beak");return n});return{g,b,h,w,l}}
+ const pen=grp(-3.1,-.1,9.0);for(const[x,z,w,d]of[[0,-.65,1.9,.03],[0,.65,1.9,.03],[-.95,0,.03,1.3],[.95,0,.03,1.3]])box(pen,x,.14,z,w,.28,d,"pine",.006);{const m=B.MeshBuilder.CreateGround("s",{width:1.88,height:1.28},sc);m.position.y=.012;put(m,"hay",pen)}rod(pen,.6,.06,-.35,.28,.08,"steel");rod(pen,.6,.1,-.35,.24,.01,"water");
+ const chicks=[0,1,2,3,4,5].map(i=>{const c=bird(0,"chick");c.g.parent=pen;c.a=i*1.05;c.x=Math.sin(c.a)*.14;c.z=Math.cos(c.a)*.14+.2;c.tx=c.x;c.tz=c.z;return c});
+ const hens=[0,1,2,3].map(i=>{const c=bird(1,i%2?"hen2":"hen");c.x0=[16.7,17.5,16.9,17.6][i];c.z0=[-.2,-.7,-1.5,.2][i];c.i=i;return c});
+ /* ---- sunflowers ---- */
+ const flowers=[];for(let i=0;i<7;i++){const f=grp(1.45+i*.38,.14,6.62+(i%2)*.32);const st=grp(0,0,0,f);rod(st,0,.38,0,.028,.76,"stem");for(const s of[-1,1]){const l=ball(st,s*.09,.3+s*.05,0,.18,.02,.09,"stem");l.rotation.z=s*.5}const h=grp(0,.76,0,st);const c=rod(h,0,0,.03,.13,.035,"soil","z");for(let k=0;k<14;k++){const a=k/14*6.283,m=B.MeshBuilder.CreateDisc("pt",{radius:.5,tessellation:8},sc);m.scaling.set(.055,.13,1);m.rotation.z=-a;m.position.set(Math.sin(a)*.105,Math.cos(a)*.105,.02);put(m,"petal",h)}h.rotation.y=Math.PI;flowers.push({f,st,h})}
+ /* ---- train ---- */
+ const TC0=[4.6,-9.35],TA=1.75,TB0=1.05,trk=grp(TC0[0],-.1,TC0[1]);const tp=a=>[Math.cos(a)*TA,Math.sin(a)*TB0];
+ for(const o of[-.05,.05]){const P=[];for(let i=0;i<=64;i++){const a=i/64*6.283,n=[Math.cos(a)*TB0,Math.sin(a)*TA],l=Math.hypot(...n);P.push(V(Math.cos(a)*TA+n[0]/l*o,.05,Math.sin(a)*TB0+n[1]/l*o))}put(B.MeshBuilder.CreateTube("rl",{path:P,radius:.008,tessellation:6},sc),"steel",trk)}for(let i=0;i<48;i++){const a=i/48*6.283,q=tp(a),t=box(trk,q[0],.025,q[1],.18,.025,.045,"walnut",.004);t.rotation.y=-Math.atan2(Math.sin(a)*TA,Math.cos(a)*TB0)}
+ const cars=[["red",1],["yellow",0],["blue",0]].map(([mat,eng],i)=>{const g=grp(0,.06,0,trk),b=grp(0,0,0,g);box(b,0,.06,0,.13,.03,.3,"black",.006);if(eng){rod(b,0,.145,.03,.12,.22,mat,"z");box(b,0,.17,-.1,.14,.17,.11,mat,.012);rod(b,0,.23,.1,.035,.09,"black","y",.05);box(b,0,.265,-.1,.17,.015,.14,"black",.005);ball(b,0,.145,.145,.05,.05,.03,"cream")}else{box(b,0,.13,0,.14,.1,.27,mat,.012);if(i===1)for(let k=0;k<5;k++)ball(b,(k%2-.5)*.06,.19,-.09+k*.045,.06,.05,.06,"pumpkin")}for(const x of[-.068,.068])for(const z of[-.09,.09])rod(b,x,.035,z,.07,.015,"dgrey","x");return{g,b}});
+ let ta=0,tv=0,tipT=0,laps=0;
+ /* ---- rocket ---- */
+ const pad=grp(-6.2,-.1,11.3);rod(pad,0,.05,0,1,.1,"concrete","y",.9,28);rod(pad,.2,.6,.14,.03,1.1,"steel");const rk=grp(0,.1,0,pad);rod(rk,0,.62,0,.24,.85,"white","y",.24,24);rod(rk,0,1.22,0,.24,.36,"red","y",.005,24);rod(rk,0,.75,0,.246,.12,"blue","y",.246,24);const wn=rod(rk,0,.92,-.115,.11,.03,"gdark","z");for(let i=0;i<4;i++){const n=grp(0,0,0,rk);n.rotation.y=i*Math.PI/2+.785;box(n,.18,.22,0,.16,.28,.02,"red",.006)}rod(rk,0,.15,0,.13,.12,"dgrey","y",.09);const chute=grp(0,1.7,0,rk);{const m=B.MeshBuilder.CreateSphere("ch",{diameter:1.1,segments:14,slice:.42,sideOrientation:2},sc);put(m,"petal",chute);for(let i=0;i<6;i++){const a=i*1.047,q=B.MeshBuilder.CreateTube("st",{path:[V(Math.cos(a)*.52,.12,Math.sin(a)*.52),V(0,-.45,0)],radius:.004,tessellation:4},sc);put(q,"white",chute)}}chute.setEnabled(false);
+ const fuse=B.MeshBuilder.CreateTube("fu",{path:B.Curve3.CreateCatmullRomSpline([V(-7.45,1.28,9.95),V(-7.25,.4,9.8),V(-6.8,-.05,10.4),V(-6.35,.12,11.2)],8).getPoints(),radius:.01,tessellation:6},sc);put(fuse,"wire0",null);
+ let ry=0,rvy=0,rs="pad";
+ /* ---- cannon and cans ---- */
+ const can0=grp(5.7,-.1,10.8);for(const s of[-1,1]){rod(can0,s*.3,.3,0,.6,.07,"walnut","x",undefined,24);rod(can0,s*.34,.3,0,.12,.03,"iron","x")}rod(can0,0,.3,0,.06,.7,"iron","x");box(can0,0,.32,-.35,.2,.12,1,"walnut",.02);const brl=grp(0,.48,0,can0);{const m=rod(brl,0,0,.3,.26,1.3,"iron","z",.32,24);for(const z of[-.25,.2,.9]){const t=B.MeshBuilder.CreateTorus("t",{diameter:.31,thickness:.04,tessellation:24},sc);t.rotation.x=Math.PI/2;t.position.z=z;put(t,"iron",brl)}rod(brl,0,0,.952,.24,.01,"hole","z")}brl.rotation.x=-.12;
+ const tbl=grp(5.7,-.1,17);box(tbl,0,.62,0,1.3,.06,.5,"pine",.01);for(const x of[-.58,.58])for(const z of[-.2,.2])box(tbl,x,.3,z,.07,.6,.07,"pine",.008);
+ const cans=[];[[-.3,0],[-.1,0],[.1,0],[.3,0],[-.2,1],[0,1],[.2,1],[-.1,2],[.1,2],[0,3]].forEach(([x,r],i)=>{const g=grp(5.7+x,.66+r*.2-.1+.09,17);rod(g,0,0,0,.15,.19,["red","blue","yellow","green"][i%4]);rod(g,0,.096,0,.14,.005,"steel");cans.push({g,h:[g.position.x,g.position.y,17],v:null})});
+ const pk=grp(0,-9,0);for(let i=0;i<8;i++){const a=i*.785;ball(pk,Math.cos(a)*.045,0,Math.sin(a)*.045,.13,.19,.13,"pumpkin")}rod(pk,0,.1,0,.03,.06,"stem");let pv=null,wasL=false,boomT=0;
+ /* ---- laundry ---- */
+ const ln=grp(-4.6,-.1,-12.2);for(const x of[-1.3,1.3]){rod(ln,x,.95,0,.07,1.9,"walnut");box(ln,x,1.85,0,.05,.05,.4,"walnut",.006)}put(B.MeshBuilder.CreateTube("ln",{path:[V(-1.3,1.82,0),V(0,1.74,0),V(1.3,1.82,0)],radius:.006,tessellation:5},sc),"white",ln);const shirts=[-.85,-.28,.3,.88].map((x,i)=>{const g=grp(x,1.76,0,ln);box(g,0,-.27,0,.34,.5,.03,"shirt"+(i+1),.014);for(const s of[-1,1]){const a=box(g,s*.22,-.11,0,.18,.13,.028,"shirt"+(i+1),.012);a.rotation.z=s*.5}for(const s of[-.1,.1])box(g,s,.0,0,.02,.06,.03,"pine",.004);return g});
+ /* ---- party ---- */
+ const db=grp(17.1,3.1,-.5);rod(db,0,.35,0,.015,.6,"steel");const dball=B.MeshBuilder.CreateIcoSphere("db",{radius:.2,subdivisions:3,flat:true},sc);put(dball,"mirror",db);const spots=[0,1,2,3,4,5,6,7].map(i=>{const m=B.MeshBuilder.CreateDisc("sp",{radius:.22,tessellation:20},sc),q=new B.StandardMaterial("sp"+i,sc);q.disableLighting=true;q.diffuseColor=B.Color3.Black();q.alpha=0;m.material=q;m.rotation.x=Math.PI/2;m.isPickable=false;return{m,q}});let cols=[],lastC="";
+ const Z={pen,flowers,trk};SOL.push({b:[-4.1,-.1,8.3,-2.1,.25,9.7],tag:"stuff",wire:true,walk:true,ray:true},{b:[-6.75,-.1,10.8,-5.65,1.6,11.9],tag:"stuff",wire:true,walk:true,ray:true},{b:[5.2,-.1,10.1,6.2,.8,12.2],tag:"stuff",wire:true,walk:true,ray:true},{b:[5,-.1,16.7,6.4,.6,17.3],tag:"stuff",wire:true,walk:true,ray:true},{b:[-6,-.1,-12.35,-3.2,1.9,-12.05],tag:"stuff",wire:true,walk:true,ray:true});
+ let k=null,S={},won=false,msg=0;const nag=(id,now)=>{if(now<msg)return;msg=now+7000;toast(COACH[id],4600);if(!X.speaking())say(COACH[id])};
+ function resetCans(){cans.forEach(c=>{c.v=null;c.g.position.set(...c.h);c.g.rotation.set(0,0,0)})}
+ function set(kind){k=kind;won=false;msg=0;S={warm:0,grow:kind==="garden"?0:1,lit:0,dawn:0,off:0,wet:0,t:0};PU[0].lev=1;PU[1].lev=kind==="puddle"?0:1;ta=0;tv=0;tipT=0;laps=0;ry=0;rvy=0;rs="pad";chute.setEnabled(false);resetCans();pv=null;pk.position.y=-9;cols=[];lastC="";hens.forEach(h=>h.g.setEnabled(kind==="party"||kind===null));db.setEnabled(kind==="party"||kind===null);spots.forEach(s=>s.m.setEnabled(false));drops.length=0}
+ const toW=(p)=>{/* closest water a pump at p can reach: [point, type, thing] */let best=null,bd=2.5;PU.forEach(u=>{if(u.lev<=0)return;const r=u.r*(.35+.65*u.lev),d=Math.max(0,Math.hypot(p[0]-u.x,p[2]-u.z)-r)+Math.max(0,p[1]-.8);if(d<bd){bd=d;const l=Math.hypot(p[0]-u.x,p[2]-u.z)||1,s=Math.min(1,r*.55/l);best=[[u.x+(p[0]-u.x)*s,-.09,u.z+(p[2]-u.z)*s],"puddle",u]}});
+  const w=X.T().wet();if(w){const x=Math.max(.15,Math.min(5.9,p[0])),z=Math.max(.15,Math.min(4.9,p[2])),d=Math.hypot(p[0]-x,p[2]-z)+(p[2]<.0&&(p[0]>1.6||p[0]<-1.6)?3:0);if(d<2.3&&d<bd)return[[x<.35?.6:x,.03,z<.3?.35:z],"flood"]}
+  if(!best){const dc=Math.max(0,Math.abs(p[0]-9.8)-.6);if(dc<1.6)return[[p[0]<9.8?9.32:10.28,-.42,p[2]],"creek"];const df=Math.hypot(p[0]-2.6,p[2]-9.6)-.72;if(df<1.6){const l=Math.hypot(p[0]-2.6,p[2]-9.6)||1;return[[2.6+(p[0]-2.6)/l*.5,.1,9.6+(p[2]-9.6)/l*.5],"pond"]}}
+  return best};
+ function tick(dt,now){const ps=X.parts(),me=[cam3.position.x,cam3.position.y,cam3.position.z];let win=false,sh=false;const rain=X.rain();
+  /* pumps */
+  hoses.forEach(h=>h.seen=0);let water=0;ps.forEach(p=>{if(p.type!=="pump")return;const pw=power(p),q=toW(p.pos);if(q)hose(p,q[0]);if(!q||pw<.12)return;const g=Math.min(1.1,pw);if(q[1]==="puddle"){q[2].lev=go(q[2].lev,0,dt*.17*g);S.sucked=1}if(q[1]==="flood")X.T().drain(dt*.17*g);
+   const a=V3.add(p.pos,p.nrm,.12),gd=Math.hypot(p.pos[0]-2.6,p.pos[2]-6.8)<2.4;water=1;if(Math.random()<dt*46){const v=gd?[(1.2+Math.random()*2.8-p.pos[0])*.95,2.9,(6.75+Math.random()*.2-p.pos[2])*.95]:[p.nrm[0]*1.4+(Math.random()-.5)*.5,p.nrm[1]?3:1.4,p.nrm[2]*1.4+(Math.random()-.5)*.5];spray(a[0],a[1],a[2],...v)}if(gd)S.grow=go(S.grow,1,dt*.22*g)});
+  hoses.forEach((h,p)=>{if(!h.seen){h.m.dispose();hoses.delete(p);sh=true}});drawDrops(dt);
+  PU.forEach((u,i)=>{if(rain)u.lev=go(u.lev,1,dt*.06);u.m.setEnabled(u.lev>.02);u.m.scaling.setAll(u.r*(.35+.65*u.lev))});if(k==="puddle"&&PU[0].lev<=.01)win=true;
+  /* flowers */
+  const gr=S.grow;flowers.forEach((f,i)=>{const w=Math.sin(now/900+i)*.03;f.st.rotation.x=(1-gr)*.75+w;f.h.rotation.x=(1-gr)*1.1;f.f.scaling.setAll(.72+.38*gr)});if(k==="garden"&&gr>=1)win=true;
+  /* chicks */
+  const ht=near("heater",[-3.1,1.2,9.9],1.9),hot=ht&&power(ht)>.2;S.warm=go(S.warm,k==="chicks"?(hot?1:0):1,dt*.3);chicks.forEach((c,i)=>{const s=S.warm>.6;if(s){if(Math.hypot(c.tx-c.x,c.tz-c.z)<.05&&Math.random()<dt*1.5){c.tx=(Math.random()-.5)*1.5;c.tz=(Math.random()-.5)*.95}}else{c.tx=Math.sin(c.a)*.12;c.tz=Math.cos(c.a)*.12+.15}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz),v=Math.min(d,dt*.55);if(d>.01){c.x+=dx/d*v;c.z+=dz/d*v;if(d>.04)c.g.rotation.y=Math.atan2(dx,dz)}c.g.position.set(c.x+(s?0:Math.sin(now/28+i)*.006),.02+(s&&d>.05?Math.abs(Math.sin(now/70+i))*.025:0),c.z);c.h.rotation.x=s&&d<.05?Math.max(0,Math.sin(now/160+i*2))*.9:0;c.w.forEach((w,j)=>w.rotation.z=s?0:(j?1:-1)*.1*Math.sin(now/40))});if(k==="chicks"&&S.warm>=1){S.t+=dt;if(S.t>1.2)win=true}
+  /* train */
+  {const m=near("motor",[4.6,1.3,-10.9],2.2),u=m&&Math.abs(m.I)>.004?Math.sign(m.I)*Math.min(1.1,Math.abs(m.I)/.2):0;if(tipT>0){tipT-=dt;tv=0}else{tv=go(tv,u*2.6,dt*2.2);if(Math.abs(tv)>2.05){tipT=2.6;laps=0;ping(90,0,.4,"square",.12);if(k==="train")nag("tip",now)}}
+   const a0=ta;ta+=tv*dt/((TA+TB0)/2);if(k==="train"){if(Math.abs(tv)>.25)laps+=Math.abs(ta-a0)/6.283;else if(m&&u&&Math.abs(u)<.1)nag("slow",now);if(laps>=2)win=true}
+   if(tv||tipT>0||S.tr0===undefined){S.tr0=1;sh=true;cars.forEach((c,i)=>{const a=ta-i*.235,q=tp(a);c.g.position.set(q[0],.06,q[1]);c.g.rotation.y=Math.atan2(-Math.sin(a)*TA,Math.cos(a)*TB0);const t=tipT>0?Math.min(1,(2.6-tipT)*3):0;c.b.rotation.z=-t*1.45;c.b.position.x=t*.14})}if(tipT<=0&&S.tipped){S.tipped=0}}
+  /* rocket */
+  {const h=near("heater",[-7.45,1.4,10],1.8);if(rs==="pad"&&h&&power(h)>.2){const sw=ps.some(p=>p.type==="switch"&&p.on&&Math.abs(p.I)>.002),bt=ps.some(p=>p.type==="button"&&p.on&&Math.abs(p.I)>.002);if(k==="rocket"&&!(sw&&bt))nag("arm",now);else{S.fz=(S.fz||0)+dt;if(S.fz>.7){rs="up";rvy=.6;for(let i=0;i<14;i++)ping(60+Math.random()*50,i*.12,.3,"sawtooth",.07)}}}else if(rs==="pad")S.fz=0;
+   if(rs==="up"){rvy+=dt*7.5;ry+=rvy*dt;X.puff(-6.2,ry-.05,11.3,2);if(ry>27){rs="down";rvy=0;chute.setEnabled(true)}sh=true}else if(rs==="down"){ry-=dt*(ry>9?6.5:2.2);chute.rotation.z=Math.sin(now/500)*.08;if(k==="rocket"&&ry<19)win=true;if(ry<=0){ry=0;rs="pad";S.fz=0;chute.setEnabled(false)}sh=true}rk.position.y=.1+ry;rk.rotation.z=rs==="down"?Math.sin(now/600)*.1:0}
+  /* cannon */
+  {const l=near("lock",[7.15,1.4,10],1.8),on=!!(l&&power(l)>.2);if(on&&!wasL&&!pv){if(cans.every(c=>c.v)){resetCans()}pv=[0,1.05,10.2];pk.position.set(5.7,.52,11.8);for(let i=0;i<4;i++)ping(70-i*9,i*.03,.35,"square",.16);boomT=.25;X.puff(5.7,.5,12.1,9)}wasL=on;boomT=Math.max(0,boomT-dt);brl.position.z=-boomT*.7;
+   if(pv){pv[1]-=dt*3.1;pk.position.x+=pv[0]*dt;pk.position.y+=pv[1]*dt;pk.position.z+=pv[2]*dt;pk.rotation.x+=dt*9;if(pk.position.z>16.8&&!pv.hit){pv.hit=1;pv[2]*=.45;cans.forEach((c,i)=>{c.v=[(Math.random()-.5)*4+(c.h[0]-5.7)*3,2+Math.random()*3,2.5+Math.random()*3.5,Math.random()*9,Math.random()*9];ping(700+Math.random()*900,.02*i,.12,"triangle",.07)})}if(pk.position.y<0){pk.position.y=0;pv[1]=Math.abs(pv[1])*.35;pv[2]*=.6;if(Math.abs(pv[2])<.7){pv=null;setTimeout(()=>{if(!pv)pk.position.y=-9},2500)}}sh=true}
+   if(cans.some(c=>c.v&&c.v[1]!==0)){sh=true;let dn=true;cans.forEach(c=>{if(!c.v||c.v[1]===0)return;c.v[1]-=9*dt;const g=c.g;g.position.x+=c.v[0]*dt;g.position.y+=c.v[1]*dt;g.position.z+=c.v[2]*dt;g.rotation.x+=c.v[3]*dt;g.rotation.z+=c.v[4]*dt;if(g.position.y<-.02&&c.v[1]<0){g.position.y=-.02;g.rotation.set(Math.PI/2,g.rotation.y,0);c.v[1]=0}else dn=false});if(dn&&k==="cannon")win=true;if(dn&&k===null&&!S.rc){S.rc=1;setTimeout(()=>{resetCans();S.rc=0;redo()},6000)}}}
+  /* laundry and rain */
+  shirts.forEach((g,i)=>g.rotation.x=Math.sin(now/700+i*.8)*.13+(rain?Math.sin(now/170+i)*.12:0));
+  if(k==="rain"){const w=ps.find(p=>p.type==="water"),bz=ps.find(p=>["buzzer","bell","speaker"].includes(p.type)&&power(p)>.1);if(w&&ps.length>2&&X.wires().length>2){S.t+=dt;if(S.t>1.4&&!rain&&!won)X.setRain(true)}if(rain&&bz&&w&&w.on&&Math.abs(w.I)>.002){S.wet+=dt;if(S.wet>.8)win=true}}
+  /* night missions */
+  if(k==="porch"){const b=ps.find(p=>p.type==="bulb"&&power(p)>.3&&V3.dist(p.pos,[-.8,1.5,-5.3])<4),l=ps.find(p=>p.type==="light");if(X.time()==="night"){if(b&&l&&Math.abs(l.I)>.002){S.lit+=dt;if(S.lit>2.2){X.setTime("day");toast("Here comes the morning...",2600)}}}else{S.dawn+=dt;if(!b&&S.dawn>1.2)win=true;else if(b&&S.dawn>2.5){X.setTime("night");S.lit=S.dawn=0;toast("It stayed on all day. Put the dark sensor in the loop.",4000)}}}
+  if(k==="hall"){const b=ps.find(p=>p.type==="bulb"&&power(p)>.3),m=ps.find(p=>p.type==="motion");if(m&&!m.on&&!b&&X.wires().length>2)S.off=1;if(S.off&&b&&m&&m.on){S.lit+=dt;if(S.lit>.9)win=true}}
+  /* party */
+  if(k==="party"||k===null){const v=near("rgb",[17.8,1.4,.8],2.8),l=v&&power(v)>.1?v.lit:null,c=l?l.map(x=>x>.3?1:0).join(""):"";if(c&&c!==lastC){cols.push([c,now])}if(c!==lastC)lastC=c;cols=cols.filter(q=>now-q[1]<9000);const n=new Set(cols.map(q=>q[0])).size,auto=ps.some(p=>p.type==="mcu"&&p.pw),dance=n>=2&&auto;dball.rotation.y+=dt*(dance?1.4:.2);spots.forEach((s,i)=>{s.m.setEnabled(!!l);if(!l)return;const a=now/1100+i*.785,r=.5+.5*Math.sin(i*2.1);s.m.position.set(17.1+Math.cos(a)*(.4+r*.75),-.07+i*.001,-.4+Math.sin(a)*(.5+r));s.q.emissiveColor.set(...l);s.q.alpha=.55});
+   hens.forEach(h=>{const t=now/1000*(dance?7.2:1)+h.i*1.3;h.g.position.set(h.x0+(dance?Math.sin(t*.5)*.15:0),-.09+(dance?Math.abs(Math.sin(t))*.12:0),h.z0);h.g.rotation.y=dance?t*.5:-1.4+Math.sin(t*.3+h.i)*.6;h.b.rotation.z=dance?Math.sin(t)*.22:0;h.h.rotation.x=dance?Math.sin(t*2)*.35:Math.max(0,Math.sin(t*.9))*1.0;h.w.forEach((w,j)=>w.rotation.z=dance?(j?1:-1)*(.5+.5*Math.sin(t*2)):0)});
+   if(dance&&now>(S.nt||0)){S.nt=now+560;const s=[523,587,659,784,659,587,523,392];ping(s[(S.ni=(S.ni||0)+1)%8],0,.16,"triangle",.07);ping(s[S.ni%8],.28,.12,"triangle",.05);ping(98,0,.12,"sine",.12)}
+   if(k==="party"&&n>=3&&auto){S.t+=dt;if(S.t>2.5)win=true}}
+  if(sh)redo();if(win&&!won){won=true;X.won()}}
+ return{set,tick,get won(){return won},get S(){return S},PU,wetAt(p){return PU.some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)&&p[1]<.2)||Math.abs(p[0]-9.8)<.6&&p[1]<0},refill(){PU.forEach(u=>u.lev=1)}}
+}
+/* soft puffs for the rocket and the cannon */
+function makePuffs(B,sc){const t=new B.DynamicTexture("pf",64,sc,true),g=t.getContext(),c=g.createRadialGradient(32,32,2,32,32,31);c.addColorStop(0,"#ffffffcc");c.addColorStop(1,"#ffffff00");g.fillStyle=c;g.fillRect(0,0,64,64);t.update();t.hasAlpha=true;const L=[];for(let i=0;i<36;i++){const m=B.MeshBuilder.CreatePlane("pf",{size:1},sc),q=new B.StandardMaterial("pf",sc);q.disableLighting=true;q.diffuseColor=B.Color3.Black();q.emissiveColor=new B.Color3(.85,.84,.82);q.opacityTexture=t;q.alpha=0;q.disableDepthWrite=true;m.material=q;m.billboardMode=7;m.isPickable=false;m.setEnabled(false);L.push({m,q,l:0})}
+ return{add(x,y,z,n){for(let i=0;i<n;i++){const o=L.find(o=>o.l<=0);if(!o)return;o.l=1;o.m.setEnabled(true);o.m.position.set(x+(Math.random()-.5)*.3,Math.max(.1,y+(Math.random()-.5)*.2),z+(Math.random()-.5)*.3);o.v=[(Math.random()-.5)*1.2,Math.random()*.5,(Math.random()-.5)*1.2]}},tick(dt){L.forEach(o=>{if(o.l<=0)return;o.l-=dt*.7;const u=1-o.l;o.m.scaling.setAll(.35+u*1.3);o.m.position.x+=o.v[0]*dt;o.m.position.y+=o.v[1]*dt;o.m.position.z+=o.v[2]*dt;o.q.alpha=Math.max(0,o.l)*.7;if(o.l<=0)o.m.setEnabled(false)})}}}
 /* ===== missions: something is wrong at the house, and only the right circuit fixes it =====
    p: where the answer mounts its parts; ring: the spot that glows; s: wires */
 const TR=[
@@ -897,12 +1096,12 @@ const TR=[
 {k:"chest",code:1,n:"Blinking treasure lock",d:"The chest opens when its eye sees a light that blinks on its own. That takes code.",why:"Last one. This chest has an electric eye too, but it wants to see a light that blinks all by itself. That is a job for a computer.",hint:"You need a battery, a microcontroller, a resistor and an L E D. Wire D one through the resistor to the L E D, then to ground. In the code, turn on, wait, turn off, wait.",win:"It is blinking, and the chest is open. You fixed the whole place.",
  at:[16.2,.95,1.42,.05],ring:["led",[18.28,1.25,1.7],[-1,0,0]],p:[["battery",18.28,1.5,3.5,-1,0,0],["mcu",18.28,1.5,2.6,-1,0,0],["resistor",18.28,1.75,1.75,-1,0,0],["led",18.28,1.25,1.7,-1,0,0]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.0"],["2.1","3.0"],["3.1","1.1"]],sol:[{op:"on",a:0},{op:"wait",a:.5},{op:"off",a:0},{op:"wait",a:.5}]}
 ].map(q=>Object.assign(q,{q:1}));
-HJ.unshift(...TR);
+TR.push(...NEWQ);HJ.unshift(...TR);
 const NTR=TR.length;
 function hjList(num){const b=(q,i)=>`<button data-h="${i}" class="${hDone[i]?"on":""}">${q.n}${hDone[i]?` (${hDone[i]} of 3 stars)`:""}</button>`;
  return `<p><b>Missions: something is wrong at the house</b></p><div class="jobs">${TR.map(b).join("")}</div><p><b>Wiring practice</b></p><div class="jobs">${HJ.slice(NTR).map((q,i)=>b(q,i+NTR)).join("")}</div><p><b>No rules</b></p><div class="jobs"><button data-h="-1">Your house: build anything</button></div>`}
-const COACH={wrong:"It is pulling the bridge up, and it is already up. Swap the two wires.",back:"He ran off, but he will be back. Let a motion sensor watch for him.",color:"The eye sees light, but not purple. Try only red and blue.",steady:"The eye sees the light, but it is not blinking by itself. Use the microcontroller and the code."};
-function lessonLines3(){return [...HJ.flatMap(j=>j.q?[j.why,j.hint,j.win]:[j.d]),...Object.values(TIPS),...Object.values(COACH),HWIN]}
+const COACH={wrong:"It is pulling the bridge up, and it is already up. Swap the two wires.",back:"He ran off, but he will be back. Let a motion sensor watch for him.",color:"The eye sees light, but not purple. Try only red and blue.",steady:"The eye sees the light, but it is not blinking by itself. Use the microcontroller and the code.",...COACH2};
+function lessonLines3(){return [...HJ.flatMap(j=>j.q?[j.why,j.hint,j.win]:[j.d]),...Object.values(TIPS),...Object.values(COACH),HWIN,HOUSEHI]}
 
 /* X: tools from the 3D house. Returns {set(kind), tick(dt,now), block(x,z), ring()} */
 function makeTroubles(X){
@@ -946,49 +1145,51 @@ function makeTroubles(X){
  const legs=[[-.09,.16],[.09,.16],[-.1,-.16],[.1,-.16]].map(q=>{const g=grp(q[0],.18,q[1]);g.parent=bod;rod(g,0,-.08,0,.07,.18,"furd");ball(g,0,-.165,.02,.075,.04,.1,"black");return g});const tail=grp(0,.27,-.24);tail.parent=bod;for(let i=0;i<7;i++)ball(tail,0,i*.022,-.04-i*.062,.13-Math.abs(i-2.5)*.009,.12-Math.abs(i-2.5)*.009,.085,i%2?"furd":"fur");
  const ALL={door,br,bd,eye,cr,ch,key,bo,ic,fl,duckG,hose,toast3,rc,pud};
  /* ---- state ---- */
- let k=null,S={},won=false,msgT=0;const near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
+ let k=null,K=new Set(),S={},won=false,msgT=0;const is=x=>K.has(x);const near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
  const nag=(id,now)=>{if(now<msgT)return;msgT=now+6500;toast(COACH[id],4600);if(!X.speaking())say(COACH[id])};
- function set(kind){k=kind;won=false;msgT=0;S={door:1,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(k==="door")S.door=0;if(k==="smoke")S.smoke=1;if(k==="flood")S.flood=1;if(k==="dark")S.dark=1;if(k==="ice")S.ice=1;if(k==="bridge")S.bridge=0;if(k==="lock")S.lock=0;
-  cr.setEnabled(k==="crate");ch.setEnabled(k==="chest"||k===null);key.setEnabled(k==="dark");bo.setEnabled(k==="dark");hose.setEnabled(k==="flood");duckG.setEnabled(k==="flood");toast3.setEnabled(k==="smoke");rc.setEnabled(k==="coon");eye.setEnabled(true);cr.position.y=.36;pose(0);redo()}
- function pose(now){door.rotation.y=-S.door*Math.PI*.98;br.rotation.z=(1-S.bridge)*1.42;bd.position.z=.8-S.lock*2.35;ic.setEnabled(S.ice>.02);const e=Math.max(.02,S.ice);ic.scaling.set(.45+.55*e,e,.35+.65*e);pud.setEnabled(k==="ice"&&S.ice<.98);pud.scaling.setAll(Math.max(.05,1-S.ice));fl.setEnabled(S.flood>.01);fl.position.y=.01+S.flood*.33;duckG.position.y=fl.position.y-.02;lid.rotation.z=-S.open*1.75;
+ function set(kind){k=kind;K=new Set(kind?[kind]:[]);won=false;msgT=0;S={door:1,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(kind)start(kind);show()}
+ function start(x){K.add(x);if(x==="door")S.door=0;if(x==="smoke"){S.smoke=1;sm.forEach(o=>o.dx=0)}if(x==="flood")S.flood=1;if(x==="dark"){S.dark=1;S.got=0}if(x==="ice")S.ice=1;if(x==="bridge")S.bridge=0;if(x==="lock")S.lock=S.go=0;if(x==="coon"){S.rx=-9;S.rs="in"}show()}
+ function show(){cr.setEnabled(is("crate"));ch.setEnabled(k==="chest"||k===null);key.setEnabled(is("dark")&&!S.got);bo.setEnabled(is("dark"));hose.setEnabled(false);duckG.setEnabled(is("flood"));toast3.setEnabled(is("smoke"));rc.setEnabled(is("coon"));eye.setEnabled(true);cr.position.y=.36;pose(0);redo()}
+ function pose(now){door.rotation.y=-S.door*Math.PI*.98;br.rotation.z=(1-S.bridge)*1.42;bd.position.z=.8-S.lock*2.35;ic.setEnabled(S.ice>.02);const e=Math.max(.02,S.ice);ic.scaling.set(.45+.55*e,e,.35+.65*e);pud.setEnabled(is("ice")&&S.ice<.98);pud.scaling.setAll(Math.max(.05,1-S.ice));fl.setEnabled(S.flood>.01);fl.position.y=.01+S.flood*.33;duckG.position.y=fl.position.y-.02;lid.rotation.z=-S.open*1.75;
   sm.forEach(o=>o.m.setEnabled(S.smoke>.01));smM.alpha=Math.min(1,S.smoke*1.1)*.7;
-  if(rope){rope.dispose();rope=null}if(S.bridge<.999||k==="bridge"){const a=br.rotation.z,p=[V(9.2+Math.cos(a)*1.25,-.05+Math.sin(a)*1.25+.05,1.42),V(9.05,1.95,1.72)];rope=B.MeshBuilder.CreateTube("rp",{path:p,radius:.012,tessellation:6},sc);rope.material=M.tan;rope.isPickable=false}}
+  if(rope){rope.dispose();rope=null}if(S.bridge<.999||is("bridge")){const a=br.rotation.z,p=[V(9.2+Math.cos(a)*1.25,-.05+Math.sin(a)*1.25+.05,1.42),V(9.05,1.95,1.72)];rope=B.MeshBuilder.CreateTube("rp",{path:p,radius:.012,tessellation:6},sc);rope.material=M.tan;rope.isPickable=false}}
  const go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v);
  function tick(dt,now){
   const ps=X.parts(),me=[cam3.position.x,cam3.position.y,cam3.position.z],was=JSON.stringify([S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open]);let win=false;
   /* sensors notice real things while a mission is on */
-  if(k)ps.forEach(p=>{if(p.type==="motion")p.on=V3.dist(p.pos,me)<1.5||(k==="coon"&&V3.dist(p.pos,[rc.position.x,p.pos[1],rc.position.z])<3);if(p.type==="light")p.on=S.dark>.5;if(p.type==="water")p.on=S.flood>.05&&p.pos[1]<S.flood*.4+.1;if(p.type==="temp")p.on=k==="smoke"&&S.smoke>.3||!!near("heater",p.pos,1.2)&&power(near("heater",p.pos,1.2))>.3});
-  if(k==="door"||k===null){const v=near("servo",[-.2,1.45,-5.1],1.6);if(v&&(k||1)){const u=power(v)>.15?1:0;if(k===null)S.door=go(S.door,u,dt*.8);else if(u||S.door>.35)S.door=go(S.door,1,dt*.6)}else if(k===null)S.door=go(S.door,1,dt);if(k&&S.door>=1)win=true}
-  if(k==="smoke"){const v=near("motor",[1.5,1.5,-1.3],2),u=v?power(v):0;S.fan=u>.2;if(u>.2)S.smoke=go(S.smoke,0,dt*.2*Math.min(1,u));if(S.smoke<=0)win=true;
+  ps.forEach(p=>{const w=!!p.cov;if(p.type==="motion")p.on=w||V3.dist(p.pos,me)<2.1||(is("coon")&&V3.dist(p.pos,[rc.position.x,p.pos[1],rc.position.z])<3);if(p.type==="light")p.on=w||X.time()==="night"||(S.dark>.5&&p.pos[0]<.1&&p.pos[2]>-.1);if(p.type==="solar")p.on=w||X.time()==="night";if(p.type==="water")p.on=w||(S.flood>.05&&p.pos[1]<S.flood*.4+.1&&p.pos[0]>0&&p.pos[2]>0)||X.wetAt(p.pos)||(X.rain()&&X.outdoors(p.pos));if(p.type==="temp")p.on=w||(is("smoke")&&S.smoke>.3&&p.pos[0]>1&&p.pos[2]<0)||!!near("heater",p.pos,1.2)&&power(near("heater",p.pos,1.2))>.3});
+  if(k==="door"||k===null){const v=near("servo",[-1,1.4,-5.1],3);if(v&&(k||1)){const u=power(v)>.15?1:0;if(k===null)S.door=go(S.door,u,dt*.8);else if(u||S.door>.35)S.door=go(S.door,1,dt*.6)}else if(k===null)S.door=go(S.door,1,dt);if(k&&S.door>=1)win="door"}
+  if(is("smoke")){const v=near("motor",[2.2,1.5,-1.8],3.6),u=v?power(v):0;S.fan=u>.2;if(u>.2)S.smoke=go(S.smoke,0,dt*.2*Math.min(1,u));if(S.smoke<=0)win="smoke";
    sm.forEach((o,i)=>{const w=now/1000+o.s;if(S.fan){o.dx=(o.dx||0)+dt*.9;}const g=(o.dx||0);o.m.position.set(o.q[0]+Math.sin(w*.5)*.2+Math.max(0,3.8-o.q[0])*Math.min(1,g*.5),o.q[1]+Math.sin(w*.37)*.15,o.q[2]+Math.cos(w*.43)*.2-g*1.2)})}
-  if(k==="flood"){const v=near("pump",[.2,1.3,-.1],1.8);if(v&&power(v)>.2)S.flood=go(S.flood,0,dt*.17);if(S.flood<=0)win=true;const t=now/1000;for(let i=0;i<flP.length;i+=3)flP[i+1]=flB[i+1]+.012*Math.sin(flB[i]*3+t*1.7)+.01*Math.sin(flB[i+2]*4.3-t*2.1);if(fl.isEnabled()){fl.updateVerticesData("position",flP);if((S.t=(S.t+1)%3)===0){const n=[];B.VertexData.ComputeNormals(flP,fl.getIndices(),n);fl.updateVerticesData("normal",n)}}duckG.position.x=1.1+Math.sin(t*.4)*.35;duckG.rotation.y=Math.sin(t*.3)*1.4;duckG.rotation.z=Math.sin(t*2)*.06}
-  if(k==="dark"){const v=ps.find(p=>(p.type==="bulb"||p.type==="led")&&p.pos[0]<.1&&p.pos[2]>-.1&&power(p)>.3);S.dark=go(S.dark,v?(v.type==="bulb"?0:.7):1,dt*1.6);key.rotation.y=now/900;if(S.got)win=true}
-  if(k==="ice"){const v=near("heater",[5.3,1.3,4.9],1.7);if(v&&power(v)>.2)S.ice=go(S.ice,0,dt*.13);if(S.ice<=0)win=true}
-  if(k==="bridge"){const v=near("motor",[9,1.35,2.25],1.6);if(v&&Math.abs(v.I)>.02){if(v.I>0)S.bridge=go(S.bridge,1,dt*.32);else{if(S.bridge<=0)nag("wrong",now);S.bridge=go(S.bridge,0,dt*.32)}}if(S.bridge>=1)win=true}
-  if(k==="coon"){const n=ps.find(p=>["buzzer","bell","speaker"].includes(p.type)&&power(p)>.1&&V3.dist(p.pos,[rc.position.x,1,rc.position.z])<6),mo=ps.find(p=>p.type==="motion"&&p.on&&Math.abs(p.I)>.002);
-   if(S.rs==="in"){S.rx=go(S.rx,-1.6,dt*1.1);if(S.rx>=-1.6)S.rs="sit"}if(n&&S.rs!=="out"&&S.rx>-6){S.rs="out";S.auto=!!mo;if(!mo)nag("back",now)}if(S.rs==="out"){S.rx=go(S.rx,-15,dt*4.2);if(S.rx<=-9.5&&S.auto)win=true;if(S.rx<=-15&&!S.auto)S.rs="in"}
+  if(is("flood")){if(S.flood<=0)win="flood";const t=now/1000;for(let i=0;i<flP.length;i+=3)flP[i+1]=flB[i+1]+.012*Math.sin(flB[i]*3+t*1.7)+.01*Math.sin(flB[i+2]*4.3-t*2.1);if(fl.isEnabled()){fl.updateVerticesData("position",flP);if((S.t=(S.t+1)%3)===0){const n=[];B.VertexData.ComputeNormals(flP,fl.getIndices(),n);fl.updateVerticesData("normal",n)}}duckG.position.x=1.1+Math.sin(t*.4)*.35;duckG.rotation.y=Math.sin(t*.3)*1.4;duckG.rotation.z=Math.sin(t*2)*.06}
+  if(is("dark")){const v=ps.find(p=>(p.type==="bulb"||p.type==="led")&&p.pos[0]<.1&&p.pos[2]>-.1&&power(p)>.3);S.dark=go(S.dark,v?(v.type==="bulb"?0:.7):1,dt*1.6);key.rotation.y=now/900;if(S.got)win="dark"}
+  if(is("ice")){const v=near("heater",[5,1.2,4.8],2.4);if(v&&power(v)>.2)S.ice=go(S.ice,0,dt*.13);if(S.ice<=0)win="ice"}
+  if(is("bridge")){const v=near("motor",[9,1.35,2.25],2.6);if(v&&Math.abs(v.I)>.02){if(v.I>0)S.bridge=go(S.bridge,1,dt*.32);else{if(S.bridge<=0)nag("wrong",now);S.bridge=go(S.bridge,0,dt*.32)}}if(S.bridge>=1)win="bridge"}
+  if(is("coon")){const n=ps.find(p=>["buzzer","bell","speaker"].includes(p.type)&&power(p)>.1&&V3.dist(p.pos,[rc.position.x,1,rc.position.z])<6),mo=ps.find(p=>p.type==="motion"&&p.on&&Math.abs(p.I)>.002);
+   if(S.rs==="in"){S.rx=go(S.rx,-1.6,dt*1.1);if(S.rx>=-1.6)S.rs="sit"}if(n&&S.rs!=="out"&&S.rx>-6){S.rs="out";S.auto=!!mo;if(!mo)nag("back",now)}if(S.rs==="out"){S.rx=go(S.rx,-15,dt*4.2);if(S.rx<=-9.5&&S.auto)win="coon";if(S.rx<=-15&&!S.auto)S.rs="in"}
    rc.position.x=S.rx;const mv=S.rs!=="sit",f=S.rs==="out"?16:8;rc.rotation.y+=((S.rs==="out"?-Math.PI/2:S.rs==="sit"?.1:Math.PI/2)-rc.rotation.y)*Math.min(1,dt*7);legs.forEach((g,i)=>g.rotation.x=mv?Math.sin(now/1000*f+(i===0||i===3?0:Math.PI))*.6:0);bod.position.y=mv?Math.abs(Math.sin(now/1000*f))*.02:0;bod.rotation.x=S.rs==="sit"?-.32:0;hd.rotation.x=S.rs==="sit"?.3:0;hd.rotation.y=S.rs==="sit"?Math.sin(now/700)*.45:0;tail.rotation.y=Math.sin(now/330)*.35;if(!won)redo()}
-  if(k==="lock"){const v=near("rgb",[11.6,1.4,2.6],1.5);if(v&&power(v)>.1){const l=v.lit;if(l[0]>.3&&l[2]>.3&&l[1]<.1)S.go=1;else nag("color",now)}if(S.go)S.lock=go(S.lock,1,dt*.45);if(S.lock>=1)win=true}
-  if(k==="crate"){const v=near("lock",[15,3.2,.8],1.3),u=v&&power(v)>.2;const y0=cr.position.y;if(u){S.v=(S.v||0)+dt*7;cr.position.y=Math.min(2.5,y0+S.v*dt);if(y0<2.5&&cr.position.y>=2.5){ping(110,0,.4,"square",.14);ping(220,.02,.3,"triangle",.12)}if(cr.position.y>=2.5)win=true}else{S.v=u?S.v:0;if(y0>.36){S.f=(S.f||0)+dt*9;cr.position.y=Math.max(.36,y0-S.f*dt)}else S.f=0}if(cr.position.y!==y0)redo();cr.rotation.z=cr.position.y>.4&&cr.position.y<2.5?Math.sin(now/90)*.02:0}
-  if(k==="chest"||k===null){const v=near("led",[18.28,1.25,1.7],k?2.2:3);if(v){const on=power(v)>.3,m=ps.find(p=>p.type==="mcu"&&p.pw);if(on!==S.lo){S.lo=on;if(m){S.blink.push(now);S.blink=S.blink.filter(t=>now-t<12000)}}if(k&&on&&S.lt===undefined)S.lt=now;if(!on)S.lt=undefined;if(k&&S.lt&&now-S.lt>5000)nag("steady",now);if(S.blink.length>=5)S.ok=1}if(S.ok||won)S.open=go(S.open,1,dt*.7);if(k&&S.open>=1)win=true}
+  if(is("lock")){const v=near("rgb",[11.6,1.4,2.2],2.6);if(v&&power(v)>.1){const l=v.lit;if(l[0]>.3&&l[2]>.3&&l[1]<.1)S.go=1;else nag("color",now)}if(S.go)S.lock=go(S.lock,1,dt*.45);if(S.lock>=1)win="lock"}
+  if(is("crate")){const v=near("lock",[15,3.1,.8],1.9),u=v&&power(v)>.2;const y0=cr.position.y;if(u){S.v=(S.v||0)+dt*7;cr.position.y=Math.min(2.5,y0+S.v*dt);if(y0<2.5&&cr.position.y>=2.5){ping(110,0,.4,"square",.14);ping(220,.02,.3,"triangle",.12)}if(cr.position.y>=2.5)win="crate"}else{S.v=u?S.v:0;if(y0>.36){S.f=(S.f||0)+dt*9;cr.position.y=Math.max(.36,y0-S.f*dt)}else S.f=0}if(cr.position.y!==y0)redo();cr.rotation.z=cr.position.y>.4&&cr.position.y<2.5?Math.sin(now/90)*.02:0}
+  if(k==="chest"||k===null){const v=near("led",[18.28,1.25,1.7],k?2.2:3);if(v){const on=power(v)>.3,m=ps.find(p=>p.type==="mcu"&&p.pw);if(on!==S.lo){S.lo=on;if(m){S.blink.push(now);S.blink=S.blink.filter(t=>now-t<12000)}}if(k&&on&&S.lt===undefined)S.lt=now;if(!on)S.lt=undefined;if(k&&S.lt&&now-S.lt>5000)nag("steady",now);if(S.blink.length>=5)S.ok=1}if(S.ok||won)S.open=go(S.open,1,dt*.7);if(k&&S.open>=1)win="chest"}
   if(JSON.stringify([S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open])!==was){pose(now);redo()}
-  if(win&&!won){won=true;X.won()}}
+  if(win){if(k){if(!won){won=true;X.won()}}else if(win!=="crate"&&win!=="door"&&win!=="chest"){K.delete(win);show();X.fixed(win)}else if(win==="crate"&&!S.cf){S.cf=1;X.fixed(win)}}}
  const inR=(x,z,a,b,c,d)=>x>a&&x<b&&z>c&&z<d;
- function block(x,z){if(k==="door"&&S.door<.8&&inR(x,z,-1.7,-.35,-5.35,-4.6))return 1;if(k==="smoke"&&S.smoke>.25&&inR(x,z,1.25,2.2,-2.4,-1.05))return 1;if(k==="flood"&&S.flood>.15&&inR(x,z,.2,1.4,-.25,.6))return 1;if(S.ice>.15&&inR(x,z,4.2,5.65,4.35,5.5))return 1;if(S.bridge<.98&&inR(x,z,9,10.6,-.2,1.8))return 1;if(k==="coon"&&!won&&S.rs==="sit"&&inR(x,z,-3.2,0,-14.2,-12.6))return 1;if(S.lock<.8&&inR(x,z,11.3,11.95,-.5,2.1))return 1;if(k==="crate"&&cr.position.y<2&&inR(x,z,14.85,16.2,.1,1.5))return 1;return 0}
- return{set,tick,block,get k(){return k},get won(){return won},get S(){return S},pose,
+ function block(x,z){if(k==="door"&&S.door<.8&&inR(x,z,-1.7,-.35,-5.35,-4.6))return 1;if(is("smoke")&&S.smoke>.25&&inR(x,z,1.25,2.2,-2.4,-1.05))return 1;if(is("flood")&&S.flood>.15&&inR(x,z,.2,1.4,-.25,.6))return 1;if(S.ice>.15&&inR(x,z,4.2,5.65,4.35,5.5))return 1;if(S.bridge<.98&&inR(x,z,9,10.6,-.2,1.8))return 1;if(is("coon")&&!won&&S.rs==="sit"&&inR(x,z,-3.2,0,-14.2,-12.6))return 1;if(S.lock<.8&&inR(x,z,11.3,11.95,-.5,2.1))return 1;if(is("crate")&&cr.position.y<2&&inR(x,z,14.85,16.2,.1,1.5))return 1;return 0}
+ return{set,start,tick,block,has:x=>is(x),wet(){return is("flood")&&S.flood>0},drain(v){S.flood=Math.max(0,S.flood-v);pose(performance.now())},get k(){return k},get won(){return won},get S(){return S},pose,
   dim(){return S.dark&&cam3.position.x<0&&cam3.position.z>.02?S.dark:0},
   tapKey(sx,sy,sp2){if(k!=="dark"||S.got)return false;const s=sp2([-4.8,.89,.36]);if(!s||Math.hypot(s[0]-sx,s[1]-sy)>34)return false;if(S.dark>.4){toast("Something is there, but it is too dark to see.");return true}S.got=1;key.setEnabled(false);return true}}
 }
 /* ===== the 3D house: walk, mount parts, run wires around real obstacles ===== */
 let H3=null,hDone={};try{hDone=JSON.parse(localStorage.getItem("sc-h3done")||"{}")}catch(e){}
-function loadBabylon(){return window.BABYLON?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
+function loadBabylon(){return window.BABYLON?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="babylon.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
 /* solid things: [x0,y0,z0,x1,y1,z1], tag, walk = blocks you, surf = parts can mount on it */
 const SOL=[];let ROOMSET=[];
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],len:a=>Math.hypot(a[0],a[1],a[2]),dist:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
 const axisOf=n=>n[0]?0:n[1]?1:2;
-function frameOf(n){return n[1]>0?{r:[1,0,0],u:[0,0,1]}:n[1]<0?{r:[1,0,0],u:[0,0,-1]}:n[2]<0?{r:[1,0,0],u:[0,1,0]}:n[2]>0?{r:[-1,0,0],u:[0,1,0]}:n[0]>0?{r:[0,0,1],u:[0,1,0]}:{r:[0,0,-1],u:[0,1,0]}}
+function frameOf(n,rot){let f=frame0(n);for(let i=0;i<(rot||0)%4;i++)f={r:f.u.map(v=>-v),u:f.r};return f}
+function frame0(n){return n[1]>0?{r:[1,0,0],u:[0,0,1]}:n[1]<0?{r:[1,0,0],u:[0,0,-1]}:n[2]<0?{r:[1,0,0],u:[0,1,0]}:n[2]>0?{r:[-1,0,0],u:[0,1,0]}:n[0]>0?{r:[0,0,1],u:[0,1,0]}:{r:[0,0,-1],u:[0,1,0]}}
 const LIFT=.03;
-function pinAt3(p,t){const q=T[p.type].t[t],f=frameOf(p.nrm);return V3.add(V3.add(V3.add(p.pos,f.r,q[0]*G3),f.u,-q[1]*G3),p.nrm,LIFT)}
+function pinAt3(p,t){const q=T[p.type].t[t],f=frameOf(p.nrm,p.rot);return V3.add(V3.add(V3.add(p.pos,f.r,q[0]*G3),f.u,-q[1]*G3),p.nrm,LIFT)}
 /* does the straight run a-b cut through something? returns its tag */
 function segHit(a,b){let best=null,bt=2;for(const s of SOL){if(!s.wire)continue;const m=s.b;let t0=0,t1=1,ok=true;for(let k=0;k<3;k++){const d=b[k]-a[k],lo=m[k],hi=m[k+3];if(Math.abs(d)<1e-9){if(a[k]<=lo||a[k]>=hi){ok=false;break}}else{let u=(lo-a[k])/d,v=(hi-a[k])/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>=t1-1e-6){ok=false;break}}}if(ok&&t0<bt){bt=t0;best=s}}return best}
 function pathBad(P){for(let i=0;i+1<P.length;i++){const s=segHit(P[i].p,P[i+1].p);if(s)return s.tag;const a=P[i],b=P[i+1];if(a.n[1]>0&&b.n[1]>0&&a.p[1]>0&&V3.dist(a.p,b.p)>1.1)return"floor"}return null}
@@ -1031,8 +1232,11 @@ function autoWire(A,C){if(!NAV)buildNav();const{nodes,link}=NAV;
  for(const e of[0,1]){if(e)P.reverse();if(P.length>2&&P[0].n.join()===P[1].n.join()){const a=axisOf(P[0].n),u=(a+1)%3,v=(a+2)%3;for(const[x,y]of[[u,v],[v,u]]){const m=P[0].p.slice();m[x]=P[1].p[x];if(!segHit(P[0].p,m)&&!segHit(m,P[1].p)){P.splice(1,0,{p:m,n:P[0].n});break}}}if(e)P.reverse()}tidy();
  return{path:P,holes}}
 
+function backToHouse(build){if(H3away){sel=pend=null;penOn=false;if(les)endLesson(false);H3away.resume(build)}}
+async function buildIn3D(){if(!parts.length){toast("Draw a circuit first, then build it.");return}if(H3away){backToHouse(true);return}await open3D(null);if(H3)H3.bring()}
+const HOUSEHI="Pick a part from the bottom, then tap a wall, the ceiling or the ground. To wire, tap or drag from one brass screw to any other, in any order.";
 async function open3D(job){
- audio();if(H3)return;if(les)endLesson(false);save();$("ov3load").style.display="flex";$("walk").style.display="block";await new Promise(r=>setTimeout(r,60));
+ audio();if(H3)return;if(H3away){backToHouse(false);if(job!==undefined)H3.loadH(job);return}if(les)endLesson(false);save();$("ov3load").style.display="flex";$("walk").style.display="block";await new Promise(r=>setTimeout(r,60));
  try{await loadBabylon()}catch(e){$("walk").style.display="none";toast("The 3D house needs a connection the first time.");return}
  try{start3D(job)}catch(e){console.error(e);$("walk").style.display="none";H3=null;toast("This device could not open the 3D house.")}
  $("ov3load").style.display="none"}
@@ -1092,7 +1296,7 @@ function start3D(job){
  for(const[a,b]of[[-24,.12],[1.48,24]])solid([9.2,-.75,a,10.4,.2,b],"stuff",{wire:false,ray:false});
  for(const[x0,x1]of[[-24,9.2],[10.4,24]]){solid([x0,-.4,5.2,x1,-.1,24],"ground",{surf:true,faces:[[0,1,0]],walk:false});solid([x0,-.4,-24,x1,-.1,-5.2],"ground",{surf:true,faces:[[0,1,0]],walk:false})}solid([-24,-.4,-5.2,-6.2,-.1,5.2],"ground",{surf:true,faces:[[0,1,0]],walk:false});solid([6.2,-.4,-5.2,9.2,-.1,5.2],"ground",{surf:true,faces:[[0,1,0]],walk:false});solid([10.4,-.4,-5.2,24,-.1,5.2],"ground",{surf:true,faces:[[0,1,0]],walk:false});
  /* boards to mount things on outside */
- for(const b of[[9,.55,1.85,9.08,1.75,3.35],[.3,.6,-13.4,2.15,1.75,-13.32]]){bx(b,"ply",.004);solid(b,"wall",{surf:true,faces:b[3]-b[0]<.2?[[-1,0,0],[1,0,0]]:[[0,0,1],[0,0,-1]]});if(b[3]-b[0]<.2)for(const z of[b[2]-.05,b[5]-.05])bx([9.0,-.6,z,9.1,2.05,z+.1],"walnut",.008);else for(const x of[b[0]-.05,b[3]-.05])bx([x,-.1,-13.41,x+.1,1.95,-13.31],"walnut",.008)}
+ for(const b of[[9,.55,1.85,9.08,1.75,3.35],[.3,.6,-13.4,2.15,1.75,-13.32],[-4.15,.6,10.2,-2.25,1.75,10.28],[-9.25,.6,10,-7.15,1.75,10.08],[6.85,.6,10,8.45,1.75,10.08],[3.65,.6,-11,5.55,1.75,-10.92]]){bx(b,"ply",.004);solid(b,"wall",{surf:true,faces:b[3]-b[0]<.2?[[-1,0,0],[1,0,0]]:[[0,0,1],[0,0,-1]]});if(b[3]-b[0]<.2)for(const z of[b[2]-.05,b[5]-.05])bx([9.0,-.6,z,9.1,2.05,z+.1],"walnut",.008);else for(const x of[b[0]-.05,b[3]-.05])bx([x,-.1,b[2]-.01,x+.1,1.95,b[5]+.01],"walnut",.008)}
  bx([-2.1,-.1,-6.4,.05,-.02,-5.2],"concrete",.01);bx([5.75,-.1,5.3,6.6,-.088,6.2],"path");bx([6.6,-.1,.2,7.6,-.088,6.2],"path");bx([7.6,-.1,.2,9.2,-.088,1.4],"path");bx([10.4,-.1,.2,11.6,-.088,1.4],"path");bx([-1.6,-.1,-15,-.4,-.085,-6.4],"path");bx([4.2,-.1,5.2,5.75,-.02,6.2],"concrete",.01);bx([-24,-.1,-19,24,-.088,-15],"path");
  for(const q of[[-2.6,-1.65],[.35,1.25],[4.65,5.55]])bx([q[0],-.09,-.09,q[1],.004,.09],"walnut",.003);bx([1.41,-.09,-2.2,1.59,.004,-1.25],"walnut",.003);bx([-1.5,-.09,-5.22,-.55,.004,-4.98],"walnut",.003);bx([4.5,-.09,4.98,5.45,.004,5.22],"walnut",.003);
  /* ---- obstacles for wires ---- */
@@ -1130,6 +1334,10 @@ function start3D(job){
  {const X=.115;/* tools on the pegboard */cyl("y",X,1.6,1.6,.026,.26,"walnut");bx([X-.015,1.72,1.52,X+.015,1.77,1.7],"iron",.005);for(let i=0;i<4;i++){cyl("y",X,1.72,1.9+i*.09,.026,.1,["red","blue","yellow","green"][i]);cyl("y",X,1.61,1.9+i*.09,.009,.13,"steel")}bx([X-.004,1.45,2.35,X+.004,1.55,2.8],"steel",.002);bx([X-.014,1.43,2.8,X+.014,1.58,2.92],"orange",.01);const m=B.MeshBuilder.CreateTorus("t",{diameter:.16,thickness:.03,tessellation:24},sc);m.rotation.z=Math.PI/2;m.position.set(X,1.8,3.05);m.bakeCurrentTransformIntoVertices();add(m,"wire0")}
  bx([.3,.9,2.8,.6,1.05,3.2],"red",.015);bx([.42,1.05,2.9,.47,1.1,3.1],"steel",.006);thing([.35,.9,1.4,.55,1.02,1.6],"iron",.015);bx([.36,1.02,1.38,.54,1.1,1.42],"steel",.004);cyl("y",.65,.95,2.2,.09,.1,"steel");
  {const x0=5.55,x1=5.98,z0=.9,z1=1.95;solid([x0,0,z0,x1,1.9,z1],"stuff");for(const x of[x0,x1-.03])for(const z of[z0,z1-.03])bx([x,0,z,x+.03,1.9,z+.03],"dsteel");for(let i=0;i<4;i++)bx([x0,.15+i*.55,z0,x1,.17+i*.55,z1],"dsteel",.004);bx([x0+.05,.17,z0+.1,x1-.04,.45,z0+.5],"tan",.006);bx([x0+.05,.72,z0+.4,x1-.05,1.0,z0+.9],"tan",.006);cyl("y",5.76,.82,1.05,.18,.2,"steel");cyl("y",5.76,1.38,1.2,.16,.2,"blue");cyl("y",5.76,1.38,1.42,.16,.2,"green");bx([x0+.08,1.27,1.55,x1-.08,1.45,1.85],"red",.01)}
+ /* the whiteboard on its easel: tap to pull it up */
+ for(const x of[1.62,2.72])bx([x,0,4.4,x+.06,1.95,4.46],"pine",.008);bx([1.55,.86,4.36,2.85,.9,4.46],"pine",.006);bx([1.53,.9,4.4,2.87,1.86,4.43],"steel",.008);for(const[i,c]of["blue","red","green"].entries())cyl("x",1.8+i*.2,.912,4.38,.02,.13,c);solid([1.53,.85,4.34,2.87,1.88,4.47],"easel",{});solid([1.6,0,4.38,2.8,.85,4.47],"stuff");
+ const wbT=new B.DynamicTexture("wb",{width:768,height:540},sc,true);{const m=B.MeshBuilder.CreatePlane("wb",{width:1.28,height:.9},sc),q=new B.PBRMaterial("wb",sc);q.albedoTexture=wbT;q.metallic=0;q.roughness=.25;q.maxSimultaneousLights=6;m.material=q;m.position.set(2.2,1.38,4.397);m.isPickable=false;m.receiveShadows=true}
+ const wbPaint=()=>{const g=wbT.getContext(),k=Math.max(768/Math.max(1,cv.width),540/Math.max(1,cv.height));g.fillStyle="#fbfaf5";g.fillRect(0,0,768,540);if(back.parts.length||notes.length)g.drawImage(cv,384-cv.width*k/2,270-cv.height*k/2,cv.width*k,cv.height*k);else{g.fillStyle="#1f5fbf";g.font='64px "Patrick Hand",cursive';g.textAlign="center";g.fillText("Whiteboard",384,230);g.font='38px "Patrick Hand",cursive';g.fillText("tap to pull it up",384,310)}wbT.update()};
  /* mounting board for batteries */
  {const m=rbox(B,sc,2.3,1.0,.004,.001);m.position.set(2.45,1.5,.071);worldUV(B,m);add(m,"ply")}
  /* ---- garden, barn, neighbours ---- */
@@ -1145,18 +1353,30 @@ function start3D(job){
   const beam=[15,3.0,z0+t,15.2,3.4,z1-t],post=[15,.75,1.6,15.05,3.38,2.85];bx([15.012,3.0,-2.48,15.2,3.4,4.08],"walnut",.012);bx(post,"ply",.004);for(const b of[beam,post])solid(b,"wall",{surf:true,faces:[[-1,0,0]],walk:false});
   bx([12.2,-.1,3.4,12.26,1.5,3.46],"walnut",.01);bx([12.05,1.45,3.4,12.41,1.5,3.46],"steel",.006)}
  for(let x=-22;x<=22;x+=2.2){bx([x,-.1,-14.1,x+.1,1,-14],"trim",.01);if(x<21&&!(x<0&&x>-3.2))for(const y of[.35,.78])bx([x,y,-14.07,x+2.2,y+.12,-14.03],"trim",.006)}
- [[-14,-27,"siding"],[2,-29,"brick"],[17,-27,"cab"],[-20,16,"brick"],[14,20,"siding"]].forEach(([x,z,mt])=>{bx([x-4,-.1,z-3,x+4,3,z+3],mt);for(const s of[-1,1]){const m=B.MeshBuilder.CreateBox("r",{width:8.8,height:.12,depth:4.1},sc);worldUV(B,m);m.rotation.x=s*.55;m.position.set(x,4,z+s*1.7);add(m,"shingle").bakeCurrentTransformIntoVertices()}const f=z<0?z+3:z-3;bx([x-.5,-.1,f-.04,x+.5,2,f+.04],"walnut",.01);for(const w of[-2.6,1.5]){bx([x+w,.9,f-.05,x+w+1.2,2,f+.05],"trim",.01);bx([x+w+.06,.96,f-.06,x+w+1.14,1.94,f+.06],"gdark")}});
+ [[-14,-27,"siding"],[2,-29,"brick"],[17,-27,"cab"],[-20,16,"brick"],[14,20,"siding"]].forEach(([x,z,mt])=>{bx([x-4,-.1,z-3,x+4,3,z+3],mt);for(const s of[-1,1]){const m=B.MeshBuilder.CreateBox("r",{width:8.8,height:.12,depth:4.1},sc);worldUV(B,m);m.rotation.x=s*.55;m.position.set(x,4,z+s*1.7);add(m,"shingle").bakeCurrentTransformIntoVertices()}const f=z<0?z+3:z-3;bx([x-.5,-.1,f-.04,x+.5,2,f+.04],"walnut",.01);for(const w of[-2.6,1.5]){bx([x+w,.9,f-.05,x+w+1.2,2,f+.05],"trim",.01);bx([x+w+.06,.96,f-.06,x+w+1.14,1.94,f+.06],"pane")}});
  [[-9.5,-9.5],[8.5,-10],[-11,8],[-3.5,14]].forEach(([x,z],i)=>{cyl("y",x,1,z,.34,2.3,"walnut",.22);solid([x-.2,-.1,z-.2,x+.2,2,z+.2],"stuff");const R=rngOf(i*31+7);for(let k=0;k<7;k++){const m=B.MeshBuilder.CreateIcoSphere("t",{radius:.8+R()*.6,subdivisions:3,flat:false,updatable:true},sc),p=m.getVerticesData("position");for(let q=0;q<p.length;q+=3){const n=1+.16*Math.sin(p[q]*9+k)*Math.cos(p[q+1]*8)+.1*Math.sin(p[q+2]*13);p[q]*=n;p[q+1]*=n;p[q+2]*=n}m.updateVerticesData("position",p);const nn=[];B.VertexData.ComputeNormals(p,m.getIndices(),nn);m.updateVerticesData("normal",nn);m.position.set(x+(R()-.5)*1.9,2.5+R()*1.5,z+(R()-.5)*1.9);m.bakeCurrentTransformIntoVertices();add(m,"leaf")}});
  /* far hills */
  {const R=rngOf(55);for(let i=0;i<22;i++){const a=i/22*6.283+R()*.2,m=B.MeshBuilder.CreateSphere("hl",{diameter:2,segments:10},sc);m.scaling.set(22+R()*16,5+R()*7,16+R()*10);m.position.set(Math.sin(a)*105,-1.5,Math.cos(a)*105);m.bakeCurrentTransformIntoVertices();add(m,"far")}}
  /* grass tufts, only in the realistic look */
  let tuft=null;{const m=new B.Mesh("tuft",sc),v=new B.VertexData(),P=[],N2=[],I=[],R=rngOf(77);for(let i=0;i<9;i++){const a=R()*6.28,x=(R()-.5)*.16,z=(R()-.5)*.16,h=.07+R()*.09,w=.006,l=(R()-.5)*.09,b=P.length/3;P.push(x-Math.cos(a)*w,0,z-Math.sin(a)*w,x+Math.cos(a)*w,0,z+Math.sin(a)*w,x+l,h,z+l*.6);N2.push(0,1,0,0,1,0,0,1,0);I.push(b,b+1,b+2)}v.positions=P;v.normals=N2;v.indices=I;v.applyToMesh(m);m.material=M.blade;m.isPickable=false;m.receiveShadows=true;
-  const L=[],q=new B.Quaternion();for(let i=0;i<9000&&L.length<16*5200;i++){const x=-15+R()*30,z=-14.5+R()*28;if(x>-6.4&&x<6.4&&z>-5.4&&z<5.4||x>9&&x<10.6||x>11.4&&x<18.6&&z>-2.8&&z<4.4||x>-2.2&&x<.1&&z<-5&&z>-6.5||x>-1.7&&x<-.3&&z<-6||x>1&&x<4.2&&z>6.2&&z<7.4||Math.hypot(x-2.6,z-9.6)<.95||x>4.1&&x<7.7&&z>5&&z<6.3||x>6.5&&x<7.7&&z>.1&&z<6.3||x>7.5&&x<11.6&&z>.1&&z<1.5)continue;const k=.7+R()*.8;B.Quaternion.RotationYawPitchRollToRef(R()*6.28,0,0,q);B.Matrix.Compose(new B.Vector3(k,k,k),q,new B.Vector3(x,-.1,z)).copyToArray(L,L.length)}m.thinInstanceSetBuffer("matrix",new Float32Array(L),16,true);tuft=m}
+  const L=[],q=new B.Quaternion();for(let i=0;i<9000&&L.length<16*5200;i++){const x=-15+R()*30,z=-14.5+R()*28;if(x>-6.4&&x<6.4&&z>-5.4&&z<5.4||x>9&&x<10.6||x>11.4&&x<18.6&&z>-2.8&&z<4.4||x>-2.2&&x<.1&&z<-5&&z>-6.5||x>-1.7&&x<-.3&&z<-6||x>1&&x<4.2&&z>6.2&&z<7.4||Math.hypot(x-2.6,z-9.6)<.95||Math.hypot(x+5.5,z+9)<1.35||Math.hypot(x-7.75,z-7.9)<.9||Math.hypot(x+8,z-2)<1.1||Math.hypot((x-4.6)/2,(z+9.35)/1.3)<1||x>-4.2&&x<-2&&z>8.2&&z<9.8||Math.hypot(x+6.2,z-11.3)<.7||x>4.1&&x<7.7&&z>5&&z<6.3||x>6.5&&x<7.7&&z>.1&&z<6.3||x>7.5&&x<11.6&&z>.1&&z<1.5)continue;const k=.7+R()*.8;B.Quaternion.RotationYawPitchRollToRef(R()*6.28,0,0,q);B.Matrix.Compose(new B.Vector3(k,k,k),q,new B.Vector3(x,-.1,z)).copyToArray(L,L.length)}m.thinInstanceSetBuffer("matrix",new Float32Array(L),16,true);tuft=m}
  /* sky */
- {const s=B.MeshBuilder.CreateSphere("sky",{diameter:300,segments:16,sideOrientation:1},sc),t=new B.DynamicTexture("sky",{width:1024,height:512},sc,true),g=t.getContext();const q=g.createLinearGradient(0,0,0,512);q.addColorStop(0,"#2a63ad");q.addColorStop(.3,"#4a8cd6");q.addColorStop(.44,"#86bdee");q.addColorStop(.5,"#cfe5f5");q.addColorStop(1,"#cfd8d2");g.fillStyle=q;g.fillRect(0,0,1024,512);const im=g.getImageData(0,0,1024,256),nn=(a,u,v)=>{u=((u%512)+512)%512;v=((v%512)+512)%512;const x=u|0,y=v|0,fx=u-x,fy=v-y,X=(x+1)%512,Y=(y+1)%512;return(a[y*512+x]*(1-fx)+a[y*512+X]*fx)*(1-fy)+(a[Y*512+x]*(1-fx)+a[Y*512+X]*fx)*fy},A=nz(8,2),C=nz(16,2),D=nz(64),E=nz(128);
-  for(let y=0;y<256;y++){const e=(1-y/256)*Math.PI/2,h=Math.sin(e),r=Math.cos(e)/(h+.12)*95;for(let x=0;x<1024;x++){const a=x/1024*6.28318,u=Math.cos(a)*r+300,v=Math.sin(a)*r+200;let d=.5*nn(A,u,v)+.26*nn(C,u,v)+.15*nn(D,u,v)+.09*nn(E,u*1.3,v*1.3);d=Math.max(0,Math.min(1,(d-.5)*5.2))*Math.min(1,h*5);const q=(y*1024+x)*4,sh=255-34*d*d;for(let c=0;c<3;c++)im.data[q+c]=im.data[q+c]*(1-d*.92)+(sh+(c===2?5:0))*d*.92}}g.putImageData(im,0,0);t.update(false);const m=new B.StandardMaterial("sky",sc);m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.fogEnabled=false;m.backFaceCulling=false;s.material=m;s.applyFog=false;s.isPickable=false}
+ const skyM=new B.StandardMaterial("sky",sc),skyT={};{const s=B.MeshBuilder.CreateSphere("sky",{diameter:300,segments:16,sideOrientation:1},sc);skyM.disableLighting=true;skyM.diffuseColor=B.Color3.Black();skyM.fogEnabled=false;skyM.backFaceCulling=false;s.material=skyM;s.applyFog=false;s.isPickable=false}
+ function sky(kind){if(skyT[kind])return skyT[kind];const t=new B.DynamicTexture("sky",{width:1024,height:512},sc,true),g=t.getContext(),q=g.createLinearGradient(0,0,0,512);const C={day:["#2a63ad","#4a8cd6","#86bdee","#cfe5f5"],eve:["#2b3f7c","#8a6aa0","#f09a62","#ffd08a"],night:["#03060f","#070d1f","#0d1732","#1a2647"],rain:["#6f7a86","#7f8a95","#98a2ab","#b4bcc2"]}[kind];[0,.3,.44,.5].forEach((p,i)=>q.addColorStop(p,C[i]));q.addColorStop(1,kind==="day"?"#cfd8d2":C[3]);g.fillStyle=q;g.fillRect(0,0,1024,512);
+  if(kind==="night"){const R=rngOf(17);for(let i=0;i<520;i++){const y=R()*244,b=R();g.globalAlpha=.25+.75*b*b;g.fillStyle=b>.93?"#ffe6c0":"#e6eeff";g.beginPath();g.arc(R()*1024,y,.35+b*b*.95,0,7);g.fill()}g.globalAlpha=1;const c=g.createRadialGradient(330,150,8,330,150,70);c.addColorStop(0,"#cfdcff66");c.addColorStop(1,"#cfdcff00");g.fillStyle=c;g.fillRect(250,70,160,160);g.fillStyle="#f4f2e4";g.beginPath();g.arc(330,150,13,0,7);g.fill();g.fillStyle="#d9d6c6";for(const[x,y,r]of[[326,146,3],[334,153,2.4],[331,143,1.6],[324,155,2]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+  const im=g.getImageData(0,0,1024,256),nn=(a,u,v)=>{u=((u%512)+512)%512;v=((v%512)+512)%512;const x=u|0,y=v|0,fx=u-x,fy=v-y,X=(x+1)%512,Y=(y+1)%512;return(a[y*512+x]*(1-fx)+a[y*512+X]*fx)*(1-fy)+(a[Y*512+x]*(1-fx)+a[Y*512+X]*fx)*fy},A=nz(8,2),C2=nz(16,2),D=nz(64),E=nz(128),th=kind==="rain"?.3:.5,tint={day:[255,255,260],eve:[255,176,140],night:[30,38,62],rain:[128,136,144]}[kind],sh=kind==="rain"?46:34;
+  for(let y=0;y<256;y++){const e=(1-y/256)*Math.PI/2,h=Math.sin(e),r=Math.cos(e)/(h+.12)*95;for(let x=0;x<1024;x++){const a=x/1024*6.28318,u=Math.cos(a)*r+300,v=Math.sin(a)*r+200;let d=.5*nn(A,u,v)+.26*nn(C2,u,v)+.15*nn(D,u,v)+.09*nn(E,u*1.3,v*1.3);d=Math.max(0,Math.min(1,(d-th)*5.2))*Math.min(1,h*5)*(kind==="night"?.7:.92);const q=(y*1024+x)*4;for(let c=0;c<3;c++)im.data[q+c]=im.data[q+c]*(1-d)+(tint[c]-sh*d*d)*d}}g.putImageData(im,0,0);t.update(false);return skyT[kind]=t}
  const fixed=[...mergeByMat(B,stat),...solo];fixed.forEach(m=>{m.receiveShadows=true;m.isPickable=false;m.freezeWorldMatrix();if(m.material!==M.glass)sg.addShadowCaster(m);m.doNotSyncBoundingInfo=true});glassM.forEach(m=>m.freezeWorldMatrix());
  const redo=()=>{sg.getShadowMap().refreshRate=0};
+ /* ---- time of day and weather ---- */
+ let time="day",raining=false,expo=1;const flash=new B.SpotLight("fl",new B.Vector3(0,-9,0),new B.Vector3(0,0,1),1.0,9,sc);flash.intensity=0;flash.range=16;flash.diffuse=new B.Color3(1,.96,.86);let flashOn=true;const ceilE=solo.filter(m=>m.material&&m.material.name.startsWith("ceil")).map(m=>[m.material,m.material.emissiveColor.clone()]);
+ const LT={day:[[.62,-.72,.55],3.9,[1,.93,.8],.62,1,1],eve:[[.86,-.36,.36],2.7,[1,.56,.3],.33,.42,1.05],night:[[-.35,-.8,.48],.42,[.55,.68,1],.075,.05,1.25]};
+ function setTime(v){time=v;const L=LT[v],r=raining&&v!=="night";sun.direction.set(...L[0]);sun.direction.normalize();const d=sun.direction;sun.position.set(3-d.x*27,-d.y*27,1-d.z*27);sun.intensity=L[1]*(raining?.22:1);sun.diffuse.set(...L[2]);sc.environmentIntensity=L[3]*(r?.8:1);ceilE.forEach(([m,c])=>c.scaleToRef(L[4]*(r?.8:1),m.emissiveColor));expo=L[5];skyM.emissiveTexture=sky(r?"rain":v);M.pane.emissiveColor.set(...(v==="day"?[0,0,0]:v==="eve"?[.9,.55,.2]:[1.5,.9,.36]));$("time3").textContent={day:"Day",eve:"Evening",night:"Night"}[v];$("flash3").style.display=v==="night"?"":"none";$("flash3").classList.toggle("on",flashOn);redo();try{if(!(J&&J.q))localStorage.setItem("sc-time3",v)}catch(e){}}
+ const dropR=B.MeshBuilder.CreateBox("rn",{width:.008,height:.38,depth:.008},sc);{const m=new B.StandardMaterial("rn",sc);m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveColor=new B.Color3(.62,.7,.78);m.alpha=.42;dropR.material=m;dropR.isPickable=false;dropR.alwaysSelectAsActiveMesh=true}const RN=[],rbuf=new Float32Array(16*420);{const R=rngOf(4);for(let i=0;i<420;i++)RN.push([R()*18-9,R()*8,R()*18-9])}dropR.thinInstanceSetBuffer("matrix",rbuf,16,false);dropR.setEnabled(false);
+ const roofed=(x,z)=>Math.abs(x)<6.65&&Math.abs(z)<5.65||x>11.4&&x<18.8&&z>-3&&z<4.6;const outdoors=p=>!(Math.abs(p[0])<6.19&&Math.abs(p[2])<5.19||p[0]>11.65&&p[0]<18.35&&p[2]>-2.55&&p[2]<4.15);
+ let rainS=null;function setRain(b){raining=b;dropR.setEnabled(b);setTime(time);if(!b&&rainS){rainS.stop();rainS=null}}
+ function rainTick(dt){if(!raining){return}const cx=cam3.position.x,cz=cam3.position.z;rbuf.fill(0);RN.forEach((d,i)=>{d[1]-=dt*9;if(d[1]<0)d[1]+=8;const x=((d[0]-cx)%18+27)%18-9+cx,z=((d[2]-cz)%18+27)%18-9+cz;if(roofed(x,z))return;const o=i*16;rbuf[o]=rbuf[o+5]=rbuf[o+10]=rbuf[o+15]=1;rbuf[o+12]=x;rbuf[o+13]=d[1];rbuf[o+14]=z});dropR.thinInstanceBufferUpdated("matrix");
+  if(ac&&soundOn&&!rainS){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;q.type="lowpass";q.frequency.value=2400;g.gain.value=.035;s.connect(q);q.connect(g);g.connect(ac.destination);s.start();rainS=s}else if(rainS&&!soundOn){rainS.stop();rainS=null}}
  /* ---- looks ---- */
  let pipe=null,ink=null;const INKM={sketch:0,blueprint:1,chalk:2,neon:3};
  B.Effect.ShadersStore.inkFragmentShader=`precision highp float;varying vec2 vUV;uniform sampler2D textureSampler,dS,nS;uniform vec2 px;uniform float mode,boil,unit;
@@ -1181,14 +1401,14 @@ function start3D(job){
   if(v==="real"){pipe=new B.DefaultRenderingPipeline("p",true,sc,[cam3]);pipe.samples=touch?2:4;pipe.fxaaEnabled=true;pipe.bloomEnabled=true;pipe.bloomThreshold=1.6;pipe.bloomWeight=.2;pipe.bloomScale=.5;pipe.bloomKernel=48}
   else{const g=sc.enableGeometryBufferRenderer(1);if(!g)return;ink=new B.PostProcess("ink","ink",["px","mode","boil","unit"],["dS","nS"],1,cam3,2,engine);ink.onApply=e=>{const b=g.getGBuffer();e.setTexture("dS",b.textures[0]);e.setTexture("nS",b.textures[1]);e.setFloat2("px",1/engine.getRenderWidth(),1/engine.getRenderHeight());e.setFloat("mode",INKM[v]);e.setFloat("boil",calm?0:Math.floor(performance.now()/380)%3);e.setFloat("unit",Math.max(1,qual))}}}
  const wrapLook=v=>$("walk").dataset.look3=v;
- let TB=null;
+ let TB=null;const isWon=()=>TB.won||TY.won;
  /* ---- circuit in the house ---- */
  const back={parts,wires,prog,level,run,view};let J=null,ji=null,vis=new Map(),holes=[],arm=null,wiring=null,selp=null,moving=null,hist=[],hand=true,shownBy=false,grow=[];
  const beads=[];{const b=B.MeshBuilder.CreateSphere("bd",{diameter:.05,segments:8},sc);b.material=M.bead;for(let i=0;i<140;i++){const k=i?b.createInstance("b"+i):b;k.setEnabled(false);k.isPickable=false;beads.push(k)}}
- const toQ=p=>{const f=frameOf(p.nrm);return B.Quaternion.RotationQuaternionFromAxis(new B.Vector3(...f.r),new B.Vector3(...f.u),new B.Vector3(-p.nrm[0],-p.nrm[1],-p.nrm[2]))};
- function show(p){hide(p);const m=buildPart(B,sc,M,p.type,p,false);m.root.position.set(...p.pos);m.root.rotationQuaternion=toQ(p);m.sig=p.val;vis.set(p,m);m.root.getChildMeshes().forEach(x=>{if(x.material!==M.glass)sg.addShadowCaster(x)});redo()}
+ const toQ=p=>{const f=frameOf(p.nrm,p.rot);return B.Quaternion.RotationQuaternionFromAxis(new B.Vector3(...f.r),new B.Vector3(...f.u),new B.Vector3(-p.nrm[0],-p.nrm[1],-p.nrm[2]))};
+ function show(p){hide(p);if(p.sub){const f=frameOf(p.nrm,p.rot);p.sub.forEach(s=>{s.pos=V3.add(p.pos,p.nrm,.02);s.nrm=p.nrm;s.host=p})}const m=p.sub?buildBox(B,sc,M,p):buildPart(B,sc,M,p.type,p,false);m.root.position.set(...p.pos);m.root.rotationQuaternion=toQ(p);m.sig=p.val;vis.set(p,m);m.root.getChildMeshes().forEach(x=>{if(x.material!==M.glass)sg.addShadowCaster(x)});redo()}
  function hide(p){const m=vis.get(p);if(m){m.root.getChildMeshes().forEach(x=>sg.removeShadowCaster(x));m.dispose();vis.delete(p);redo()}}
- const boxOf=p=>{const f=frameOf(p.nrm),big=p.type==="mcu",hw=big?.31:.2,hh=big?.35:p.type==="relay"?.18:.12,o=p.type==="bulb"?.28:.12,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const a of[-1,1])for(const c of[-1,1])for(const d of[0,o])for(let k=0;k<3;k++){const v=p.pos[k]+f.r[k]*a*hw+f.u[k]*c*hh+p.nrm[k]*d;b[k]=Math.min(b[k],v);b[k+3]=Math.max(b[k+3],v)}return b};
+ const boxOf=p=>{const f=frameOf(p.nrm,p.rot),big=p.type==="mcu",hw=big?.31:.2,hh=big?.35:p.type==="relay"?.18:p.sub?.15:.12,o=p.type==="bulb"?.28:p.sub?.22:.12,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const a of[-1,1])for(const c of[-1,1])for(const d of[0,o])for(let k=0;k<3;k++){const v=p.pos[k]+f.r[k]*a*hw+f.u[k]*c*hh+p.nrm[k]*d;b[k]=Math.min(b[k],v);b[k+3]=Math.max(b[k+3],v)}return b};
  const overlap=(a,b,e=0)=>[0,1,2].every(k=>a[k]<b[k+3]-e&&a[k+3]>b[k]+e);
  function fits(p){const b=boxOf(p);if(parts.some(q=>q!==p&&overlap(b,boxOf(q),.01)))return"Another part is already there.";const s=SOL.find(s=>overlap(b,s.b,.012)&&s.tag!=="ground"&&!s.floor);if(s)return s.tag==="wall"?"Not enough room there. Try more in the open.":"Not there. "+(TIPS[s.tag]||TIPS.stuff).split(".")[0]+".";return null}
  function corners(P){const o=[];P.forEach((q,i)=>{const v=new B.Vector3(...q.p);if(!i||i===P.length-1){o.push(v);return}const a=new B.Vector3(...P[i-1].p),c=new B.Vector3(...P[i+1].p),la=B.Vector3.Distance(a,v),lc=B.Vector3.Distance(c,v);if(la<.004||lc<.004){if(la>=.004)o.push(v);return}const r=Math.min(.035,la/2.1,lc/2.1),s=v.add(a.subtract(v).scale(r/la)),e=v.add(c.subtract(v).scale(r/lc));for(let k=0;k<=4;k++){const t=k/4;o.push(s.scale((1-t)*(1-t)).add(v.scale(2*t*(1-t))).add(e.scale(t*t)))}});return o.filter((v,i)=>!i||B.Vector3.Distance(v,o[i-1])>.0008)}
@@ -1202,16 +1422,17 @@ function start3D(job){
  function putWire(a,b,P,auto,delay){const w={a,b,P,col:wires.length,I:0,born:performance.now(),auto};wires.push(w);growWire(w,delay);return w}
  function place(type,pos,nrm,x={}){const p=mk(type,0,0,Object.assign({pos,nrm},x));parts.push(p);show(p);return p}
  function clearAll(){wires.forEach(killWire);parts.forEach(hide);holes.forEach(h=>h.m.forEach(m=>m.dispose()));holes=[];parts=[];wires=[];wiring=null;arm=null;selp=null;moving=null;hist=[];hand=true;bar()}
- function saveH(){if(ji!==null)return;try{localStorage.setItem("sc-house3",JSON.stringify({parts:parts.map(({id,type,val,on,pos,nrm})=>({id,type,val,on,pos,nrm})),wires:wires.map(({a,b,col,P,auto})=>({a,b,col,P,auto})),holes:holes.map(({a,b})=>({a,b})),prog}))}catch(e){}}
- TB=makeTroubles({B,sc,M,cam3,redo,sg,parts:()=>parts,speaking:()=>speaking(),won:()=>{[523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(J.win);toast(J.win,4200);const j=ji;setTimeout(()=>{if(H3&&ji===j)finish(J.win)},J.k==="crate"||J.k==="chest"?2600:1700)}});
- function loadH(i){clearAll();ji=i;J=i===null?null:HJ[i];run=newRun();cur=-1;prog=[];TB.set(J&&J.q?J.k:null);document.querySelectorAll("#tray3 button").forEach(b=>b.style.order=J&&J.q&&J.p.some(p=>p[0]===b.dataset.t)?-1:0);$("tray3").scrollLeft=0;$("hint3").style.display=J&&J.q?"":"none";
+ function saveH(){if(ji!==null||H3away)return;try{localStorage.setItem("sc-house3",JSON.stringify({parts:parts.map(({id,type,val,on,pos,nrm,rot})=>({id,type,val,on,pos,nrm,rot})),wires:wires.map(({a,b,col,P,auto})=>({a,b,col,P,auto})),holes:holes.map(({a,b})=>({a,b})),prog}))}catch(e){}}
+ const puffs=makePuffs(B,sc),XT={B,sc,M,cam3,redo,sg,SOL,parts:()=>leaves(parts),wires:()=>wires,speaking:()=>speaking(),time:()=>time,rain:()=>raining,setTime,setRain,outdoors,puff:(x,y,z,n)=>puffs.add(x,y,z,n),wetAt:p=>TY.wetAt(p),T:()=>TB,fixed:k=>{[523,659,784].forEach((f,i)=>ping(f,i*.1,.25,"triangle"));const q=TR.find(q=>q.k===k);if(q){toast(q.win,4200);say(q.win)}},won:()=>{[523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(J.win);toast(J.win,4200);const j=ji;setTimeout(()=>{if(H3&&ji===j&&J)finish(J.win)},["crate","chest","party","chicks"].includes(J.k)?2800:J.k==="rocket"?4200:1900)}};let TY=null;TB=makeTroubles(XT);TY=makeToys(XT);let helped=false;
+ function loadH(i){clearAll();ji=i;J=i===null?null:HJ[i];run=newRun();cur=-1;prog=[];TB.set(J&&J.q?J.k:null);TY.set(J&&J.q?J.k:null);helped=false;raining=false;dropR.setEnabled(false);if(rainS){rainS.stop();rainS=null}{let v="day";if(J&&J.q)v=J.time||"day";else if(!J)try{v=LT[localStorage.getItem("sc-time3")]?localStorage.getItem("sc-time3"):"day"}catch(e){}setTime(v)}tray();$("tray3").scrollLeft=0;$("hint3").style.display=J&&J.q?"":"none";
   if(J&&J.q){$("jt3").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`;$("chk3").style.display=$("bring3").style.display="none";$("show3").style.display="";$("code3").style.display=J.code?"":"none";cam3.position.set(J.at[0],1.62,J.at[1]);yaw=J.at[2];pitch=J.at[3];say(J.why);bar();return}
   if(J){J.p.forEach(([t,x,y,z,a,b,c])=>place(t,[x,y,z],[a,b,c],{lock:1}));$("jt3").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`;say(J.d)}
-  else{try{const s=JSON.parse(localStorage.getItem("sc-house3"));if(s){s.parts.filter(p=>T[p.type]).forEach(p=>place(p.type,p.pos,p.nrm,{id:p.id,val:p.val,on:p.on}));nid=Math.max(nid,...parts.map(p=>p.id+1));s.holes.forEach(addHole);s.wires.forEach(w=>{const k=putWire(w.a,w.b,w.P,w.auto);k.col=w.col;k.g0=0});prog=s.prog||[]}}catch(e){}
-   $("jt3").innerHTML="<b>Your house.</b> Pick a part below, then tap a wall, ceiling or floor to mount it. Tap brass screws to wire."}
+  else{try{const s=JSON.parse(localStorage.getItem("sc-house3"));if(s){s.parts.filter(p=>T[p.type]).forEach(p=>place(p.type,p.pos,p.nrm,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(nid,...parts.map(p=>p.id+1));s.holes.forEach(addHole);s.wires.forEach(w=>{const k=putWire(w.a,w.b,w.P,w.auto);k.col=w.col;k.g0=0});prog=s.prog||[]}}catch(e){}
+   $("jt3").innerHTML="<b>Your house.</b> Put parts anywhere and wire them any way you like. Tap More to cause some trouble."}
   $("chk3").style.display=$("show3").style.display=J?"":"none";$("bring3").style.display=J?"none":"";$("code3").style.display=!J||J.code?"":"none";
   const s=parts[0];if(s){const d=s.nrm[1]?[0,0,-1]:s.nrm;let q=V3.add(s.pos,d,1.9);for(let k=1.9;k>.4&&!free(q[0],q[2]);k-=.15)q=V3.add(s.pos,d,k);cam3.position.set(q[0],1.62,q[2]);yaw=Math.atan2(-d[0],-d[2]);pitch=.06}else{cam3.position.set(3.4,1.62,3.6);yaw=-2.9;pitch=.03}
   bar()}
+ let look=null;
  /* ---- tapping ---- */
  function ray(sx,sy){const r=sc.createPickingRay(sx,sy,B.Matrix.Identity(),cam3);return[[r.origin.x,r.origin.y,r.origin.z],[r.direction.x,r.direction.y,r.direction.z]]}
  function cast(o,d,list){let best=null,bt=1e9;for(const s of list){const b=s.b;let t0=0,t1=1e9,ax=-1,ok=true;for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-9){if(o[k]<b[k]||o[k]>b[k+3]){ok=false;break}continue}let u=(b[k]-o[k])/d[k],v=(b[k+3]-o[k])/d[k];if(u>v)[u,v]=[v,u];if(u>t0){t0=u;ax=k}t1=Math.min(t1,v);if(t0>t1){ok=false;break}}if(ok&&ax>=0&&t0<bt){bt=t0;best={s,t:t0,ax}}}if(!best)return null;const p=o.map((c,k)=>c+d[k]*best.t),n=[0,0,0];n[best.ax]=-Math.sign(d[best.ax]);return Object.assign(best,{p,n})}
@@ -1223,62 +1444,71 @@ function start3D(job){
  function drillAt(h){if(h.s.tag!=="wall"||h.n[1]){toast("Drill into a wall.");return null}const a=h.ax,s=h.s,p=h.p.slice(),q=p.slice();if(p[1]<.12||p[1]>2.62){toast("Too close to the edge. Drill nearer the middle of the wall.");return null}p[a]+=h.n[a]*LIFT;q[a]=(h.n[a]>0?s.b[a]:s.b[a+3])-h.n[a]*LIFT;for(const e of[p,q]){const k=SOL.find(o=>o.wire&&o!==s&&e.every((c,i)=>c>o.b[i]-.03&&c<o.b[i+3]+.03));if(k&&k.tag!=="wall"){tip(k.tag);return null}}
   const n2=h.n.map(v=>-v),H={a:{p,n:h.n},b:{p:q,n:n2}};addHole(H);for(let i=0;i<7;i++)ping(120+i*9,i*.05,.07,"sawtooth",.06);return holes[holes.length-1]}
  function passHole(h){const A=wiring.P[wiring.P.length-1];for(const[e,f]of[[h.a,h.b],[h.b,h.a]]){const r=layRun(A,e);if(r.path){hist.push(wiring.P.slice());wiring.P=[...wiring.P,...r.path.slice(1)];wiring.P[wiring.P.length-1]={p:e.p,n:e.n,h:1};wiring.P.push({p:f.p,n:f.n,h:1});ping(620,0,.06,"triangle",.07);toast("Through the hole. Walk to the other side and keep going.");return true}}tip(layRun(A,h.a).why);return false}
+ function pinHit(sx,sy,R=32){let bk=null,bd=R;parts.forEach(p=>T[p.type].t.forEach((_,t)=>{const q=pinAt3(p,t),s=sp2(q);if(!s)return;const d=Math.hypot(s[0]-sx,s[1]-sy);if(d<bd&&V3.dist(q,[cam3.position.x,cam3.position.y,cam3.position.z])<13&&seen(q)){bd=d;bk=p.id+":"+t}}));return bk}
+ function wireHit(sx,sy,R=18){let hit=null;wires.forEach(w=>{for(let i=0;i+1<w.P.length;i++){const a=w.P[i],b=w.P[i+1],L=V3.dist(a.p,b.p),n=Math.max(1,Math.ceil(L/.08));for(let k=0;k<=n;k++){const q=a.p.map((c,m)=>c+(b.p[m]-c)*k/n),z=sp2(q);if(z){const e=Math.hypot(z[0]-sx,z[1]-sy);if(e<R&&seen(q)){R=e;hit={w,p:q,n:a.n}}}}}});return hit}
+ /* any two points can be joined: straight, then around things, then through the air */
+ function routeTo(from,E){const r=layRun(from,E);if(r.path)return r.path;const q=autoWire(from,E);if(q){q.holes.forEach(addHole);return q.path}return[from,{p:V3.add(from.p,from.n,.14),n:from.n,c:1},{p:V3.add(E.p,E.n,.14),n:E.n,c:1},E]}
+ function join(key,E){const P=routeTo(wiring.P[wiring.P.length-1],E);if(key===wiring.a){toast("That is the same wire. Pick a different screw.");return}if(wires.some(w=>(w.a===key&&w.b===wiring.a)||(w.b===key&&w.a===wiring.a))){toast("Those two are already joined.");wiring=null;bar();return}putWire(wiring.a,key,[...wiring.P,...P.slice(1)]);wiring=null;ping(900,0,.08,"triangle",.08);saveH();bar()}
  function tap(sx,sy){
-  const R=30;let bk=null,bd=R;parts.forEach(p=>T[p.type].t.forEach((_,t)=>{const q=pinAt3(p,t),s=sp2(q);if(!s)return;const d=Math.hypot(s[0]-sx,s[1]-sy);if(d<bd&&V3.dist(q,[cam3.position.x,cam3.position.y,cam3.position.z])<7&&seen(q)){bd=d;bk=p.id+":"+t}}));
+  const bk=pinHit(sx,sy);
   const[o,d]=ray(sx,sy),h=cast(o,d,solids()),ph=cast(o,d,parts.map(p=>({b:boxOf(p),part:p})));
   if(bk&&arm!=="drill"&&!(arm&&arm!=="drill")&&!moving){
    if(!wiring){wiring={a:bk,P:[pinOf(bk)]};selp=null;hist=[];ping(700,0,.05,"triangle",.07);bar();return}
    if(bk===wiring.a){wiring=null;bar();return}
-   if(wires.some(w=>(w.a===bk&&w.b===wiring.a)||(w.b===bk&&w.a===wiring.a))){toast("Those two are already joined.");return}
-   const r=layRun(wiring.P[wiring.P.length-1],pinOf(bk));if(!r.path){tip(r.why);return}
-   putWire(wiring.a,bk,[...wiring.P,...r.path.slice(1)]);wiring=null;ping(900,0,.08,"triangle",.08);saveH();bar();return}
+   join(bk,pinOf(bk));return}
+  if(!arm&&!moving&&!wiring&&!(ph&&(!h||ph.t<h.t))&&h&&h.s.tag==="easel"){pullBoard();return}
+  if(wiring&&!arm){const k=wireHit(sx,sy,16);if(k){join(k.w.a,{p:k.p,n:k.n});return}}
   if(!arm&&!wiring&&!moving&&TB.tapKey(sx,sy,sp2))return;
-  if(ph&&(!h||ph.t<h.t)&&!arm&&!wiring&&!moving){const p=ph.s.part;if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}selp=p;bar();return}
+  if(ph&&(!h||ph.t<h.t)&&!arm&&!wiring&&!moving){const p=ph.s.part;if(T[p.type].tog&&!p.dead)flipOn(p);if(p.sub){const g=p.sub.filter(s=>T[s.type].tog&&s.type!=="solar");if(g.length===1)flipOn(g[0])}selp=p;bar();return}
   if(!h){return}
   const hole=holes.find(k=>[k.a,k.b].some(e=>{const s=sp2(e.p);return s&&Math.hypot(s[0]-sx,s[1]-sy)<26&&seen(e.p)}));
   if(arm==="drill"){const k=hole||drillAt(h);if(k&&wiring)passHole(k);if(k){arm=null}bar();return}
   if(arm||moving){if(!h.s.surf){toast("Parts go on a wall, ceiling, floor or the ground.");return}if(h.t>6){toast("Walk closer first.");return}
-   const type=moving?moving.type:arm,p=moving||mk(type,0,0,{}),old=[p.pos,p.nrm];p.pos=h.p.map(v=>Math.round(v*50)/50);p.pos[h.ax]=h.p[h.ax];p.nrm=h.n;if(J&&J.q&&J.ring[0]===type&&V3.dist(p.pos,J.ring[1])<.6){p.pos=J.ring[1].slice();p.nrm=J.ring[2].slice()}const bad=fits(p);if(bad){[p.pos,p.nrm]=old;toast(bad);return}
+   const type=moving?moving.type:arm,p=moving||mk(type,0,0,{}),old=[p.pos,p.nrm];p.pos=h.p.map(v=>Math.round(v*50)/50);p.pos[h.ax]=h.p[h.ax];p.nrm=h.n;if(J&&J.q&&J.ring[0]===type&&V3.dist(p.pos,J.ring[1])<.6){p.pos=J.ring[1].slice();p.nrm=J.ring[2].slice()}let bad=fits(p);if(bad){const at=p.pos.slice(),fr=frameOf(p.nrm);for(const R of[.12,.24,.36,.48,.6]){for(let a=0;a<12&&bad;a++){p.pos=V3.add(V3.add(at,fr.r,Math.cos(a*.524)*R),fr.u,Math.sin(a*.524)*R);const n=p.nrm,q=cast(V3.add(p.pos,n,.3),n.map(c=>-c),solids());bad=q&&q.s.surf&&Math.abs(q.t-.3)<.02?fits(p):"x"}if(!bad)break}if(bad){p.pos=at;bad=fits(p)}}if(bad){[p.pos,p.nrm]=old;toast(bad);return}
    if(moving){const id=p.id+":";wires.filter(w=>w.a.startsWith(id)||w.b.startsWith(id)).forEach(w=>{killWire(w);wires=wires.filter(q=>q!==w)});moving=null}else parts.push(p);show(p);arm=null;selp=p;ping(300,0,.07,"square",.08);ping(240,.09,.07,"square",.08);saveH();bar();return}
-  if(wiring){if(hole){passHole(hole);bar();return}if(!h.s.surf){tip(h.s.tag);return}const q=h.p.slice();q[h.ax]+=h.n[h.ax]*LIFT;const r=layRun(wiring.P[wiring.P.length-1],{p:q,n:h.n});if(!r.path){tip(r.why);return}hist.push(wiring.P.slice());wiring.P=[...wiring.P,...r.path.slice(1)];ping(520,0,.05,"triangle",.07);bar();return}
+  if(wiring){if(hole){passHole(hole);bar();return}if(!h.s.surf){toast("Tap a brass screw, another wire, or an open bit of wall.");return}const q=h.p.slice();q[h.ax]+=h.n[h.ax]*LIFT;const r=routeTo(wiring.P[wiring.P.length-1],{p:q,n:h.n});hist.push(wiring.P.slice());wiring.P=[...wiring.P,...r.slice(1)];ping(520,0,.05,"triangle",.07);bar();return}
   /* tap a wire to select it */
-  let bw=null,wd=18;wires.forEach(w=>{const s=w.sm||sampler(w.P);for(let u=0;u<=s.tot;u+=.12){const q=s.at(u),z=sp2(q);if(z){const e=Math.hypot(z[0]-sx,z[1]-sy);if(e<wd&&seen(q)){wd=e;bw=w}}}});selp=bw;bar()}
+  const wh=wireHit(sx,sy);selp=wh?wh.w:null;if(wh)wh.w.hit=wh;bar()}
  /* ---- bar and buttons ---- */
  function bar(){const e=$("bar3");let s="";
-  if(wiring)s=`<span>Tap the next spot on the wall, or a brass screw to finish. ${wlen(wiring.P).toFixed(1)} m</span><button data-k="auto">Find a path for me</button><button data-k="undo">Undo bend</button><button data-k="drill" class="${arm==="drill"?"on":""}">Drill</button><button data-k="cancel">Cancel</button>`;
+  if(wiring)s=`<span>Now tap any other brass screw or wire, near or far. Or tap the wall to choose the way.</span><button data-k="auto">Pick from a list</button><button data-k="undo">Undo bend</button><button data-k="drill" class="${arm==="drill"?"on":""}">Drill</button><button data-k="cancel">Cancel</button>`;
   else if(arm==="drill")s=`<span>Tap a wall to drill through it.</span><button data-k="cancel">Cancel</button>`;
   else if(arm||moving)s=`<span>Tap a wall, ceiling or floor to mount the ${T[arm||moving.type].n.toLowerCase()}.</span><button data-k="cancel">Cancel</button>`;
-  else if(selp&&selp.P)s=`<span>Wire, ${wlen(selp.P).toFixed(1)} m</span><button data-k="del">Take it out</button><button data-k="x">Close</button>`;
-  else if(selp){const p=selp,D=T[p.type];s=`<span><b>${D.n}.</b> ${D.info}</span>${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="pot3" min="0" max="300" step="5" value="${p.val}">`:""}${D.hold?'<button id="hold3">Hold to press</button>':""}${p.dead?'<button data-k="fix">Replace it</button>':""}${p.lock?"":'<button data-k="move">Move</button><button data-k="del">Remove</button>'}<button data-k="x">Close</button>`}
+  else if(selp&&selp.P)s=`<span>Wire, ${wlen(selp.P).toFixed(1)} m</span><button data-k="tee">Start a new wire here</button><button data-k="del">Take it out</button><button data-k="x">Close</button>`;
+  else if(selp){const p=selp,D=T[p.type];s=`<span><b>${D.n}.</b> ${D.info}</span>${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="pot3" min="0" max="300" step="5" value="${p.val}">`:""}${p.sub?p.sub.map((s,i)=>T[s.type].tog?`<button data-sub="${i}">${T[s.type].n}</button>`:T[s.type].hold?`<button data-hold="${i}">Hold ${T[s.type].n.toLowerCase()}</button>`:"").join(""):""}${D.hold?'<button id="hold3">Hold to press</button>':""}${p.dead||p.sub&&p.sub.some(s=>s.dead)?'<button data-k="fix">Replace it</button>':""}<button data-k="turn">Turn</button>${p.lock?"":'<button data-k="move">Move</button><button data-k="del">Remove</button>'}<button data-k="x">Close</button>`}
   e.innerHTML=s;e.style.display=s?"flex":"none";
   e.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>act(b.dataset.k));e.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{selp.val=+b.dataset.v;show(selp);saveH();bar()});
+  e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(selp.sub[+b.dataset.sub]));e.querySelectorAll("[data-hold]").forEach(b=>{const s=selp.sub[+b.dataset.hold];b.onpointerdown=v=>{b.setPointerCapture(v.pointerId);s.on=true};b.onpointerup=b.onpointercancel=()=>s.on=false});
   if($("pot3"))$("pot3").oninput=v=>selp.val=+v.target.value;const hb=$("hold3");if(hb){hb.onpointerdown=v=>{hb.setPointerCapture(v.pointerId);selp.on=true};hb.onpointerup=hb.onpointercancel=()=>{if(selp)selp.on=false}}
   document.querySelectorAll("#tray3 button").forEach(b=>b.classList.toggle("on",b.dataset.t===arm));$("drill3").classList.toggle("on",arm==="drill")}
  function act(k){
   if(k==="cancel"){wiring=null;arm=null;moving=null}if(k==="x")selp=null;if(k==="drill")arm=arm==="drill"?null:"drill";
   if(k==="undo"){if(hist.length)wiring.P=hist.pop();else wiring=null}
-  if(k==="move"){moving=selp;selp=null}if(k==="fix"){selp.dead=false}
+  if(k==="move"){moving=selp;selp=null}if(k==="fix"){selp.dead=false;if(selp.sub)selp.sub.forEach(s=>s.dead=false)}if(k==="tee"){const h=selp.hit||{p:selp.P[0].p,n:selp.P[0].n};wiring={a:selp.a,P:[{p:h.p,n:h.n}]};selp=null;hist=[]}if(k==="turn")turn(selp);
   if(k==="del"){if(selp.P){killWire(selp);wires=wires.filter(w=>w!==selp)}else{const id=selp.id+":";wires.filter(w=>w.a.startsWith(id)||w.b.startsWith(id)).forEach(killWire);wires=wires.filter(w=>!w.a.startsWith(id)&&!w.b.startsWith(id));hide(selp);parts=parts.filter(p=>p!==selp)}selp=null;saveH()}
   if(k==="auto"){const from=wiring;pickEnd(from);return}bar()}
+ function turn(p){const was=p.rot||0;for(let i=1;i<4;i++){p.rot=(was+i)%4;if(!fits(p))break}show(p);const id=p.id+":";wires.filter(w=>w.a.startsWith(id)||w.b.startsWith(id)).forEach(w=>{killWire(w);const A=pinOf(w.a),C=pinOf(w.b);w.P=routeTo(A,C);w.sm=null;growWire(w);w.g0=0});ping(420,0,.06,"square",.07);saveH()}
  /* choose the far end from a list, then the finder routes it */
  function pickEnd(w){const opts=[];parts.forEach(p=>T[p.type].t.forEach((q,t)=>{const k=p.id+":"+t;if(p.id!==+w.a.split(":")[0])opts.push([k,T[p.type].n+(q[2]?" "+q[2]:t?" right side":" left side")])}));
   modal(`<h2>Where should it go?</h2><div class="jobs">${opts.map(([k,n])=>`<button data-e="${k}">${n}</button>`).join("")||"<p>Mount another part first.</p>"}</div><p><button id="pex">Back</button></p>`);$("pex").onclick=close_;
-  $("sheet").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{close_();const r=autoWire(w.P[w.P.length-1],pinOf(b.dataset.e));if(!r){toast("No clear path there. Try moving a part.");return}r.holes.forEach(addHole);putWire(w.a,b.dataset.e,[...w.P,...r.path.slice(1)],1);wiring=null;hand=false;saveH();bar()})}
- function solution(){const L=[];if(J.q){clearAll();run=newRun();J.p.forEach(([t,x,y,z,a,b,c])=>place(t,[x,y,z],[a,b,c]))}wires.forEach(killWire);wires=[];holes.forEach(h=>h.m.forEach(m=>m.dispose()));holes=[];if(!J.q){parts.filter(p=>!p.lock).forEach(hide);parts=parts.filter(p=>p.lock)}J.s.forEach(([a,b],i)=>{const f=s=>{const[k,t]=s.split(".").map(Number);return parts[k].id+":"+t};const r=autoWire(pinOf(f(a)),pinOf(f(b)));if(!r){L.push(i);return}r.holes.forEach(addHole);putWire(f(a),f(b),r.path,1,i*900)});if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}return L}
+  $("sheet").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{close_();const r=autoWire(w.P[w.P.length-1],pinOf(b.dataset.e));const pp=r?(r.holes.forEach(addHole),r.path):routeTo(w.P[w.P.length-1],pinOf(b.dataset.e));putWire(w.a,b.dataset.e,[...w.P,...pp.slice(1)],1);wiring=null;hand=false;saveH();bar()})}
+ function solution(){const L=[];if(J.q){clearAll();run=newRun();helped=true;J.p.forEach(([t,x,y,z,a,b,c])=>place(t,[x,y,z],[a,b,c],J.val&&J.val[t]!==undefined?{val:J.val[t]}:{}))}helped=true;wires.forEach(killWire);wires=[];holes.forEach(h=>h.m.forEach(m=>m.dispose()));holes=[];if(!J.q){parts.filter(p=>!p.lock).forEach(hide);parts=parts.filter(p=>p.lock)}J.s.forEach(([a,b],i)=>{const f=s=>{const[k,t]=s.split(".").map(Number);return parts[k].id+":"+t};const r=autoWire(pinOf(f(a)),pinOf(f(b)));if(!r){L.push(i);return}r.holes.forEach(addHole);putWire(f(a),f(b),r.path,1,i*900)});if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}return L}
  function par(){if(J.par)return J.par;let L=0;J.s.forEach(([a,b])=>{const q=s=>{const[k,t]=s.split(".").map(Number),p=J.p[k];return{p:pinAt3({type:p[0],pos:p.slice(1,4),nrm:p.slice(4)},t),n:p.slice(4)}};const r=autoWire(q(a),q(b));if(r)L+=wlen(r.path)});return J.par=L*1.25}
  function check(){if(parts.some(p=>p.dead)){toast("Something burned out. Tap it and choose Replace it.");return}let ok=false;try{ok=J.ok()}catch(e){}
   if(!ok){toast(J.code?"Not yet. Check the wires, then the code.":"Not yet. Follow the loop from battery + all the way home to -.",3600);return}
   [523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(HWIN);finish(HWIN)}
  function finish(line){
-  const L=wires.reduce((s,w)=>s+wlen(w.P),0),P=par(),st=1+(wires.every(w=>!w.auto)?1:0)+(L<=P?1:0);hDone[ji]=Math.max(hDone[ji]||0,st);try{localStorage.setItem("sc-h3done",JSON.stringify(hDone))}catch(e){}
+  const L=wires.reduce((s,w)=>s+wlen(w.P),0),P=par(),st=helped?1:2+(L<=P?1:0);hDone[ji]=Math.max(hDone[ji]||0,st);try{localStorage.setItem("sc-h3done",JSON.stringify(hDone))}catch(e){}
   const star=on=>`<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="${on?"#ffc93a":"none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,last=ji===NTR-1,nx=last?null:ji+1<HJ.length?ji+1:null;
-  modal(`<h2>${J.q?J.n+": fixed!":"It works!"}</h2>${J.q?`<p>${line}</p>`:""}<p>${[1,2,3].map(i=>star(i<=st)).join("")}</p><p>${wires.every(w=>!w.auto)?"You routed every wire yourself.":"Route every wire yourself for another star."} You used ${L.toFixed(1)} m of wire${L<=P?", nice and short.":`. Under ${P.toFixed(1)} m earns a star.`}</p><p><button id="nx3">${nx===null?"Build freely":J.q?"Next mission":"Next job"}</button> <button id="sy3">Stay here</button></p>`);
+  modal(`<h2>${J.q?J.n+": fixed!":"It works!"}</h2>${J.q?`<p>${line}</p>`:""}<p>${[1,2,3].map(i=>star(i<=st)).join("")}</p><p>${helped?"Do it without Show me for more stars.":"You worked it out yourself."} You used ${L.toFixed(1)} m of wire${L<=P?", nice and short.":`. Under ${P.toFixed(1)} m earns a star.`}</p><p><button id="nx3">${nx===null?"Build freely":J.q?"Next mission":"Next job"}</button> <button id="sy3">Stay here</button></p>`);
   $("nx3").onclick=()=>{close_();loadH(nx)};$("sy3").onclick=close_}
  /* copy the whiteboard circuit into the house */
+ function spots(){const L=[];if(J&&J.q){const[,q,n]=J.ring,fr=frameOf(n);for(const v of[0,-.42,.42,-.84,.84])for(const u of[0,.5,-.5,1,-1,1.5,-1.5]){const p=V3.add(V3.add(q,fr.r,u),fr.u,v).map(c=>Math.round(c*50)/50),k=axisOf(n);p[k]=q[k];const h=cast(V3.add(p,n,.3),n.map(c=>-c),solids());if(h&&h.s.surf&&Math.abs(h.t-.3)<.02)L.push([p,n])}}
+  else{for(const y of[1.55,1.05,2.1])for(let x=1.75;x<4.4;x+=.62)L.push([[x,y,.07],[0,0,1]]);for(const q of[[2.6,2.4],[4.4,2.4],[2.6,3.6],[4.4,3.6],[3.4,1.3],[1.6,1.9]])L.push([[q[0],2.7,q[1]],[0,-1,0]])}return L}
  function bring(){const src=back.parts;if(!src.length){toast("The whiteboard is empty. Draw something there first.");return}
-  const ceil=[[2.6,2.4],[4.4,2.4],[2.6,3.6],[4.4,3.6],[3.4,1.3],[1.6,1.9]].map(q=>[[q[0],2.7,q[1]],[0,-1,0]]),wal=[];for(const y of[1.55,1.05,2.1])for(let x=1.75;x<4.4;x+=.62)wal.push([[x,y,.07],[0,0,1]]);for(const y of[1.7,2.15])for(let x=1;x<4.2;x+=.62)wal.push([[x,y,5],[0,0,-1]]);
-  const made=new Map();let miss=0;src.forEach(p=>{const L=["bulb","motor"].includes(p.type)?[...ceil,...wal]:[...wal,...ceil];for(const[pos,nrm]of L){const t={type:p.type,pos,nrm};if(!fits(t)){made.set(p.id,place(p.type,pos,nrm,{val:p.val}));return}}miss++});
-  let lost=0;back.wires.forEach((w,i)=>{const f=k=>{const[id,t]=k.split(":");return made.has(+id)?made.get(+id).id+":"+t:null},a=f(w.a),b=f(w.b);const r=a&&b&&autoWire(pinOf(a),pinOf(b));if(!r){lost++;return}r.holes.forEach(addHole);putWire(a,b,r.path,1,i*500)});if(!prog.length)prog=back.prog.map(b=>({...b}));run=newRun();saveH();toast(miss||lost?"Most of it is in. Some parts did not fit.":"Your whiteboard circuit is in the workshop.")}
+  const S=spots(),used=new Set(),made=new Map();let miss=0;src.forEach(p=>{const opt=[];if(J&&J.q)J.p.forEach((q,i)=>{if(q[0]===p.type&&!used.has(i))opt.push([q.slice(1,4),q.slice(4),i])});const L=[...opt,...(p.type==="bulb"&&!(J&&J.q)?[...S].reverse():S)];for(const[pos,nrm,i]of L){const t=mk(p.type,0,0,{pos,nrm});if(!fits(t)){if(i!==undefined)used.add(i);const m=place(p.type,pos,nrm,{val:p.val,on:p.on&&!AUTO.includes(p.type)});made.set(p.id,m);return}}miss++});
+  let n=0;back.wires.forEach(w=>{const f=k=>{const[id,t]=k.split(":");return made.has(+id)?made.get(+id).id+":"+t:null},a=f(w.a),b=f(w.b);if(a&&b)putWire(a,b,routeTo(pinOf(a),pinOf(b)),1,n++*450)});if(!prog.length)prog=back.prog.map(b=>({...b}));run=newRun();saveH();
+  if(!(J&&J.q)&&made.size){cam3.position.set(2.9,1.62,2.9);yaw=Math.PI;pitch=.05}toast(miss?"Most of it is in. "+miss+" would not fit.":"Built it. There is your circuit, for real.",3600)}
  /* ---- walking ---- */
  let yaw=0,pitch=0,mx=0,my=0;const keys={},pt=new Map();const free=(x,z)=>Math.abs(x)<23&&Math.abs(z)<23&&!SOL.some(s=>s.walk&&x>s.b[0]-.2&&x<s.b[3]+.2&&z>s.b[2]-.2&&z<s.b[5]+.2&&s.b[4]>.15&&s.b[1]<1.7);
  const typing=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
@@ -1287,10 +1517,11 @@ function start3D(job){
  st.onpointerdown=e=>{sid=e.pointerId;st.setPointerCapture(sid);st.onpointermove(e)};
  st.onpointermove=e=>{if(e.pointerId!==sid)return;const r=st.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/42,y=(e.clientY-r.top-r.height/2)/42;const l=Math.max(1,Math.hypot(x,y));mx=x/l;my=y/l;kn.style.transform=`translate(${mx*30}px,${my*30}px)`};
  st.onpointerup=st.onpointercancel=()=>{sid=null;mx=my=0;kn.style.transform=""};
- let look=null;can.onpointerdown=e=>{audio();if(look)return;look={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,t:performance.now()};try{can.setPointerCapture(e.pointerId)}catch(_){}
-  const r=can.getBoundingClientRect(),[o,d]=ray(e.clientX-r.left,e.clientY-r.top),ph=cast(o,d,parts.map(p=>({b:boxOf(p),part:p})));if(ph&&T[ph.s.part.type].hold&&!wiring&&!arm&&!moving){const h=cast(o,d,solids());if(!h||ph.t<h.t){look.hold=ph.s.part;ph.s.part.on=true}}};
- can.onpointermove=e=>{if(!look||e.pointerId!==look.id)return;if(!look.mv&&Math.hypot(e.clientX-look.x0,e.clientY-look.y0)<9)return;if(!look.mv){look.mv=1;look.x=e.clientX;look.y=e.clientY}const k=touch?.0062:.0042;yaw+=(e.clientX-look.x)*k;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-look.y)*k));look.x=e.clientX;look.y=e.clientY};
- can.onpointerup=can.onpointercancel=e=>{if(!look||e.pointerId!==look.id)return;const L=look;look=null;if(L.hold)L.hold.on=false;if(!L.mv&&e.type==="pointerup"){const r=can.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}};
+ can.onpointerdown=e=>{audio();if(look)return;look={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,t:performance.now()};try{can.setPointerCapture(e.pointerId)}catch(_){}
+  if(!arm&&!moving){const r0=can.getBoundingClientRect(),k=pinHit(e.clientX-r0.left,e.clientY-r0.top,26);if(k){look.pin=k;return}}
+  const r=can.getBoundingClientRect(),[o,d]=ray(e.clientX-r.left,e.clientY-r.top),ph=cast(o,d,parts.map(p=>({b:boxOf(p),part:p})));if(ph&&ph.s.part.sub&&!wiring&&!arm&&!moving){const b=ph.s.part.sub.filter(s=>T[s.type].hold);if(b.length===1&&!ph.s.part.sub.some(s=>T[s.type].tog&&s.type==="switch")){look.hold=b[0];b[0].on=true}}if(ph&&T[ph.s.part.type].hold&&!wiring&&!arm&&!moving){const h=cast(o,d,solids());if(!h||ph.t<h.t){look.hold=ph.s.part;ph.s.part.on=true}}};
+ can.onpointermove=e=>{if(!look||e.pointerId!==look.id)return;if(!look.mv&&Math.hypot(e.clientX-look.x0,e.clientY-look.y0)<9)return;if(!look.mv){look.mv=1;look.x=e.clientX;look.y=e.clientY}if(look.pin){if(!wiring||wiring.a!==look.pin){if(!wiring){wiring={a:look.pin,P:[pinOf(look.pin)]};hist=[];selp=null;bar()}}const r=can.getBoundingClientRect();look.d=[e.clientX-r.left,e.clientY-r.top];return}const k=touch?.0062:.0042;yaw+=(e.clientX-look.x)*k;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-look.y)*k));look.x=e.clientX;look.y=e.clientY};
+ can.onpointerup=can.onpointercancel=e=>{if(!look||e.pointerId!==look.id)return;const L=look;look=null;if(L.pin&&L.mv&&e.type==="pointerup"){const r=can.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=pinHit(x,y,38);if(k&&wiring&&k!==wiring.a)join(k,pinOf(k));else{const w=wireHit(x,y,20);if(w&&wiring)join(w.w.a,{p:w.p,n:w.n})}return}if(L.hold)L.hold.on=false;if(!L.mv&&e.type==="pointerup"){const r=can.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}};
  /* ---- labels drawn over the picture ---- */
  const ov=$("ov3"),oc=ov.getContext("2d");let od=1;
  const rs=()=>{engine.resize();od=Math.min(2,devicePixelRatio||1);ov.width=can.clientWidth*od;ov.height=can.clientHeight*od;cam3.fov=can.clientWidth<can.clientHeight?1.22:.95};addEventListener("resize",rs);
@@ -1301,32 +1532,40 @@ function start3D(job){
    if(!see||!s||s[0]<0||s[0]>w||s[1]<0||s[1]>h){if(J&&(wiring||wires.length<J.s.length)){/* pointer to parts out of view */const f=V3.sub(p.pos,o),a=Math.atan2(f[0],f[2])-yaw,x=Math.sin(a),z=Math.cos(a);const px=z>.2&&s?Math.max(46,Math.min(w-46,s[0])):x<0?46:w-46,py=z>.2&&s?Math.max(150,Math.min(h-250,s[1])):h*.4+(p.id%5)*24;oc.globalAlpha=.75;word((px<=46?"< ":"")+T[p.type].n+" "+D.toFixed(0)+" m"+(px>=w-46?" >":""),Math.max(70,Math.min(w-70,px)),py,12,"#ffe08a");oc.globalAlpha=1}return}
    if(D<5.5)T[p.type].t.forEach((q,t)=>{const z=sp2(pinAt3(p,t));if(!z)return;const k=p.id+":"+t,r=Math.max(5,Math.min(13,20/D)),on=wiring&&wiring.a===k;oc.lineWidth=2.5;oc.strokeStyle=on?"#ff9a1f":wiring?"#7dff9a":"#ffd65a";oc.beginPath();oc.arc(z[0],z[1],r+(wiring&&!on?Math.sin(now/200)*1.5:0),0,7);oc.stroke();if(q[2]&&D<3.2)word(q[2],z[0],z[1]-r-9,13,q[2]==="+"?"#ff8a7a":"#fff")});
    if(D>1.6&&D<7||selp===p){const z=sp2(V3.add(p.pos,frameOf(p.nrm).u,p.type==="mcu"?.42:.2));if(z)word(T[p.type].n,z[0],z[1],13)}});
-  if(J&&J.q&&!TB.won&&!parts.some(p=>V3.dist(p.pos,J.ring[1])<.3)){const[t,q,n]=J.ring,f=frameOf(n),pts=[],see=V3.dist(q,o)<12&&seen(V3.add(q,n,.06)),R=.24+.02*Math.sin(now/260);if(see){for(let i=0;i<=32;i++){const a=i/32*6.283,z=sp2(V3.add(V3.add(V3.add(q,f.r,Math.cos(a)*R),f.u,Math.sin(a)*R),n,.02));if(z)pts.push(z)}if(pts.length>30){oc.lineWidth=4;oc.strokeStyle="#ffb52e";oc.setLineDash([10,7]);oc.lineDashOffset=-now/50;oc.beginPath();pts.forEach((z,i)=>i?oc.lineTo(z[0],z[1]):oc.moveTo(z[0],z[1]));oc.stroke();oc.setLineDash([]);const z=sp2(q);if(z){word(T[t].n,Math.max(60,Math.min(w-60,z[0])),z[1]-6,15,"#ffe08a");word("goes here",Math.max(60,Math.min(w-60,z[0])),z[1]+11,12,"#fff")}}}}
-  if(wiring){oc.lineWidth=4;oc.strokeStyle="#ff9a1f";oc.setLineDash([9,7]);oc.lineDashOffset=-now/40;oc.beginPath();let pen0=false;const sm=sampler(wiring.P);for(let u=0;u<=sm.tot+.0001;u+=Math.max(.04,sm.tot/160)){const z=sp2(sm.at(u));if(z){pen0?oc.lineTo(z[0],z[1]):oc.moveTo(z[0],z[1]);pen0=true}else pen0=false}oc.stroke();oc.setLineDash([]);const e=sp2(wiring.P[wiring.P.length-1].p);if(e){oc.fillStyle="#ff9a1f";oc.beginPath();oc.arc(e[0],e[1],7,0,7);oc.fill()}}}
+  {const q=[2.2,1.95,4.36],D=V3.dist(q,o);if(D<4.6&&seen(q)&&!wiring){const z=sp2(q);if(z)word("Tap to pull up the whiteboard",Math.max(110,Math.min(w-110,z[0])),z[1]-8,14,"#ffe08a")}}
+  if(J&&J.q&&!isWon()&&!parts.some(p=>V3.dist(p.pos,J.ring[1])<.3)){const[t,q,n]=J.ring,f=frameOf(n),pts=[],see=V3.dist(q,o)<12&&seen(V3.add(q,n,.06)),R=.24+.02*Math.sin(now/260);if(see){for(let i=0;i<=32;i++){const a=i/32*6.283,z=sp2(V3.add(V3.add(V3.add(q,f.r,Math.cos(a)*R),f.u,Math.sin(a)*R),n,.02));if(z)pts.push(z)}if(pts.length>30){oc.lineWidth=4;oc.strokeStyle="#ffb52e";oc.setLineDash([10,7]);oc.lineDashOffset=-now/50;oc.beginPath();pts.forEach((z,i)=>i?oc.lineTo(z[0],z[1]):oc.moveTo(z[0],z[1]));oc.stroke();oc.setLineDash([]);const z=sp2(q);if(z){word(T[t].n,Math.max(60,Math.min(w-60,z[0])),z[1]-6,15,"#ffe08a");word("goes here",Math.max(60,Math.min(w-60,z[0])),z[1]+11,12,"#fff")}}}}
+  if(wiring){oc.lineWidth=4;oc.strokeStyle="#ff9a1f";oc.setLineDash([9,7]);oc.lineDashOffset=-now/40;oc.beginPath();let pen0=false;const sm=sampler(wiring.P);for(let u=0;u<=sm.tot+.0001;u+=Math.max(.04,sm.tot/160)){const z=sp2(sm.at(u));if(z){pen0?oc.lineTo(z[0],z[1]):oc.moveTo(z[0],z[1]);pen0=true}else pen0=false}oc.stroke();oc.setLineDash([]);const e=sp2(wiring.P[wiring.P.length-1].p);if(e&&look&&look.d){oc.beginPath();oc.moveTo(e[0],e[1]);oc.lineTo(look.d[0],look.d[1]);oc.stroke()}if(e){oc.fillStyle="#ff9a1f";oc.beginPath();oc.arc(e[0],e[1],7,0,7);oc.fill()}}}
  /* ---- frame ---- */
- let slow=0,step0=0,bumpT=0;
+ let slow=0,step0=0,bumpT=0,ledT=0;
  const loop=()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000),now=performance.now();
   const f=-my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sd=mx+(keys.d?1:0)-(keys.a?1:0);yaw+=((keys.arrowright?1:0)-(keys.arrowleft?1:0))*dt*1.9;const v=2.5*(keys.shift?1.8:1);
   const nx=cam3.position.x+(Math.sin(yaw)*f+Math.cos(yaw)*sd)*dt*v,nz=cam3.position.z+(Math.cos(yaw)*f-Math.sin(yaw)*sd)*dt*v;const px=cam3.position.x,pz=cam3.position.z,stuckIn=TB.block(px,pz);let bump=0;const ok2=(x,z)=>{if(!free(x,z))return false;if(!stuckIn&&TB.block(x,z)){bump=1;return false}return true};if(ok2(nx,pz))cam3.position.x=nx;if(ok2(cam3.position.x,nz))cam3.position.z=nz;if(bump&&now>bumpT&&J&&J.q){bumpT=now+7000;toast(J.d,3600)}
-  TB.tick(dt,now);const dm=TB.dim(),ip=sc.imageProcessingConfiguration;ip.exposure=(look3==="real"?1.12:1.3)*(1-.93*dm);
+  TB.tick(dt,now);TY.tick(dt,now);puffs.tick(dt);rainTick(dt);if(flashOn&&time==="night"){flash.position.copyFrom(cam3.position);flash.direction.set(Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));flash.intensity=26}else flash.intensity=0;const dm=TB.dim(),ip=sc.imageProcessingConfiguration;ip.exposure=(look3==="real"?1.12:1.3)*(1-.93*dm)*expo;
   const out=Math.abs(cam3.position.x)>6.1||Math.abs(cam3.position.z)>5.1;cam3.position.y+=((out?1.52:1.62)-cam3.position.y)*.2;cam3.rotation.set(pitch,yaw,0);
-  let li=0;parts.forEach(p=>{const m=vis.get(p);if(!m)return;const pw=power(p);m.update(pw);if((p.type==="bulb"||p.type==="led"||p.type==="rgb"||p.type==="heater")&&pw>.03&&li<4){const l=lamps[li++],k=Math.min(1,pw);l.position.set(...V3.add(p.pos,p.nrm,p.type==="bulb"?.42:.2));l.intensity=k*(p.type==="bulb"?8:4);const c=p.type==="bulb"?[1,.76,.46]:p.type==="rgb"?p.lit:p.type==="led"?[1,.2,.12]:[1,.36,.08];l.diffuse.set(...c)}});for(;li<4;li++)lamps[li].intensity=0;
+  parts.forEach(p=>{const m=vis.get(p);if(m)m.update(power(p))});const me=[cam3.position.x,cam3.position.y,cam3.position.z],lit3=leaves(parts).filter(p=>p.pos&&["bulb","led","rgb","heater"].includes(p.type)&&power(p)>.03).sort((a,b)=>V3.dist(a.pos,me)-V3.dist(b.pos,me));
+  for(let li=0;li<4;li++){const l=lamps[li],p=lit3[li];if(!p){l.intensity=0;continue}const k=Math.min(1,power(p));l.position.set(...V3.add(p.pos,p.nrm,p.type==="bulb"?.42:.24));l.range=time==="night"?11:8;l.intensity=k*(p.type==="bulb"?(time==="night"?6:5):3.5);const c=p.type==="bulb"?[1,.76,.46]:p.type==="rgb"?p.lit:p.type==="led"?[1,.2,.12]:[1,.36,.08];l.diffuse.set(...c)}
+  if(now>ledT){const q=leaves(parts).find(p=>(p.type==="led"||p.type==="diode")&&!p.dead&&p.V<-1.5);if(q&&!q.host){ledT=now+12000;toast(COACH.led,4200);if(!speaking())say(COACH.led)}}
   grow.slice().forEach(w=>{const u=(now-w.g0)/w.gT;if(u<0)return;if(u>=1||!w.g0){if(w.tmp){w.tmp.dispose();w.tmp=null}grow=grow.filter(g=>g!==w);tubeFor(w);return}const n=64,L=Math.max(.02,w.sm.tot*u*u*(3-2*u)),P=[];for(let i=0;i<n;i++)P.push(new B.Vector3(...w.sm.at(L*i/(n-1))));w.tmp=B.MeshBuilder.CreateTube("g",w.tmp?{path:P,instance:w.tmp}:{path:P,radius:.0095,tessellation:6,updatable:true},sc);w.tmp.material=M["wire"+w.col%6];w.tmp.isPickable=false});
   let bi=0;wires.forEach(w=>{if(Math.abs(w.I)<.002||!w.mesh)return;const s=w.sm||(w.sm=sampler(w.P)),gap=.34;w.ph=((w.ph||0)+dt*Math.sign(w.I)*Math.min(1.5,.3+Math.abs(w.I)*5)*.9)%gap;for(let u=(w.ph+gap)%gap;u<s.tot&&bi<beads.length;u+=gap){const q=s.at(u);if(V3.dist(q,[cam3.position.x,cam3.position.y,cam3.position.z])>9)continue;const b=beads[bi++];b.setEnabled(true);b.position.set(q[0],q[1],q[2])}});for(;bi<beads.length;bi++)beads[bi].setEnabled(false);
   sc.render();overlay(now);
   /* ease off sharpness if the phone struggles */
   const fps=engine.getFps();if(now>step0){step0=now+1500;if(fps<27&&qual>.8){if(++slow>1){qual=Math.max(.8,qual*.85);engine.setHardwareScalingLevel(1/qual);slow=0;if(pipe&&qual<1.1)pipe.samples=1}}else slow=0}};engine.runRenderLoop(loop);
  /* ---- wire up the page ---- */
- const tr=$("tray3");tr.innerHTML="";Object.keys(T).forEach(k=>{const b=document.createElement("button");b.className="part";b.dataset.t=k;const i=new Image();i.src=SPRITES[k][0];const s=k==="mcu"||k==="relay";i.className=s?"far":"";const f=document.createElement("span");f.className="pic";f.append(i);b.append(f,T[k].n);b.onclick=()=>{audio();wiring=null;moving=null;selp=null;arm=arm===k?null:k;bar()};tr.append(b)});
- $("drill3").onclick=()=>{act("drill")};$("chk3").onclick=check;$("bring3").onclick=bring;$("wipe3").onclick=()=>{if(J)loadH(ji);else{modal('<h2>Clear the house?</h2><p>This takes out every part and wire you put in.</p><p><button id="cy">Clear it</button> <button id="cn">Keep it</button></p>');$("cy").onclick=()=>{close_();clearAll();prog=[];saveH()};$("cn").onclick=close_}};
+ function tray(){const tr=$("tray3"),need=J&&J.q?J.p.map(p=>p[0]):[];tr.innerHTML="";trayKeys().forEach(k=>{const b=document.createElement("button");b.className="part";b.dataset.t=k;const f=document.createElement("span");f.className="pic";if(T[k].box){const c=document.createElement("canvas");c.width=140;c.height=84;c.style.cssText="width:70px;height:42px";const g=c.getContext("2d"),was=boil;boil=0;g.translate(70,42);g.scale(1.25,1.25);const l=look2;look2="sketch";drawBox(g,{type:k,x:0,y:0},0,true);look2=l;boil=was;f.append(c)}else{const i=new Image();i.src=SPRITES[k][0];i.className=k==="mcu"||k==="relay"?"far":"";f.append(i)}b.append(f,T[k].n);b.style.order=need.includes(k)?-1:0;b.onclick=()=>{audio();wiring=null;moving=null;selp=null;arm=arm===k?null:k;bar()};tr.append(b)});tr.scrollLeft=0}
+ $("drill3").onclick=()=>{act("drill")};$("chk3").onclick=check;$("bring3").onclick=bring;const wipe=()=>{if(J)loadH(ji);else{modal('<h2>Clear the house?</h2><p>This takes out every part and wire you put in.</p><p><button id="cy">Clear it</button> <button id="cn">Keep it</button></p>');$("cy").onclick=()=>{close_();clearAll();prog=[];saveH()};$("cn").onclick=close_}};
  $("show3").onclick=()=>{const L=solution();hand=false;toast(L.length?"Could not route every wire.":"Watch the wires run. Follow them through the house.")};
  $("hint3").onclick=()=>{if(J&&J.q){toast(J.hint,9000);say(J.hint)}};
  $("jobs3").onclick=()=>{modal(`<h2>The house</h2>${hjList()}`);$("sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{close_();loadH(+b.dataset.h<0?null:+b.dataset.h)})};
- $("look3b").onclick=lookSheet;$("say3").onclick=()=>say(J?J.why||J.d:$("jt3").textContent);
+ const TM=["day","eve","night"];$("time3").onclick=()=>{setTime(TM[(TM.indexOf(time)+1)%3])};$("flash3").onclick=()=>{flashOn=!flashOn;setTime(time)};$("mute3").onclick=()=>{audio();setMute(!isMute())};$("wb3").onclick=()=>pullBoard();
+ $("more3").onclick=more;function more(){const on=(a,t,c)=>`<button data-m="${a}" class="${c?"on":""}">${t}</button>`,free=!J;
+  modal(`<h2>More</h2><h3>Time</h3><div class="chips">${on("day","Day",time==="day")}${on("eve","Evening",time==="eve")}${on("night","Night",time==="night")}</div><h3>Weather</h3><div class="chips">${on("dry","Dry",!raining)}${on("rain","Rain",raining)}</div><h3>Sound</h3><div class="chips">${on("voice",muted?"Voice is off":"Voice is on",!muted)}${on("sfx",soundOn?"Sounds are on":"Sounds are off",soundOn)}</div>${free?`<h3>Make trouble, then fix it</h3><div class="chips">${[["smoke","Smoky kitchen"],["flood","Flood the workshop"],["dark","Board up the bedroom"],["ice","Freeze the back door"],["bridge","Raise the bridge"],["coon","Let the raccoon in"],["puddle","Fill the puddles"]].map(q=>on("t:"+q[0],q[1])).join("")}</div>`:""}<h3>Other</h3><div class="chips">${on("look","Change the look")}${on("read","Read it to me")}${on("wipe","Start over")}</div><p><button data-m="x">Close</button></p>`);
+  $("sheet").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const a=b.dataset.m;if(TM.includes(a)){setTime(a);more()}else if(a==="rain"||a==="dry"){setRain(a==="rain");more()}else if(a==="voice"){muted=!muted;if(muted)hush();audLab();more()}else if(a==="sfx"){soundOn=!soundOn;audLab();more()}else if(a==="look")lookSheet();else if(a==="read"){close_();say(J?J.why||J.d:HOUSEHI)}else if(a==="wipe"){close_();wipe()}else if(a[1]===":"){close_();const k=a.slice(2);if(k==="puddle")TY.refill();else TB.start(k);const q=TR.find(q=>q.k===k);if(q){cam3.position.set(q.at[0],1.62,q.at[1]);yaw=q.at[2];pitch=q.at[3]}}else close_()})}
  const codeEl=$("code");$("code3").onclick=()=>{const o=$("cs3");o.style.display="flex";o.append(codeEl);codeEl.style.display="block";codeEl.classList.add("in3");drawCode()};const closeCode=()=>{$("cs3").style.display="none";codeEl.classList.remove("in3");$("main").append(codeEl);codeEl.style.display="none";saveH()};$("cx3").onclick=closeCode;
- H3={loop,TB,sun,M,look:v=>setLook(v),tap,sc,cam:cam3,engine,loadH,solution,check,bring,get st(){return{wiring,arm,holes,wires,parts,yaw,pitch}},goto(x,z,y,p=0){cam3.position.set(x,1.62,z);yaw=y;pitch=p},sp2,HJcheck:()=>J.ok(),par,
+ function pullBoard(){saveH();closeCode();hush();engine.stopRenderLoop();wiring=null;arm=null;bar();const hold={parts,wires,prog,run,level,cur};H3away=H3;H3away.hold=hold;H3=null;if(rainS){rainS.stop();rainS=null}({parts,wires,prog,level}=back);run=newRun();cur=-1;$("walk").style.display="none";if(level!==null)load(null);else{resize();setView("board");fit()}audLab();toast("Try it out here, then tap Build in 3D.",3200)}
+ H3={loop,TY,tray:()=>tray(),dropType(k){const g=(H3away===this&&this.hold?this.hold.parts:parts).filter(p=>p.type===k);g.forEach(hide);const h=H3away===this?this.hold:null,ids=g.map(p=>p.id+":"),W=h?h.wires:wires;W.filter(w=>ids.some(i=>w.a.startsWith(i)||w.b.startsWith(i))).forEach(killWire);const kw=W.filter(w=>!ids.some(i=>w.a.startsWith(i)||w.b.startsWith(i)));if(h){h.wires=kw;h.parts=h.parts.filter(p=>p.type!==k)}else{wires=kw;parts=parts.filter(p=>p.type!==k)}},setTime,setRain,pinHit,join,turn,pullBoard,
+  resume(build){save();Object.assign(back,{parts,wires,prog,level,run,view:"board"});H3=H3away;H3away=null;({parts,wires,prog,run,cur}=H3.hold);$("walk").style.display="block";rs();wbPaint();audLab();engine.runRenderLoop(loop);if(build)bring()},TB,sun,M,look:v=>setLook(v),tap,sc,cam:cam3,engine,loadH,solution,check,bring,get st(){return{wiring,arm,holes,wires,parts,yaw,pitch}},goto(x,z,y,p=0){cam3.position.set(x,1.62,z);yaw=y;pitch=p},sp2,HJcheck:()=>J.ok(),par,
   close(){saveH();hush();say.n++;closeCode();clearInterval(tm);engine.stopRenderLoop();clearAll();sc.dispose();engine.dispose();removeEventListener("keydown",kd);removeEventListener("keyup",ku);removeEventListener("resize",rs);$("walk").style.display="none";({parts,wires,prog,level,run}=back);cur=-1;H3=null;setView(back.view==="code"?"board":back.view)}};
- const tm=setInterval(saveH,5000);rs();setLook(look3);{const f=TR.findIndex((q,i)=>!hDone[i]);loadH(job===undefined?(f<0?null:f):job)}}
+ const tm=setInterval(saveH,5000);wbPaint();rs();audLab();setTimeout(()=>{if(H3&&!NAV)buildNav()},1500);setLook(look3);{const f=TR.findIndex((q,i)=>!hDone[i]);loadH(job===undefined?(f<0?null:f):job)}}
 
 /* ===== ui ===== */
 const $=id=>document.getElementById(id);
@@ -1335,10 +1574,11 @@ function showInfo(){
  const e=$("info");if(!sel||view!=="board"){e.style.display="none";return}
  e.style.display="block";
  if(!sel.type){e.innerHTML='<b>Wire</b><div class="row"><button id="iDel">Erase wire</button><button id="iX">Close</button></div>'}
- else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead?'<button id="iFix">Replace it</button>':""}<button id="iDel">Remove</button><button id="iX">Close</button></div>`}
+ else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead||p.sub&&p.sub.some(s=>s.dead)?'<button id="iFix">Replace it</button>':""}${p.sub?p.sub.map((s,i)=>T[s.type].tog?`<button data-sub="${i}">${T[s.type].n}</button>`:"").join(""):""}<button id="iTurn">Turn</button><button id="iDel">Remove</button><button id="iX">Close</button></div>`}
  $("iX").onclick=()=>{sel=null;showInfo()};
  $("iDel").onclick=()=>{if(sel.type){const id=sel.id+":";parts=parts.filter(q=>q!==sel);wires=wires.filter(w=>!w.a.startsWith(id)&&!w.b.startsWith(id))}else wires=wires.filter(w=>w!==sel);sel=null;showInfo()};
- if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;sel.born=performance.now();showInfo()};
+ if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;if(sel.sub)sel.sub.forEach(s=>s.dead=false);sel.born=performance.now();showInfo()};
+ if($("iTurn"))$("iTurn").onclick=()=>{sel.rot=((sel.rot||0)+1)%4};e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(sel.sub[+b.dataset.sub]));
  if($("iPot"))$("iPot").oninput=ev=>sel.val=+ev.target.value;
  e.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.val=+b.dataset.v;showInfo()});
 }
@@ -1348,29 +1588,29 @@ function addWire(a,b){if(a===b||a.split(":")[0]===undefined)return;if(wires.some
 let drag=null;const pts=new Map();let pinch=null;
 const world=(x,y)=>[(x-cam.x)/cam.z,(y-cam.y)/cam.z];
 const local=e=>{const r=e.currentTarget.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-function pinAt(x,y){let best=null,bd=Math.max(17,24/cam.z);parts.forEach(p=>T[p.type].t.forEach((q,t)=>{const d=Math.hypot(p.x+q[0]-x,p.y+q[1]-y);if(d<bd){bd=d;best=p.id+":"+t}}));return best}
+function pinAt(x,y){let best=null,bd=Math.max(17,24/cam.z);parts.forEach(p=>T[p.type].t.forEach((q,t)=>{const rq=RP(p,q),d=Math.hypot(p.x+rq[0]-x,p.y+rq[1]-y);if(d<bd){bd=d;best=p.id+":"+t}}));return best}
 const partAt=(x,y)=>[...parts].reverse().find(p=>{const m=p.type==="mcu";return Math.abs(x-p.x)<(m?62:p.type==="relay"?42:38)&&Math.abs(y-p.y)<(m?84:p.type==="relay"?44:34)});
 function wireAt(x,y){let best=null,bd=14/cam.z;wires.forEach(w=>{const f=wireCurve(w);if(f)for(let k=0;k<=24;k++){const q=f(k/24),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=w}}});return best}
-cv.addEventListener("pointerdown",e=>{audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.addEventListener("pointerdown",e=>{audio();if(penOn&&!pts.size){const [px,py]=local(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}stroke={c:penCol,w:3.5,p:[world(px,py).map(v=>Math.round(v*10)/10)],id:e.pointerId};return}try{cv.setPointerCapture(e.pointerId)}catch(_){}
  const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
  if(pts.size===2){if(drag&&drag.p&&T[drag.p.type].hold)drag.p.on=false;drag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z,w:world((a[0]+b[0])/2,(a[1]+b[1])/2)};return}
  const [x,y]=world(sx,sy),pin=pinAt(x,y);
  if(pin){const was=pend;if(was&&was!==pin){addWire(was,pin);pend=null;drag=null;return}pend=pin;drag={kind:"wire",sx,sy,wx:x,wy:y,was:was===pin};sel=null;showInfo();return}
  const p=partAt(x,y);
- if(p){drag={kind:"part",p,sx,sy,ox:p.x-x,oy:p.y-y};if(T[p.type].hold)p.on=true;return}
+ if(p){drag={kind:"part",p,sx,sy,ox:p.x-x,oy:p.y-y};if(T[p.type].hold)p.on=true;if(p.sub)p.sub.forEach(s=>{if(T[s.type].hold)s.on=true});return}
  drag={kind:"pan",sx,sy,cx:cam.x,cy:cam.y};
 });
-cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
+cv.addEventListener("pointermove",e=>{if(stroke&&e.pointerId===stroke.id){const q=world(...local(e)),l=stroke.p[stroke.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>2)stroke.p.push(q.map(v=>Math.round(v*10)/10));return}if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.set(e.pointerId,[sx,sy]);
  if(pinch&&pts.size>=2){const [a,b]=[...pts.values()];cam.z=Math.max(.3,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));cam.x=(a[0]+b[0])/2-pinch.w[0]*cam.z;cam.y=(a[1]+b[1])/2-pinch.w[1]*cam.z;return}
  if(!drag)return;if(Math.hypot(sx-drag.sx,sy-drag.sy)>9)drag.moved=true;const [x,y]=world(sx,sy);
  if(drag.kind==="wire"){drag.wx=x;drag.wy=y}
  if(drag.kind==="part"&&drag.moved){drag.p.x=Math.round(x+drag.ox);drag.p.y=Math.round(y+drag.oy)}
  if(drag.kind==="pan"){cam.x=drag.cx+sx-drag.sx;cam.y=drag.cy+sy-drag.sy}
 });
-function up(e){if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;drag=null;return}
+function up(e){if(stroke&&e.pointerId===stroke.id){notes.push({c:stroke.c,w:stroke.w,p:stroke.p});stroke=null;saveNotes();return}if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;drag=null;return}
  const d=drag;drag=null;if(!d)return;const [x,y]=world(sx,sy);
  if(d.kind==="wire"){if(d.moved){const to=pinAt(x,y);if(to&&to!==pend)addWire(pend,to);pend=null}else if(d.was)pend=null}
- if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(!d.moved){if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
+ if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(p.sub){p.sub.forEach(s=>{if(T[s.type].hold)s.on=false});if(!d.moved){const g=p.sub.filter(s=>T[s.type].tog);if(g.length===1)flipOn(g[0])}}if(!d.moved){if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
  if(d.kind==="pan"&&!d.moved){sel=wireAt(x,y);pend=null;showInfo()}
 }
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -1380,11 +1620,11 @@ hv.addEventListener("pointerdown",e=>{audio();const [x,y]=local(e),h=houseHit.fi
 addEventListener("pointerup",()=>{if(held){held.on=false;held=null}});addEventListener("pointercancel",()=>{if(held){held.on=false;held=null}});
 
 function freeSpot(k){const big=k==="mcu";const c=world(W/2,H/2);for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=Math.round(c[0]+Math.cos(a*.785)*r*70),y=Math.round(c[1]+Math.sin(a*.785)*r*70);if(!parts.some(p=>{const b=big||p.type==="mcu";return Math.abs(p.x-x)<(b?160:125)&&Math.abs(p.y-y)<(b?135:85)}))return[x,y]}return c}
-function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";Object.keys(T).forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
+function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
  const g=c.getContext("2d");const s=k==="mcu"?.72:1.55;if(look2==="real"){const z=k==="mcu"?.76:k==="relay"||k==="rgb"||k==="transistor"?1.35:1.6;g.translate(96,66);g.scale(z,z)}else{g.translate(96,k==="bulb"?80:70);g.scale(s,s)}const was=boil;boil=0;drawPart(g,{id:200+i,type:k,x:0,y:0,val:k==="resistor"?330:100,on:false,st:{},born:0,ang:0,q:0,I:0},0,true);boil=was;
  b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}})}
 
-function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.display=v==="house"?"block":"none";$("code").style.display=v==="code"?"block":"none";$("tray").style.display=v==="code"||les?"none":"flex";$("bWalk").style.display=v==="house"?"block":"none";
+function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.display=v==="house"?"block":"none";$("code").style.display=v==="code"?"block":"none";$("tray").style.display=v==="code"||les?"none":"flex";$("boardtools").style.display=v==="board"?"flex":"none";$("bBack").style.display=H3away?"":"none";penBar();$("bWalk").style.display=v==="house"?"block":"none";
  [["tBoard","board"],["tHouse","house"],["tCode","code"]].forEach(([i,n])=>$(i).classList.toggle("on",v===n));resize();showInfo();if(v==="code")drawCode()}
 
 /* code editor */
@@ -1408,13 +1648,13 @@ function drawCode(){const e=$("code");const m=parts.find(p=>p.type==="mcu");
  e.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{audio();const k=btn.dataset.add;if(k==="clear"){prog=[];cur=-1}else{const b={op:k,a:k==="wait"?.5:k==="repeat"?3:0};const at=cur<0?prog.length:cur+1;const add=k==="repeat"||k==="ifon"||k==="ifoff"?[b,{op:"end"}]:[b];prog.splice(at,0,...add);cur=cur<0?(add.length>1?prog.length-2:-1):at}changed()});
 }
 function changed(){run=newRun();drawCode();save()}
-function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on})=>({id,type,x,y,val,on})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
+function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot})=>({id,type,x,y,val,on,rot})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
 
 /* jobs */
 function load(i){
  if(les)endLesson(false);if(H3)return;
  save();level=i;sel=pend=null;run=newRun();cur=-1;
- if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
+ if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
   $("jobtext").innerHTML="<b>Free whiteboard.</b> Build anything you like.";}
  else{const J=JOBS[i];parts=J.p.map(([t,x,y],k)=>mk(t,x,y,{born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
  $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";
@@ -1440,9 +1680,10 @@ function close_(){hush();$("modal").style.display="none"}
 function jobsList(){modal(`<h2>Jobs</h2>${hjList()}<p><b>On the whiteboard</b></p><div class="jobs"><button data-j="-1">Free whiteboard: every part, no rules</button>${JOBS.map((J,i)=>`<button data-j="${i}" class="${done[i]?"on":""}">${i+1}. ${J.n}${done[i]?" (done)":""}</button>`).join("")}</div>`);
  $("sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{close_();open3D(+b.dataset.h<0?null:+b.dataset.h)});
  $("sheet").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{audio();close_();load(+b.dataset.j<0?null:+b.dataset.j)})}
-function help(){modal(`<h2>Sketch Circuit</h2><p><b>Wire:</b> tap one round pin, then another. Or drag between them.</p><p><b>Use:</b> tap a switch or sensor to flip it. Hold a push button.</p><p><b>Move:</b> drag a part. Drag empty paper to slide the board. Pinch to zoom.</p><p><b>Erase:</b> tap a wire or a part, then choose erase or remove.</p><p><b>Teach me</b> draws it slowly and talks you through it. <b>Show me</b> draws the answer. <b>Check</b> tests your work. The orange dots show current.</p><p><b>3D house:</b> mount parts on real walls and run wires around pipes, ducts and doors. <b>Look</b> changes the style.</p><p>Guide voice: <select id="mVoice">${voiceOptions()}</select> <button id="mTest">Test voice</button></p><p><button id="mGo">Start</button> <button id="mJobs">Pick a job</button> <button id="m3">3D house</button></p>`);$("mGo").onclick=()=>{audio();close_()};$("mJobs").onclick=jobsList;$("m3").onclick=()=>{close_();open3D()};$("mVoice").onchange=e=>setVoice(e.target.value);$("mTest").onclick=()=>{audio();muted=false;$("lmute").textContent="Voice on";say(HITEST)}}
+function help(){modal(`<h2>Sketch Circuit</h2><p><b>Wire:</b> tap one round pin, then another. Or drag between them.</p><p><b>Use:</b> tap a switch or sensor to flip it. Hold a push button.</p><p><b>Move:</b> drag a part. Drag empty paper to slide the board. Pinch to zoom.</p><p><b>Erase:</b> tap a wire or a part, then choose erase or remove.</p><p><b>Teach me</b> draws it slowly and talks you through it. <b>Show me</b> draws the answer. <b>Check</b> tests your work. The orange dots show current.</p><p><b>Make a part:</b> box up your circuit, name it and sketch on it. <b>Pen</b> lets you draw notes. <b>Turn</b> spins a part around.</p><p><b>3D house:</b> mount parts on real walls and run wires around pipes, ducts and doors. <b>Look</b> changes the style.</p><p>Guide voice: <select id="mVoice">${voiceOptions()}</select> <button id="mTest">Test voice</button></p><p><button id="mGo">Start</button> <button id="mJobs">Pick a job</button> <button id="m3">3D house</button></p>`);$("mGo").onclick=()=>{audio();close_()};$("mJobs").onclick=jobsList;$("m3").onclick=()=>{close_();open3D()};$("mVoice").onchange=e=>setVoice(e.target.value);$("mTest").onclick=()=>{audio();muted=false;$("lmute").textContent="Voice on";say(HITEST)}}
 $("bJobs").onclick=jobsList;$("bHelp").onclick=help;
-$("bSound").onclick=()=>{soundOn=!soundOn;audio();$("bSound").textContent=soundOn?"Sound":"Sound off"};
+$("bSound").onclick=()=>{audio();setMute(!isMute())};
+$("bPen").onclick=()=>{penOn=!penOn;sel=null;showInfo();penBar()};$("bMake").onclick=()=>{audio();makerSheet()};$("bBuild").onclick=()=>buildIn3D();$("bBack").onclick=()=>backToHouse(false);
 $("tBoard").onclick=()=>setView("board");$("tHouse").onclick=()=>setView("house");$("tCode").onclick=()=>setView("code");
 $("modal").onclick=e=>{if(e.target.id==="modal")close_()};
 addEventListener("resize",()=>{resize()});
@@ -1454,15 +1695,16 @@ function frame(now){
  const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
  boil=calm?0:Math.floor(now/320)%3;
  if(!run)run=newRun();
- const m=parts.find(p=>p.type==="mcu");
- const ev=solve(parts,wires,dt,run);
- parts.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq});
+ const m=parts.find(p=>p.type==="mcu"),FL=flat(parts,wires),LV=FL[0];
+ const ev=solve(LV,FL[1],dt,run);
+ parts.forEach(b=>{if(b.sub)b.sub.forEach(p=>{if(p.run&&p.type==="mcu"){if(p.pw){p.run.in=p.in;step(p.run,T[b.type].box.prog||[],dt)}else p.run=newRun()}})});
+ LV.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq});
  if(m&&m.pw){run.in=m.in;step(run,prog,dt);if(run.tune){run.tune=false;if(now-tuneT>900){tuneT=now;[523,659,784,659,1047].forEach((f,k)=>ping(f,k*.16,.2,"square",.06))}}}
  else run=newRun();
  ev.forEach(([p,why])=>{
   if(why==="short"){if(!p.warned||now-p.warned>3000){p.warned=now;toast("Short circuit! + is joined straight to - with nothing to slow it. Erase a wire.",3400);ping(90,0,.4,"sawtooth",.15)}}
   else{p.dead=true;toast(why==="burn"?"Pop! The LED got too much current. Give it a resistor, then replace it.":"The fuse melted and protected the circuit.",3600);ping(140,0,.3,"square",.14);if(sel===p)showInfo()}});
- parts.forEach(p=>{const pw=power(p);
+ LV.forEach(p=>{const pw=power(p);
   if(p.type==="motor"||p.type==="pump")p.ang+=dt*14*Math.min(1.3,pw)*(p.I<0?-1:1);
   if(p.type==="servo")p.ang+=((pw>.15?1.5:0)-p.ang)*Math.min(1,dt*5)});
  wireFlow();sounds();lessonCam(dt,now);
@@ -1472,9 +1714,12 @@ function frame(now){
 }
 addEventListener("pagehide",save);setInterval(save,4000);
 const hot=window.claude&&window.claude.hot;
-function start(d){buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
+function start(d){try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
 hot&&hot.snapshot&&hot.snapshot(()=>({level}));
 hot&&hot.ready?hot.ready(start):start((hot&&hot.data)||{});
+</script>
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").then(r=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="saved"&&!had)toast("Saved on this device. It works without internet now.",5000)})}).catch(()=>{})}
 </script>
 </body>
 </html>

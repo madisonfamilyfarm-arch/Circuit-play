@@ -89,5 +89,5 @@ function initLessonUI(){
  $("lprev").onclick=()=>stepLesson(les.n-1);$("lnext").onclick=()=>stepLesson(les.n+1);$("lstop").onclick=()=>endLesson(false);
  $("lpause").onclick=()=>{les.paused=!les.paused;$("lpause").textContent=les.paused?"Play":"Pause";if(les.paused){hush();say.n++}else speakStep()};
  const m=()=>$("lmute").textContent=muted?"Voice off":"Voice on";m();
- $("lmute").onclick=()=>{muted=!muted;m();try{localStorage.setItem("sc-mute",muted?"1":"0")}catch(e){}if(muted)hush();if(les&&!les.paused)speakStep()};
+ $("lmute").onclick=()=>{muted=!muted;m();audLab();try{localStorage.setItem("sc-mute",muted?"1":"0")}catch(e){}if(muted)hush();if(les&&!les.paused)speakStep()};
 }
