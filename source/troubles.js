@@ -1,8 +1,10 @@
 /* ===== missions: something is wrong at the house, and only the right circuit fixes it =====
    p: where the answer mounts its parts; ring: the spot that glows; s: wires */
 const TR=[
-{k:"door",n:"Stuck front door",d:"The front door has no handle. Give it an electric opener.",why:"The front door has no handle, only a motor arm bracket. A servo can swing it open for you.",hint:"Put a servo on the glowing ring, add a battery and a push button, and wire them in one loop. Then hold the button.",win:"The servo turned, and the door swung open. Come on in.",
- at:[-.65,-8.5,0,.02],ring:["servo",[-.2,1.45,-5.2],[0,0,-1]],p:[["battery",-.2,1.0,-5.2,0,0,-1],["button",.3,1.0,-5.2,0,0,-1],["servo",-.2,1.45,-5.2,0,0,-1]],s:[["0.1","1.1"],["1.0","2.1"],["2.0","0.0"]]},
+{k:"door",n:"Stuck front door",d:"The front door has no handle. Build an opener that opens it and closes it again.",why:"The front door has no handle, just a bracket near the top. A servo can move it, but only if you join the two with a push rod.",hint:"Put the servo on the ring above the door. Tap the ring on the door to hook up the push rod. Then wire one loop: battery, switch, servo, and back to the battery. Switch it on to open, and off to close.",win:"Open and closed, whenever you want. Now that is a real door opener.",
+ at:[-.65,-8.5,0,.02],ring:["servo",[-.9,2.36,-5.2],[0,0,-1]],p:[["battery",-.2,1.0,-5.2,0,0,-1],["switch",.3,1.0,-5.2,0,0,-1],["servo",-.9,2.36,-5.2,0,0,-1]],s:[["0.1","1.1"],["1.0","2.1"],["2.0","0.0"]]},
+{k:"latch",n:"Locked front door",d:"Now the door has a steel latch. Pull the latch back and push the door, both from one switch.",why:"Somebody added a steel latch to the door. The servo cannot push past it. You need a magnet to pull the latch back at the same time.",hint:"Put the magnet lock on the low ring and the servo on the high ring, and hook up the push rod. Run the switch to both of them. Each one needs its own wire back to battery minus.",win:"The magnet pulled the latch, and the servo pushed the door. Two jobs from one switch.",
+ at:[-.65,-8.5,0,.02],ring:["servo",[-.9,2.36,-5.2],[0,0,-1]],ring2:["lock",[-.18,1.55,-5.2],[0,0,-1]],p:[["battery",-.05,1.0,-5.2,0,0,-1],["switch",.45,1.0,-5.2,0,0,-1],["servo",-.9,2.36,-5.2,0,0,-1],["lock",-.18,1.55,-5.2,0,0,-1]],s:[["0.1","1.1"],["1.0","2.1"],["1.0","3.1"],["2.0","0.0"],["3.0","0.0"]]},
 {k:"smoke",n:"Smoky kitchen",d:"Burnt toast filled the kitchen with smoke. Blow it out of the window.",why:"Somebody burned the toast, and now the kitchen is full of smoke. Moving air will push it out of the window.",hint:"Put a fan motor on the ring by the kitchen door. Battery plus to the fan, and the fan back to minus.",win:"There it goes. The fan pushed the smoke right out of the window.",
  at:[-1.9,-1.5,1.55,.02],ring:["motor",[1.43,1.5,-.75],[-1,0,0]],p:[["battery",1.43,1,-.75,-1,0,0],["motor",1.43,1.5,-.75,-1,0,0]],s:[["0.1","1.1"],["1.0","0.0"]]},
 {k:"flood",n:"Flooded workshop",d:"A pipe burst and the workshop is full of water. Pump it out.",why:"A pipe burst in the workshop. The water is deep, and it has nowhere to go until you pump it out.",hint:"Put a water pump on the ring next to the hose. A fuse in the loop keeps it safe if the pump jams.",win:"The water is gone. You can walk in now.",
@@ -26,7 +28,7 @@ TR.push(...NEWQ);HJ.unshift(...TR);
 const NTR=TR.length;
 function hjList(num){const b=(q,i)=>`<button data-h="${i}" class="${hDone[i]?"on":""}">${q.n}${hDone[i]?` (${hDone[i]} of 3 stars)`:""}</button>`;
  return `<p><b>Missions: something is wrong at the house</b></p><div class="jobs">${TR.map(b).join("")}</div><p><b>Wiring practice</b></p><div class="jobs">${HJ.slice(NTR).map((q,i)=>b(q,i+NTR)).join("")}</div><p><b>No rules</b></p><div class="jobs"><button data-h="-1">Your house: build anything</button></div>`}
-const COACH={wrong:"It is pulling the bridge up, and it is already up. Swap the two wires.",back:"He ran off, but he will be back. Let a motion sensor watch for him.",color:"The eye sees light, but not purple. Try only red and blue.",steady:"The eye sees the light, but it is not blinking by itself. Use the microcontroller and the code.",...COACH2};
+const COACH={rod:"The servo is turning, but nothing joins it to the door. Tap the ring on the door to hook up the push rod.",far:"That servo is too far away for the push rod. Move it above the door.",shut:"It is open. Now switch it off, and watch it close.",latch:"The latch is still holding the door. A magnet has to pull it back first.",weak:"They are sharing one path, so each only gets half the push. Give each one its own path.",wrong:"It is pulling the bridge up, and it is already up. Swap the two wires.",back:"He ran off, but he will be back. Let a motion sensor watch for him.",color:"The eye sees light, but not purple. Try only red and blue.",steady:"The eye sees the light, but it is not blinking by itself. Use the microcontroller and the code.",...COACH2};
 function lessonLines3(){return [...HJ.flatMap(j=>j.q?[j.why,j.hint,j.win]:[j.d]),...Object.values(TIPS),...Object.values(COACH),HWIN,HOUSEHI]}
 
 /* X: tools from the 3D house. Returns {set(kind), tick(dt,now), block(x,z), ring()} */
@@ -39,7 +41,15 @@ function makeTroubles(X){
  const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:14},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
  const rod=(par,x,y,z,d,l,mat,ax="y",d2)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:18},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
  /* front door */
- const door=grp(-1.5,0,-4.94);box(door,.475,1.04,0,.93,2.05,.045,"barnred",.006);for(const y of[.55,1.45])for(const z of[-.026,.026])box(door,.475,y,z,.6,.65,.012,"barnred",.005);box(door,.84,1.05,-.035,.1,.16,.02,"steel",.004);
+ const door=grp(-1.5,0,-5.2);box(door,.475,1.04,0,.93,2.05,.045,"barnred",.006);for(const y of[.55,1.4])for(const z of[-.026,.026])box(door,.475,y,z,.6,.65,.012,"barnred",.005);for(const y of[.3,1.75])rod(door,0,y,-.03,.03,.14,"steel");
+ /* bracket on the door, and the push rod that joins it to the servo */
+ box(door,.32,1.98,-.028,.12,.07,.012,"steel",.003);box(door,.32,1.98,-.05,.03,.03,.04,"steel",.004);ball(door,.32,1.98,-.075,.034,.034,.034,"brass");
+ const rodA=rod(null,0,0,0,.034,.4,"steel"),rodB=rod(null,0,0,0,.018,1,"brass"),DS=[-.9,2.36,-5.2],LS=[-.18,1.55,-5.2];
+ const brk=()=>{const a=door.rotation.y,c=Math.cos(a),q=Math.sin(a);return[-1.5+.32*c-.075*q,1.98,-5.2-.32*q-.075*c]};
+ const span=(m,a,b,len)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length();d.scaleInPlace(1/L);const l=len||L;m.scaling.y=len?1:L;m.position.set(a[0]+d.x*l/2,a[1]+d.y*l/2,a[2]+d.z*l/2);m.rotationQuaternion=B.Quaternion.FromUnitVectorsToRef(B.Axis.Y,d,m.rotationQuaternion||new B.Quaternion())};
+ function rodPose(v){const on=!!(v&&v.link);rodA.setEnabled(on);rodB.setEnabled(on);if(on){const a=X.tipOf(v),b=brk();span(rodA,a,b,Math.min(.4,V3.dist(a,b)*.8));span(rodB,a,b)}}
+ /* steel latch */
+ const lb=grp(-.5,1.2,-5.235);box(lb,.05,0,-.01,.16,.12,.05,"dsteel",.008);const bolt=box(lb,-.07,0,-.012,.2,.045,.026,"steel",.004);
  /* bridge */
  const br=grp(9.2,-.05,.8);for(let i=0;i<8;i++)box(br,.09+i*.165,.02,0,.15,.05,1.4,"pine",.008);for(const z of[-.6,.6]){box(br,.65,-.04,z,1.34,.07,.09,"walnut",.008);for(const x of[.1,1.2])box(br,x,.3,z*1.08,.05,.55,.05,"walnut",.006);box(br,.65,.57,z*1.08,1.2,.05,.05,"walnut",.006)}
  let rope=null;
@@ -73,23 +83,31 @@ function makeTroubles(X){
  /* ---- state ---- */
  let k=null,K=new Set(),S={},won=false,msgT=0;const is=x=>K.has(x);const near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
  const nag=(id,now)=>{if(now<msgT)return;msgT=now+6500;toast(COACH[id],4600);if(!X.speaking())say(COACH[id])};
- function set(kind){k=kind;K=new Set(kind?[kind]:[]);won=false;msgT=0;S={door:1,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(kind)start(kind);show()}
- function start(x){K.add(x);if(x==="door")S.door=0;if(x==="smoke"){S.smoke=1;sm.forEach(o=>o.dx=0)}if(x==="flood")S.flood=1;if(x==="dark"){S.dark=1;S.got=0}if(x==="ice")S.ice=1;if(x==="bridge")S.bridge=0;if(x==="lock")S.lock=S.go=0;if(x==="coon"){S.rx=-9;S.rs="in"}show()}
- function show(){cr.setEnabled(is("crate"));ch.setEnabled(k==="chest"||k===null);key.setEnabled(is("dark")&&!S.got);bo.setEnabled(is("dark"));hose.setEnabled(false);duckG.setEnabled(is("flood"));toast3.setEnabled(is("smoke"));rc.setEnabled(is("coon"));eye.setEnabled(true);cr.position.y=.36;pose(0);redo()}
- function pose(now){door.rotation.y=-S.door*Math.PI*.98;br.rotation.z=(1-S.bridge)*1.42;bd.position.z=.8-S.lock*2.35;ic.setEnabled(S.ice>.02);const e=Math.max(.02,S.ice);ic.scaling.set(.45+.55*e,e,.35+.65*e);pud.setEnabled(is("ice")&&S.ice<.98);pud.scaling.setAll(Math.max(.05,1-S.ice));fl.setEnabled(S.flood>.01);fl.position.y=.01+S.flood*.33;duckG.position.y=fl.position.y-.02;lid.rotation.z=-S.open*1.75;
+ function set(kind){k=kind;K=new Set(kind?[kind]:[]);won=false;msgT=0;S={door:1,hand:1,bolt:1,pud:0,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(kind)start(kind);show()}
+ function start(x){K.add(x);if(x==="door"||x==="latch"){S.door=0;S.hand=0}if(x==="smoke"){S.smoke=1;sm.forEach(o=>o.dx=0)}if(x==="flood")S.flood=1;if(x==="dark"){S.dark=1;S.got=0}if(x==="ice"){S.ice=1;S.pud=0}if(x==="bridge")S.bridge=0;if(x==="lock")S.lock=S.go=0;if(x==="coon"){S.rx=-9;S.rs="in"}show()}
+ function show(){lb.setEnabled(k==="latch");cr.setEnabled(is("crate"));ch.setEnabled(k==="chest"||k===null);key.setEnabled(is("dark")&&!S.got);bo.setEnabled(is("dark"));hose.setEnabled(false);duckG.setEnabled(is("flood"));toast3.setEnabled(is("smoke"));rc.setEnabled(is("coon"));eye.setEnabled(true);cr.position.y=.36;pose(0);redo()}
+ function pose(now){door.rotation.y=S.door*1.83;br.rotation.z=(1-S.bridge)*1.42;bd.position.z=.8-S.lock*2.35;ic.setEnabled(S.ice>.02);const e=Math.max(.02,S.ice);ic.scaling.set(.45+.55*e,e,.35+.65*e);pud.setEnabled(S.pud>.02);pud.scaling.setAll(.3+.7*S.pud);fl.setEnabled(S.flood>.01);fl.position.y=.01+S.flood*.33;duckG.position.y=fl.position.y-.02;lid.rotation.z=-S.open*1.75;
   sm.forEach(o=>o.m.setEnabled(S.smoke>.01));smM.alpha=Math.min(1,S.smoke*1.1)*.7;
   if(rope){rope.dispose();rope=null}if(S.bridge<.999||is("bridge")){const a=br.rotation.z,p=[V(9.2+Math.cos(a)*1.25,-.05+Math.sin(a)*1.25+.05,1.42),V(9.05,1.95,1.72)];rope=B.MeshBuilder.CreateTube("rp",{path:p,radius:.012,tessellation:6},sc);rope.material=M.tan;rope.isPickable=false}}
  const go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v);
  function tick(dt,now){
-  const ps=X.parts(),me=[cam3.position.x,cam3.position.y,cam3.position.z],was=JSON.stringify([S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open]);let win=false;
+  const ps=X.parts(),me=[cam3.position.x,cam3.position.y,cam3.position.z],was=JSON.stringify([S.pud,S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open]);let win=false;
   /* sensors notice real things while a mission is on */
   ps.forEach(p=>{const w=!!p.cov;if(p.type==="motion")p.on=w||V3.dist(p.pos,me)<2.1||(is("coon")&&V3.dist(p.pos,[rc.position.x,p.pos[1],rc.position.z])<3);if(p.type==="light")p.on=w||X.time()==="night"||(S.dark>.5&&p.pos[0]<.1&&p.pos[2]>-.1);if(p.type==="solar")p.on=w||X.time()==="night";if(p.type==="water")p.on=w||(S.flood>.05&&p.pos[1]<S.flood*.4+.1&&p.pos[0]>0&&p.pos[2]>0)||X.wetAt(p.pos)||(X.rain()&&X.outdoors(p.pos));if(p.type==="temp")p.on=w||(is("smoke")&&S.smoke>.3&&p.pos[0]>1&&p.pos[2]<0)||!!near("heater",p.pos,1.2)&&power(near("heater",p.pos,1.2))>.3});
-  if(k==="door"||k===null){const v=near("servo",[-1,1.4,-5.1],3);if(v&&(k||1)){const u=power(v)>.15?1:0;if(k===null)S.door=go(S.door,u,dt*.8);else if(u||S.door>.35)S.door=go(S.door,1,dt*.6)}else if(k===null)S.door=go(S.door,1,dt);if(k&&S.door>=1)win="door"}
+  /* front door: the servo only moves it through the push rod */
+  {const v=near("servo",DS,.95),dm=k==="door"||k==="latch",L=k==="latch",need=L?.6:.15;ps.forEach(p=>{if(p.type==="servo"&&p.link&&p!==v)p.link=0});
+   const pw=v?power(v):0,u=v&&v.link&&pw>need;let stuck=false;
+   if(L){const m=near("lock",LS,.9),mp=m?power(m):0;S.bolt=go(S.bolt,mp>need?0:1,dt*5);stuck=u&&S.bolt>.2&&S.door<=.02;if(stuck)nag("latch",now);else if(v&&v.link&&m&&!u&&(pw>.15||mp>.15))nag("weak",now)}
+   if(dm&&v&&!v.link&&pw>.15)nag("rod",now);if(dm&&!v){const o=ps.find(p=>p.type==="servo"&&power(p)>.15);if(o)nag("far",now)}
+   if(!stuck){const t=v&&v.link?(u?1:0):dm?0:S.hand,d0=S.door;S.door=go(S.door,t,dt*.75);if(d0>0&&S.door<=0){ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16)}}
+   if(v&&v.link)v.ang=stuck?.07+.04*Math.sin(now/45):S.door*1.5;
+   if(dm&&S.door>=1&&!S.was){S.was=1;msgT=0;nag("shut",now)}if(dm&&S.was&&S.door<=0)win=k;
+   bolt.position.x=-.07+(1-S.bolt)*.11;rodPose(v)}
   if(is("smoke")){const v=near("motor",[2.2,1.5,-1.8],3.6),u=v?power(v):0;S.fan=u>.2;if(u>.2)S.smoke=go(S.smoke,0,dt*.2*Math.min(1,u));if(S.smoke<=0)win="smoke";
    sm.forEach((o,i)=>{const w=now/1000+o.s;if(S.fan){o.dx=(o.dx||0)+dt*.9;}const g=(o.dx||0);o.m.position.set(o.q[0]+Math.sin(w*.5)*.2+Math.max(0,3.8-o.q[0])*Math.min(1,g*.5),o.q[1]+Math.sin(w*.37)*.15,o.q[2]+Math.cos(w*.43)*.2-g*1.2)})}
   if(is("flood")){if(S.flood<=0)win="flood";const t=now/1000;for(let i=0;i<flP.length;i+=3)flP[i+1]=flB[i+1]+.012*Math.sin(flB[i]*3+t*1.7)+.01*Math.sin(flB[i+2]*4.3-t*2.1);if(fl.isEnabled()){fl.updateVerticesData("position",flP);if((S.t=(S.t+1)%3)===0){const n=[];B.VertexData.ComputeNormals(flP,fl.getIndices(),n);fl.updateVerticesData("normal",n)}}duckG.position.x=1.1+Math.sin(t*.4)*.35;duckG.rotation.y=Math.sin(t*.3)*1.4;duckG.rotation.z=Math.sin(t*2)*.06}
   if(is("dark")){const v=ps.find(p=>(p.type==="bulb"||p.type==="led")&&p.pos[0]<.1&&p.pos[2]>-.1&&power(p)>.3);S.dark=go(S.dark,v?(v.type==="bulb"?0:.7):1,dt*1.6);key.rotation.y=now/900;if(S.got)win="dark"}
-  if(is("ice")){const v=near("heater",[5,1.2,4.8],2.4);if(v&&power(v)>.2)S.ice=go(S.ice,0,dt*.13);if(S.ice<=0)win="ice"}
+  if(is("ice")){const v=near("heater",[5,1.2,4.8],2.4);if(v&&power(v)>.2){const i0=S.ice;S.ice=go(S.ice,0,dt*.13);S.pud=Math.min(1,S.pud+(i0-S.ice)*1.05)}if(S.ice<=0)win="ice"}
   if(is("bridge")){const v=near("motor",[9,1.35,2.25],2.6);if(v&&Math.abs(v.I)>.02){if(v.I>0)S.bridge=go(S.bridge,1,dt*.32);else{if(S.bridge<=0)nag("wrong",now);S.bridge=go(S.bridge,0,dt*.32)}}if(S.bridge>=1)win="bridge"}
   if(is("coon")){const n=ps.find(p=>["buzzer","bell","speaker"].includes(p.type)&&power(p)>.1&&V3.dist(p.pos,[rc.position.x,1,rc.position.z])<6),mo=ps.find(p=>p.type==="motion"&&p.on&&Math.abs(p.I)>.002);
    if(S.rs==="in"){S.rx=go(S.rx,-1.6,dt*1.1);if(S.rx>=-1.6)S.rs="sit"}if(n&&S.rs!=="out"&&S.rx>-6){S.rs="out";S.auto=!!mo;if(!mo)nag("back",now)}if(S.rs==="out"){S.rx=go(S.rx,-15,dt*4.2);if(S.rx<=-9.5&&S.auto)win="coon";if(S.rx<=-15&&!S.auto)S.rs="in"}
@@ -97,11 +115,20 @@ function makeTroubles(X){
   if(is("lock")){const v=near("rgb",[11.6,1.4,2.2],2.6);if(v&&power(v)>.1){const l=v.lit;if(l[0]>.3&&l[2]>.3&&l[1]<.1)S.go=1;else nag("color",now)}if(S.go)S.lock=go(S.lock,1,dt*.45);if(S.lock>=1)win="lock"}
   if(is("crate")){const v=near("lock",[15,3.1,.8],1.9),u=v&&power(v)>.2;const y0=cr.position.y;if(u){S.v=(S.v||0)+dt*7;cr.position.y=Math.min(2.5,y0+S.v*dt);if(y0<2.5&&cr.position.y>=2.5){ping(110,0,.4,"square",.14);ping(220,.02,.3,"triangle",.12)}if(cr.position.y>=2.5)win="crate"}else{S.v=u?S.v:0;if(y0>.36){S.f=(S.f||0)+dt*9;cr.position.y=Math.max(.36,y0-S.f*dt)}else S.f=0}if(cr.position.y!==y0)redo();cr.rotation.z=cr.position.y>.4&&cr.position.y<2.5?Math.sin(now/90)*.02:0}
   if(k==="chest"||k===null){const v=near("led",[18.28,1.25,1.7],k?2.2:3);if(v){const on=power(v)>.3,m=ps.find(p=>p.type==="mcu"&&p.pw);if(on!==S.lo){S.lo=on;if(m){S.blink.push(now);S.blink=S.blink.filter(t=>now-t<12000)}}if(k&&on&&S.lt===undefined)S.lt=now;if(!on)S.lt=undefined;if(k&&S.lt&&now-S.lt>5000)nag("steady",now);if(S.blink.length>=5)S.ok=1}if(S.ok||won)S.open=go(S.open,1,dt*.7);if(k&&S.open>=1)win="chest"}
-  if(JSON.stringify([S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open])!==was){pose(now);redo()}
-  if(win){if(k){if(!won){won=true;X.won()}}else if(win!=="crate"&&win!=="door"&&win!=="chest"){K.delete(win);show();X.fixed(win)}else if(win==="crate"&&!S.cf){S.cf=1;X.fixed(win)}}}
+  if(JSON.stringify([S.pud,S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open])!==was){pose(now);redo()}
+  if(win){if(k){if(!won){won=true;X.won()}}else if(win!=="crate"&&win!=="chest"){K.delete(win);show();X.fixed(win)}else if(win==="crate"&&!S.cf){S.cf=1;X.fixed(win)}}}
  const inR=(x,z,a,b,c,d)=>x>a&&x<b&&z>c&&z<d;
- function block(x,z){if(k==="door"&&S.door<.8&&inR(x,z,-1.7,-.35,-5.35,-4.6))return 1;if(is("smoke")&&S.smoke>.25&&inR(x,z,1.25,2.2,-2.4,-1.05))return 1;if(is("flood")&&S.flood>.15&&inR(x,z,.2,1.4,-.25,.6))return 1;if(S.ice>.15&&inR(x,z,4.2,5.65,4.35,5.5))return 1;if(S.bridge<.98&&inR(x,z,9,10.6,-.2,1.8))return 1;if(is("coon")&&!won&&S.rs==="sit"&&inR(x,z,-3.2,0,-14.2,-12.6))return 1;if(S.lock<.8&&inR(x,z,11.3,11.95,-.5,2.1))return 1;if(is("crate")&&cr.position.y<2&&inR(x,z,14.85,16.2,.1,1.5))return 1;return 0}
- return{set,start,tick,block,has:x=>is(x),wet(){return is("flood")&&S.flood>0},drain(v){S.flood=Math.max(0,S.flood-v);pose(performance.now())},get k(){return k},get won(){return won},get S(){return S},pose,
+ function block(x,z){if(S.door<.6&&inR(x,z,-1.7,-.35,-5.5,-4.95))return 1;if(is("smoke")&&S.smoke>.25&&inR(x,z,1.25,2.2,-2.4,-1.05))return 1;if(is("flood")&&S.flood>.15&&inR(x,z,.2,1.4,-.25,.6))return 1;if(S.ice>.15&&inR(x,z,4.2,5.65,4.35,5.5))return 1;if(S.bridge<.98&&inR(x,z,9,10.6,-.2,1.8))return 1;if(is("coon")&&!won&&S.rs==="sit"&&inR(x,z,-3.2,0,-14.2,-12.6))return 1;if(S.lock<.8&&inR(x,z,11.3,11.95,-.5,2.1))return 1;if(is("crate")&&cr.position.y<2&&inR(x,z,14.85,16.2,.1,1.5))return 1;return 0}
+ const linkable=()=>{const v=near("servo",DS,.95);return v&&!v.link?v:null};
+ function link(v){v=v||linkable();if(!v)return false;v.link=1;S.hand=0;ping(520,0,.06,"square",.07);ping(780,.08,.08,"triangle",.08);toast("Hooked up. When the servo turns, it pushes the door.",3200);redo();return true}
+ /* melted ice is real water: a pump on the floor can drink it */
+ const melt={x:4.95,z:4.35,r:.9,y:.02,get lev(){return S.pud||0},set lev(v){if(S.pud>0&&v<=0)toast("Slurp. The floor is dry.",2600);S.pud=v;pose(performance.now());redo()}};
+ return{melt,set,start,tick,block,linkable,link,mark(){return linkable()?brk():null},
+  /* tap the bracket to hook up the rod, or push the door by hand when nothing is hooked up */
+  tapDoor(sx,sy,sp2,o,d,far){const v=linkable();if(v){const z=sp2(brk());if(z&&V3.dist(brk(),o)<7&&Math.hypot(z[0]-sx,z[1]-sy)<46)return link(v)}
+   const a=door.rotation.y,c=Math.cos(a),q=Math.sin(a),f=(x,z)=>[x*c-z*q,x*q+z*c],O=f(o[0]+1.5,o[2]+5.2),D=f(d[0],d[2]);if(Math.abs(D[1])<1e-6)return false;const t=-O[1]/D[1],x=O[0]+D[0]*t,y=o[1]+d[1]*t;if(t<=0||t>far||t>5||x<0||x>.95||y<0||y>2.07)return false;
+   const w=near("servo",DS,.95);if(w&&w.link){toast("The push rod moves this door now. Use your switch.");return true}if(k==="door"||k==="latch"){toast(v?"Tap the ring at the top of the door to hook up the push rod.":"No handle, and it will not budge. Put a servo above it.");return true}
+   S.hand=S.hand?0:1;ping(180,0,.08,"triangle",.08);return true},has:x=>is(x),wet(){return is("flood")&&S.flood>0},drain(v){S.flood=Math.max(0,S.flood-v);pose(performance.now())},get k(){return k},get won(){return won},get S(){return S},pose,
   dim(){return S.dark&&cam3.position.x<0&&cam3.position.z>.02?S.dark:0},
   tapKey(sx,sy,sp2){if(k!=="dark"||S.got)return false;const s=sp2([-4.8,.89,.36]);if(!s||Math.hypot(s[0]-sx,s[1]-sy)>34)return false;if(S.dark>.4){toast("Something is there, but it is too dark to see.");return true}S.got=1;key.setEnabled(false);return true}}
 }

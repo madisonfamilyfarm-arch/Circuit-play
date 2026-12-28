@@ -90,7 +90,7 @@ function drawBoard(now,dt){
  drawNotes(ctx);if(!parts.length&&!les&&!notes.length){const x=(W/2-cam.x)/cam.z,y=(H/2-cam.y)/cam.z;txt(ctx,"Blank whiteboard",x,y-18,30);txt(ctx,"tap a part below to draw it here",x,y+16,18)}
  wires.forEach((w,i)=>{const f=wireCurve(w);if(!f)return;reseed(i*13+5);
   const prog=Math.max(0,Math.min(1,(now-w.born)/(w.dur||600))),col=sel===w?"#ff8a00":WCOL[w.col%6];
-  if(!prog)return;if(look2==="real")realWire(ctx,f,WCOL[w.col%6],prog,sel===w);else{let prev=f(0);for(let k=1;k<=12*prog;k++){const q=f(k/12);line(ctx,prev[0],prev[1],q[0],q[1],col,sel===w?5:3,.9);prev=q}}
+  if(!prog)return;if(Math.abs(w.I)>1.5){let v=f(0);ctx.lineCap="round";for(let k=1;k<=16;k++){const q=f(k/16);line(ctx,v[0],v[1],q[0],q[1],Math.sin(now/130)>0?"#ff2a1a":"#ff8a7a",13,.45);v=q}}if(look2==="real")realWire(ctx,f,WCOL[w.col%6],prog,sel===w);else{let prev=f(0);for(let k=1;k<=12*prog;k++){const q=f(k/12);line(ctx,prev[0],prev[1],q[0],q[1],col,sel===w?5:3,.9);prev=q}}
   if(Math.abs(w.I)>.002){w.ph=((w.ph||0)+dt*Math.sign(w.I)*Math.min(1.4,.25+Math.abs(w.I)*5))%1;
    const n=Math.max(2,Math.round(Math.hypot(...[0,1].map(a=>f(1)[a]-f(0)[a]))/34));
    for(let k=0;k<n;k++){const q=f(((k/n+w.ph)%1+1)%1);ctx.fillStyle=TF("#ffb300");ctx.beginPath();ctx.arc(q[0],q[1],4,0,7);ctx.fill();ctx.strokeStyle=look2==="real"?"#0006":INK;ctx.lineWidth=1;ctx.stroke()}}

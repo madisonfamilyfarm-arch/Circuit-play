@@ -71,7 +71,7 @@ function makeToys(X){
  let k=null,S={},won=false,msg=0;const nag=(id,now)=>{if(now<msg)return;msg=now+7000;toast(COACH[id],4600);if(!X.speaking())say(COACH[id])};
  function resetCans(){cans.forEach(c=>{c.v=null;c.g.position.set(...c.h);c.g.rotation.set(0,0,0)})}
  function set(kind){k=kind;won=false;msg=0;S={warm:0,grow:kind==="garden"?0:1,lit:0,dawn:0,off:0,wet:0,t:0};PU[0].lev=1;PU[1].lev=kind==="puddle"?0:1;ta=-1.1;S.tr0=undefined;tv=0;tipT=0;laps=0;ry=0;rvy=0;rs="pad";chute.setEnabled(false);resetCans();pv=null;pk.position.y=-9;cols=[];lastC="";hens.forEach(h=>h.g.setEnabled(kind==="party"||kind===null));db.setEnabled(kind==="party"||kind===null);spots.forEach(s=>s.m.setEnabled(false));drops.length=0}
- const toW=(p)=>{/* closest water a pump at p can reach: [point, type, thing] */let best=null,bd=2.5;PU.forEach(u=>{if(u.lev<=0)return;const r=u.r*(.35+.65*u.lev),d=Math.max(0,Math.hypot(p[0]-u.x,p[2]-u.z)-r)+Math.max(0,p[1]-.8);if(d<bd){bd=d;const l=Math.hypot(p[0]-u.x,p[2]-u.z)||1,s=Math.min(1,r*.55/l);best=[[u.x+(p[0]-u.x)*s,-.09,u.z+(p[2]-u.z)*s],"puddle",u]}});
+ const toW=(p)=>{/* closest water a pump at p can reach: [point, type, thing] */let best=null,bd=2.5;[...PU,X.T().melt].forEach(u=>{if(u.lev<=0)return;const r=u.r*(.35+.65*u.lev),d=Math.max(0,Math.hypot(p[0]-u.x,p[2]-u.z)-r)+Math.max(0,p[1]-.8);if(d<bd){bd=d;const l=Math.hypot(p[0]-u.x,p[2]-u.z)||1,s=Math.min(1,r*.55/l);best=[[u.x+(p[0]-u.x)*s,u.y??-.09,u.z+(p[2]-u.z)*s],"puddle",u]}});
   const w=X.T().wet();if(w){const x=Math.max(.15,Math.min(5.9,p[0])),z=Math.max(.15,Math.min(4.9,p[2])),d=Math.hypot(p[0]-x,p[2]-z)+(p[2]<.0&&(p[0]>1.6||p[0]<-1.6)?3:0);if(d<2.3&&d<bd)return[[x<.35?.6:x,.03,z<.3?.35:z],"flood"]}
   if(!best){const dc=Math.max(0,Math.abs(p[0]-9.8)-.6);if(dc<1.6)return[[p[0]<9.8?9.32:10.28,-.42,p[2]],"creek"];const df=Math.hypot(p[0]-2.6,p[2]-9.6)-.72;if(df<1.6){const l=Math.hypot(p[0]-2.6,p[2]-9.6)||1;return[[2.6+(p[0]-2.6)/l*.5,.1,9.6+(p[2]-9.6)/l*.5],"pond"]}}
   return best};
@@ -108,7 +108,7 @@ function makeToys(X){
    if(dance&&now>(S.nt||0)){S.nt=now+560;const s=[523,587,659,784,659,587,523,392];ping(s[(S.ni=(S.ni||0)+1)%8],0,.16,"triangle",.07);ping(s[S.ni%8],.28,.12,"triangle",.05);ping(98,0,.12,"sine",.12)}
    if(k==="party"&&n>=3&&auto){S.t+=dt;if(S.t>2.5)win=true}}
   if(sh)redo();if(win&&!won){won=true;X.won()}}
- return{set,tick,get won(){return won},get S(){return S},PU,wetAt(p){return PU.some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)&&p[1]<.2)||Math.abs(p[0]-9.8)<.6&&p[1]<0},refill(){PU.forEach(u=>u.lev=1)}}
+ return{set,tick,get won(){return won},get S(){return S},PU,wetAt(p){return[...PU,X.T().melt].some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)&&p[1]<.2)||Math.abs(p[0]-9.8)<.6&&p[1]<0},refill(){PU.forEach(u=>u.lev=1)}}
 }
 /* soft puffs for the rocket and the cannon */
 function makePuffs(B,sc){const t=new B.DynamicTexture("pf",64,sc,true),g=t.getContext(),c=g.createRadialGradient(32,32,2,32,32,31);c.addColorStop(0,"#ffffffcc");c.addColorStop(1,"#ffffff00");g.fillStyle=c;g.fillRect(0,0,64,64);t.update();t.hasAlpha=true;const L=[];for(let i=0;i<36;i++){const m=B.MeshBuilder.CreatePlane("pf",{size:1},sc),q=new B.StandardMaterial("pf",sc);q.disableLighting=true;q.diffuseColor=B.Color3.Black();q.emissiveColor=new B.Color3(.85,.84,.82);q.opacityTexture=t;q.alpha=0;q.disableDepthWrite=true;m.material=q;m.billboardMode=7;m.isPickable=false;m.setEnabled(false);L.push({m,q,l:0})}
