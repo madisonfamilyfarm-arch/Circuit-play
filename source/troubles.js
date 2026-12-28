@@ -32,7 +32,7 @@ function lessonLines3(){return [...HJ.flatMap(j=>j.q?[j.why,j.hint,j.win]:[j.d])
 /* X: tools from the 3D house. Returns {set(kind), tick(dt,now), block(x,z), ring()} */
 function makeTroubles(X){
  const{B,sc,M,cam3,redo,sg}=X,V=(x,y,z)=>new B.Vector3(x,y,z);
- M.P("fur","#77706a",0,1,{t:"cloth",b:2.5,s:.05});M.P("furd","#26231f",0,1);M.P("furl","#cfc8bd",0,1);M.P("ice","#cfeaff",0,.06,{al:.78,cc:1});M.P("gold","#ffcc44",1,.2);M.P("flood","#3b5c60",0,.04,{al:.62});
+ M.P("fur","#77706a",0,1,{t:"cloth",b:2.5,s:.05});M.P("furd","#26231f",0,1);M.P("furl","#cfc8bd",0,1);M.P("ice","#cfeaff",0,.06,{al:.78,cc:1});M.P("gold","#ffcc44",1,.2);M.P("flood","#3b5c60",0,.2,{al:.62});
  const grp=(x,y,z)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);return g};
  const put=(m,mat,par,cast=1)=>{m.material=M[mat];m.parent=par;m.isPickable=false;m.receiveShadows=true;if(cast)sg.addShadowCaster(m);return m};
  const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
