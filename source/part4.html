@@ -220,8 +220,8 @@ function frame(now){
 }
 addEventListener("pagehide",save);setInterval(save,4000);
 const hot=window.claude&&window.claude.hot;
-function start(d){setMsg(msgOff);try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
-hot&&hot.snapshot&&hot.snapshot(()=>({level}));
+function start(d){setMsg(msgOff);try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();const o=d&&d.place||takePlace();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(o)backInPlace(o).then(k=>{if(k)toast(d&&d.place?"New version. Everything is where you left it.":"You are on the newest version. Everything is where you left it.",3600)});else if(!d||d.level===undefined)help()}
+hot&&hot.snapshot&&hot.snapshot(()=>({level,place:keepPlace()}));
 hot&&hot.ready?hot.ready(start):start((hot&&hot.data)||{});
 </script>
 </body>
