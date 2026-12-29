@@ -57,6 +57,7 @@ function sounds(){
   if(p.type==="speaker"){if(pw>.12){const t=performance.now(),S=SONGS[p.nm]||SONGS["Ode to Joy"];if(!p.wt||p.wt<t-900){p.wt=t;p.si=0}if(t>=p.wt){const[n,b]=S[p.si%S.length],L=b*S.bt;if(n!==null){const f=261.63*Math.pow(2,n/12),v=.09*Math.min(1,pw);ping(f,0,L/1000*.92,"triangle",v);ping(f/2,0,L/1000*.6,"sine",v*.5)}p.si=(p.si+1)%S.length;p.wt=t+L+(p.si?0:700)}}else p.wt=0}
   if(p.type==="siren"&&pw>.12){const t=performance.now();if(t>(p.wt||0)){p.wt=t+420;p.wu=!p.wu;ping(p.wu?980:720,0,.4,"square",.05)}}
   if(p.type==="bell"){const on=pw>.3;if(on&&!bellWas[p.id]){ping(660,0,.8);ping(523,.35,1)}bellWas[p.id]=on}});
+ if(H3&&H3.FM&&H3.FM.fly.on)want.motor=.35+H3.FM.fly.v/14;
  for(const k in HUM){const on=soundOn&&want[k];
   if(on&&!voices[k]){const o=ac.createOscillator(),g=ac.createGain();o.type=HUM[k][1];g.gain.value=HUM[k][2];o.connect(g);g.connect(ac.destination);o.start();voices[k]=o}
   if(on&&voices[k])voices[k].frequency.value=HUM[k][0]*(k==="motor"||k==="pump"?.6+want[k]:1);
