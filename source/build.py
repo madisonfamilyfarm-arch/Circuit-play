@@ -1,6 +1,6 @@
 import base64,json,sys,os,re
 h="".join(open(f"part{i}.html").read() for i in range(1,5))
-js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","toys.js","troubles.js","house3d.js"])
+js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","rocket.js","toys.js","troubles.js","house3d.js"])
 h=h.replace("/* ===== parts ===== */","const SPRITES="+open("sprites.json").read()+";\n"+open("looks.js").read()+"\n/* ===== parts ===== */",1)
 h=h.replace("/* ===== ui ===== */",open("parts3d.js").read()+js+"\n/* ===== ui ===== */")
 h=h.replace("ICONDATA","data:image/png;base64,"+base64.b64encode(open("icon.png","rb").read()).decode())
