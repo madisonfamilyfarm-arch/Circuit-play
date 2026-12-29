@@ -19,10 +19,14 @@ const PLACES={
  stage:{n:"the stage",b:[-16,-5,24,32],o:[-10.5,1.55,30.8],nrm:[0,0,-1],w:.62,at:[-10.5,26.3,0]},
  strip:{n:"the airstrip",b:[-44,9,34,46],o:[-14.3,1.3,37],nrm:[0,0,-1],w:.6,at:[-14.3,34.3,0]},
  hangar:{n:"the hangar",b:[-.2,8.2,28.8,36.2],o:[4,1.5,29.12],nrm:[0,0,1],w:.6,at:[4.1,32.2,3.14]},
+ den:{n:"the game room",b:[70,78,-6,0],o:[74.85,1.5,-.07],nrm:[0,0,-1],w:.56,at:[74.7,-1.25,0]},
+ music:{n:"the music room",b:[78,84,-6,0],o:[82.6,1.5,-.07],nrm:[0,0,-1],w:.56,at:[81.6,-1.9,.45]},
+ bath:{n:"the laundry room",b:[70,75,0,6],o:[71.3,1.5,.07],nrm:[0,0,1],w:.56,at:[71.7,2.5,3.2]},
+ bunk:{n:"the bunk room",b:[75,84,0,6],o:[78.6,1.5,.07],nrm:[0,0,1],w:.56,at:[78.6,2.6,3.14]},
  road:{n:"the road",b:[-14,8,-20,-12],o:[-7.8,1.3,-13.2],nrm:[0,0,1],w:.6,at:[-7.8,-10.2,3.14]}};
 /* where something is, in words. In between two places it says both */
 const ZONES=()=>Object.entries(PLACES).filter(([k])=>k!=="front"&&k!=="back").map(([k,q])=>[q.n.replace(/^the /,"").replace(/^./,c=>c.toUpperCase()),q.b,k]).concat([["Creek",[8,11.6,-47,47],"creek"],["Rocket pad",[-8.6,-4.4,7.4,13],"pad"],["Pond",[.8,4.8,8.2,11.2],"pond"],["Front yard",PLACES.front.b,"front"],["Back yard",PLACES.back.b,"back"]]);
-function zoneOf(p){const q=p.pos?[p.pos[0]+p.nrm[0]*.3,0,p.pos[2]+p.nrm[2]*.3]:p,L=ZONES().map(([n,b,k])=>{const dx=Math.max(b[0]-q[0],0,q[0]-b[1]),dz=Math.max(b[2]-q[2],0,q[2]-b[3]);return{n,k,d:Math.hypot(dx,dz),a:(b[1]-b[0])*(b[3]-b[2]),e:Math.min(q[0]-b[0],b[1]-q[0],q[2]-b[2],b[3]-q[2])}}),room=k=>["living","kitchen","bedroom","shop","barn","garage","green","hangar","den","bath","kids","laundry"].includes(k),IN=L.filter(z=>z.d<=0).sort((a,b)=>a.a-b.a);
+function zoneOf(p){const q=p.pos?[p.pos[0]+p.nrm[0]*.3,0,p.pos[2]+p.nrm[2]*.3]:p,L=ZONES().map(([n,b,k])=>{const dx=Math.max(b[0]-q[0],0,q[0]-b[1]),dz=Math.max(b[2]-q[2],0,q[2]-b[3]);return{n,k,d:Math.hypot(dx,dz),a:(b[1]-b[0])*(b[3]-b[2]),e:Math.min(q[0]-b[0],b[1]-q[0],q[2]-b[2],b[3]-q[2])}}),room=k=>["living","kitchen","bedroom","shop","barn","garage","green","hangar","den","music","bath","bunk"].includes(k),IN=L.filter(z=>z.d<=0).sort((a,b)=>a.a-b.a);
  if(IN.length&&room(IN[0].k))return IN[0].n;const yard=k=>k==="front"||k==="back",near=L.filter(z=>z.d>0&&!yard(z.k)).sort((a,b)=>a.d-b.d);
  if(IN.length&&!yard(IN[0].k)){const o=near[0];return IN[0].e<1&&o&&o.d<1.2&&!room(o.k)?IN[0].n+" / "+o.n:IN[0].n}
  const[a,b]=near;if(a&&b&&a.d<9&&b.d<9&&b.d-a.d<Math.max(1,a.d*.4))return a.n+" / "+b.n;if(a&&a.d<3.5)return"By the "+a.n.toLowerCase();return IN.length?IN[0].n:a?"By the "+a.n.toLowerCase():"Yard"}

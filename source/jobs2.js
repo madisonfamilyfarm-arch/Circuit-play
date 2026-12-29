@@ -117,6 +117,13 @@ JG("The stage",[
 ["Movie snacks","living","Set up a popcorn machine with a switch.",["battery","switch","popcorn"],["+ 1 2 -"],Q=>Q.E.pop>5&&Q.ctl("switch","popcorn",0,1)],
 ["Raise the flag","front","Raise a flag in the front yard every day, and take it down at night. Use the clock switch.",["battery","clock","flag"],["+ 1 2 -"],Q=>Q.ctl("clock","flag",0,1),{nm:{clock:"Day"}}],
 ["Balloon party","stage","Blow up a balloon and let it go.",["battery","button","balloon"],["+ 1 2 -"],Q=>Q.E.ball>0],
+["Light the game room","den","Go down the stairs in the corner of the bedroom. Put a light in the game room, with a switch.",["battery","switch","bulb"],["+ 1 2 -"],Q=>Q.ctl("switch",[...LAMP,"bigled","lantern","chand","neon"],"den",1)],
+["Somebody is downstairs","den","Make a light that comes on by itself when you walk into the game room.",["battery","motion","bulb"],["+ 1 2 -"],Q=>Q.ctl(["motion","beam"],[...LAMP,"bigled","lantern","chand","neon"],"den",1)],
+["Band practice","music","Get the music room going. Run a drum machine and a radio.",["battery","drum","radio"],["+ 1 -","+ 2 -"],Q=>Q.on("drum","music").length&&Q.on("radio","music").length],
+["Run the washing machine","bath","The washing machine lost its motor. Put a fan motor in the laundry room, with a kitchen timer that shuts it off.",["battery","dial","motor"],["+ 1 2 -"],Q=>Q.ctl("dial","motor","bath",1)],
+["Laundry leak","bath","Washing machines can leak. Put a water sensor and a buzzer in the laundry room.",["battery","water","buzzer"],["+ 1 2 -"],Q=>Q.ctl("water",NOISE,"bath",1)],
+["Bunk room night light","bunk","Make a night light for the bunk room that comes on at night by itself. Use the clock switch.",["battery","clock","candle"],["+ 1 2 -"],Q=>Q.ctl(["clock","light"],[...LAMP,"candle","lantern","lava","neon"],"bunk",1),{nm:{clock:"Night"}}],
+["Radio to the house","bunk","Wires cannot go up the stairs, but a radio can. Put a radio sender in the bunk room.",["battery","button","tx"],["+ 1 2 -"],Q=>Q.ctl("button","tx","bunk",1)],
 ["Colored smoke","stage","Put a smoke machine on the stage, and pick any color except gray.",["battery","fogger"],["+ 1 -"],Q=>Q.on("fogger","stage").some(p=>p.nm&&p.nm!=="Gray"),{nm:{fogger:"Purple"}}],
 ["Spooky fog","stage","Fill the stage with low fog at night, and shine a colored light through it.",["battery","fog","rgb"],["+ 1 -","+ 2.2","2.3 -"],Q=>Q.on("fog","stage").length&&Q.on("rgb","stage").length,{time:"night"}],
 ["Confetti cannon","stage","Fire a confetti cannon with a button.",["battery","button","confetti"],["+ 1 2 -"],Q=>Q.E.conf>0&&Q.ctl(["button","detonator","switch","clap","plate"],"confetti")],
@@ -151,7 +158,7 @@ JG("Barn, yard and road",[
 
 /* turn the short form into jobs the house understands */
 const WINS=["That works. Nice job.","It works, and you built it.","Perfect. That is good wiring.","Look at that. It works.","Done, and done right.","That is exactly it."];
-{const MC={living:3,bedroom:3,porch:3,front:3,kitchen:3,barn:4,stage:6,green:6,hangar:6};
+{const MC={den:3,music:3,bath:3,bunk:3,living:3,bedroom:3,porch:3,front:3,kitchen:3,barn:4,stage:6,green:6,hangar:6};
 J2.forEach(([g,n,pl,d,ps,ws,t,x={}],ji2)=>{const P=PLACES[pl],f=frameOf(P.nrm),auto=ps.map((s,i)=>s.includes("@")?-1:i).filter(i=>i>=0),mc=MC[pl]||5,W=k=>ps[k]==="mcu"?1.35:1,rows=auto.length>mc?[auto.slice(0,Math.ceil(auto.length/2)),auto.slice(Math.ceil(auto.length/2))]:[auto],p=ps.map(s=>{const[ty,q]=s.split("@");return q?[ty,...q.split(",").map(Number)]:[ty]});
  rows.forEach((R,ri)=>{let u=-R.reduce((a,k)=>a+W(k),0)/2;R.forEach(k=>{const c=u+W(k)/2;u+=W(k);const y=P.o[1]-ri*.5;p[k].push(...[0,1,2].map(m=>+(P.o[m]+f.r[m]*c*P.w+(m===1?y-P.o[1]:0)).toFixed(3)),...P.nrm)})});
  const s=[],nd=(tk)=>tk==="+"?"0.1":tk==="-"?"0.0":tk;ws.forEach(w=>{const T2=w.split(" ");let at=null;T2.forEach(tk=>{if(/^\d+$/.test(tk)){if(at)s.push([at,tk+".0"]);at=tk+".1"}else{const q=nd(tk);if(at)s.push([at,q]);at=q}})});
