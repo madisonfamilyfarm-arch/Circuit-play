@@ -235,6 +235,50 @@ const T={
  bomb:{n:"Glitter bomb",t:two(),R:60,only3:1,info:"A pretend cartoon bomb, full of glitter. Give it power and stand back. It fills itself up again."},
  traffic:{n:"Traffic light",t:[[-50,-24,"R"],[-50,0,"Y"],[-50,24,"G"],[50,0,"-"]],info:"Three lights in one: red, yellow and green. Cars on the road obey it."},
  counter:{n:"Counter",t:two(),R:900,info:"Adds one every time the power comes on. Good for counting visitors."},
+ beam:{n:"Laser beam",t:two(),only3:1,tog:1,info:"Shoots a red beam straight out. It connects when somebody walks through the beam."},
+ knife:{n:"Knife switch",t:two(),only3:1,tog:1,info:"The big old kind of switch from a mad scientist's lab. Tap it to flip the lever."},
+ pull:{n:"Pull chain",t:two(),only3:1,tog:1,info:"Tap to pull the chain. It stays on until you pull it again."},
+ estop:{n:"Stop button",t:two(),only3:1,tog:1,info:"The other way around from a switch. It is always connected, until you hit it. Good for stopping a big machine."},
+ dial:{n:"Kitchen timer",t:two(),only3:1,tog:1,info:"Tap it and it connects, ticks, and turns itself off. Pick how long."},
+ doorsw:{n:"Door sensor",t:two(),only3:1,tog:1,info:"Connects when the front door of the house is open."},
+ clock:{n:"Clock switch",t:two(),only3:1,tog:1,info:"Connects at the time of day you pick."},
+ tx:{n:"Radio sender",t:two(),R:200,only3:1,info:"No wires needed. When it has power, every radio listener on the same channel connects, anywhere on the farm."},
+ rx:{n:"Radio listener",t:two(),only3:1,tog:1,info:"A switch that works by radio. It connects while a radio sender on its channel has power."},
+ windsw:{n:"Wind sensor",t:two(),only3:1,tog:1,info:"Connects when a fan blows on it, or when a storm blows outside."},
+ animal:{n:"Animal sensor",t:two(),only3:1,tog:1,info:"Connects when a cow, a sheep, a chicken or a raccoon comes close. People do not set it off."},
+ carsw:{n:"Car sensor",t:two(),only3:1,tog:1,info:"Connects when a car drives by. Put it near the road."},
+ lucky:{n:"Lucky switch",t:two(),only3:1,tog:1,info:"Rolls the dice over and over. Sometimes it connects, and sometimes it does not."},
+ spot:{n:"Spotlight",t:two(),R:60,only3:1,info:"A stage light with a bright beam."},
+ lava:{n:"Lava lamp",t:two(),R:110,only3:1,info:"Slow glowing blobs. Very relaxing."},
+ neon:{n:"Neon tube",t:two(),R:110,only3:1,info:"A bent glass tube that glows. Pick a color."},
+ bigled:{n:"Super LED",t:two("+","-"),R:240,only3:1,info:"A really bright light that never pops, even at 100 volts. It has its own resistor inside. More volts, much brighter."},
+ strobe:{n:"Strobe light",t:two(),R:90,only3:1,info:"Flashes fast and bright, for a party. It can bother people who are sensitive to flashing lights."},
+ lantern:{n:"Lantern",t:two(),R:100,only3:1,info:"A warm, flickering light for a porch or a barn."},
+ beacon:{n:"Beacon light",t:two(),R:100,only3:1,info:"A spinning orange warning light, like on a tow truck."},
+ lasers:{n:"Laser show",t:two(),R:100,only3:1,info:"Six colored beams that sweep around."},
+ candle:{n:"Electric candle",t:two(),R:180,only3:1,info:"Looks like a flame, but it is safe."},
+ chand:{n:"Chandelier",t:two(),R:70,only3:1,info:"Six little lights. It looks best on the ceiling."},
+ horn:{n:"Air horn",t:two(),R:100,only3:1,info:"One very loud honk, for as long as it has power."},
+ drum:{n:"Drum machine",t:two(),R:120,only3:1,info:"Plays a beat over and over."},
+ chime:{n:"Wind chimes",t:two(),R:150,only3:1,info:"Soft ringing notes, a little different every time."},
+ firebell:{n:"Fire bell",t:two(),R:100,only3:1,info:"The loud red bell from school. Burglars hate it."},
+ radio:{n:"Radio",t:two(),R:100,only3:1,info:"Plays one old song after another."},
+ cuckoo:{n:"Cuckoo clock",t:two(),R:200,only3:1,info:"A little bird pops out and says cuckoo."},
+ wave:{n:"Waving hand",t:two(),R:80,only3:1,info:"A robot hand that waves hello. More power, faster waving."},
+ flag:{n:"Flag raiser",t:two(),R:80,only3:1,info:"Power raises the flag. Without power it comes down."},
+ ferris:{n:"Ferris wheel",t:two(),R:70,only3:1,info:"A tiny ferris wheel. The seats stay level while it turns."},
+ drone:{n:"Toy drone",t:two(),R:70,only3:1,info:"Lifts off its pad and hovers. More power, higher up."},
+ robot:{n:"Dancing robot",t:two(),R:90,only3:1,info:"He dances when he has power. More power, faster dancing."},
+ launch:{n:"Ball launcher",t:two(),R:60,only3:1,info:"Shoots little bouncy balls, straight out. More power, farther and faster."},
+ popcorn:{n:"Popcorn machine",t:two(),R:70,only3:1,info:"Pop, pop, pop. It never runs out."},
+ fountain:{n:"Fountain",t:two(),R:80,only3:1,info:"Shoots water up in the air. More power, higher."},
+ toaster:{n:"Toaster",t:two(),R:60,only3:1,info:"Give it power and wait. Ding!"},
+ icer:{n:"Ice maker",t:two(),R:90,only3:1,info:"Drops ice cubes. It makes the air around it cold, so a cold sensor will notice."},
+ aircon:{n:"Air conditioner",t:two(),R:60,only3:1,info:"Blows cold air, and slowly cleans smoke out of the room."},
+ balloon:{n:"Balloon pump",t:two(),R:80,only3:1,info:"Blows up a balloon and lets it float away. Too much power, and it pops."},
+ volts:{n:"Volt meter",t:two(),R:1000000,only3:1,info:"Shows how many volts there are between its two screws. Wire it across a part, not in line with it."},
+ panel:{n:"Display panel",t:two(),R:150,only3:1,info:"A screen of your own. Write on it, draw on it, make pages that take turns, or show what a computer says."},
+ note:{n:"Sticky note",t:[],only3:1,info:"Write anything on it, so you remember what is what. It needs no power."},
  rover:{n:"Rover",t:[],only3:1,info:"A little robot car with its own battery and computer. Tap Code to tell it where to go, then Go."},
  mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then tap Code. Every one has its own program, a little screen, a speaker and a radio. The 5V pin also feeds sensors wired to IN1 and IN2."}
 };
@@ -250,13 +294,13 @@ const WV=p=>p.wv>0?p.wv:9;
 const BR=p=>BV(p)===3?40:.5;
 /* small parts that pop when they get more than 40 volts */
 const POPS=["bulb","strings","sign","rgb","traffic","buzzer","bell","speaker","counter","camera","keys","mcu"];
-const SWT=["switch","button","detonator","light","motion","temp","cold","odd","water","keypad","smoke","timer","plate","clap"];
-const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
+const SWT=["switch","button","detonator","light","motion","temp","cold","odd","water","keypad","smoke","timer","plate","clap","beam","knife","pull","estop","dial","doorsw","clock","rx","windsw","animal","carsw","lucky"];
+const LOADS=["tx","bigled","spot","lava","neon","strobe","lantern","beacon","lasers","candle","chand","horn","drum","chime","firebell","radio","cuckoo","wave","flag","ferris","drone","robot","launch","popcorn","fountain","toaster","icer","aircon","balloon","panel","bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
 
 /* ===== state ===== */
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
-function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:type==="estop",val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:type==="dial"?10:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){

@@ -1,13 +1,14 @@
 import base64,json,sys,os,re
 h="".join(open(f"part{i}.html").read() for i in range(1,5))
-js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","rover.js","cannon.js","rocket.js","toys.js","troubles.js","burglar.js","farm.js","moon.js","finder.js","bomb.js","github.js","jobs2.js","detect.js","house3d.js"])
+js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","rover.js","cannon.js","rocket.js","toys.js","troubles.js","burglar.js","extra.js","blast.js","farm.js","moon.js","finder.js","bomb.js","github.js","jobs2.js","detect.js","house3d.js"])
 h=h.replace("/*CODEJS*/",open("code.js").read(),1)
 h=h.replace("/* ===== parts ===== */","const SPRITES="+open("sprites.json").read()+";\n"+open("looks.js").read()+"\n/* ===== parts ===== */",1)
-h=h.replace("/* ===== ui ===== */",open("parts3d.js").read()+js+"\n/* ===== ui ===== */")
+h=h.replace("/* ===== ui ===== */",open("more3d.js").read()+"\n"+open("parts3d.js").read()+js+"\n/* ===== ui ===== */")
 h=h.replace("ICONDATA","data:image/png;base64,"+base64.b64encode(open("icon.png","rb").read()).decode())
 F="node_modules/@fontsource/"
 def face(fam,f): return "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,base64.b64encode(open(f,'rb').read()).decode())
 h=h.replace(":root{",face("Patrick Hand",F+"patrick-hand/files/patrick-hand-latin-400-normal.woff2")+face("Gochi Hand",F+"gochi-hand/files/gochi-hand-latin-400-normal.woff2")+"\n:root{",1)
+h=h.replace("</body>",'<script type="text/plain" id="glld">'+open("gltf2loader.js").read().replace("</script","<\\/script")+'</script>\n<script type="text/plain" id="megl">'+base64.b64encode(open("me.glb","rb").read()).decode()+'</script>\n</body>',1)
 os.makedirs("out",exist_ok=True)
 open("out/index.html","w").write(h)
 if "full" in sys.argv:

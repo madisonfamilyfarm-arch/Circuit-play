@@ -1,6 +1,6 @@
 # Circuit Play
 
-Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box them up as your own parts, then use them in a 3D house and yard to fix things. There are 159 jobs in the house and on the farm, and they count by themselves when you build them.
+Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box them up as your own parts, then use them in a 3D house and yard to fix things. There are 172 jobs in the house and on the farm, and they count by themselves when you build them.
 
 ## Turn on the link (one time)
 
@@ -20,3 +20,7 @@ Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box t
 - `babylon.js` draws the 3D house (Babylon.js, Apache 2.0 license).
 - `sw.js` saves the game on the device.
 - `source/` has the pieces the game is built from.
+
+## Credits
+
+Casual Character by [Quaternius](https://quaternius.com), from [Poly Pizza](https://poly.pizza). 3D by [Babylon.js](https://www.babylonjs.com).

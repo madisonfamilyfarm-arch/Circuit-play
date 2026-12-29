@@ -1,5 +1,5 @@
 /* ===== parts you invent: a circuit packed into a box ===== */
-const AUTO=["plate","wheel","wind","keypad","smoke","motion","light","temp","cold","odd","water","solar"];
+const AUTO=["beam","doorsw","clock","rx","windsw","animal","carsw","lucky","plate","wheel","wind","keypad","smoke","motion","light","temp","cold","odd","water","solar"];
 let BOXES=[];try{BOXES=JSON.parse(localStorage.getItem("sc-boxes")||"[]")}catch(e){}
 const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","cold","odd","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","bomb","fog","confetti","snow","bigfan","recharge","wheel","rod","traffic","counter","wind","crank","timer","plate","clap"];
 const lidImg={};
@@ -11,7 +11,7 @@ function fillBox(p){const b=T[p.type].box;p.sub=b.parts.map((q,i)=>({id:p.id+"s"
 /* open every box up into plain parts and wires for the solver */
 function flat(ps,ws){if(!ps.some(p=>p.sub))return[ps,ws];const O=[],W=[],map={};ps.forEach(p=>{if(!p.sub){O.push(p);return}O.push(...p.sub);W.push(...p.iw);T[p.type].box.pins.forEach((q,i)=>{const[a,t]=q[0].split(".");map[p.id+":"+i]=p.id+"s"+a+":"+t})});ws.forEach(w=>W.push({a:map[w.a]||w.a,b:map[w.b]||w.b,src:w}));return[O,W]}
 const leaves=ps=>ps.some(p=>p.sub)?ps.flatMap(p=>p.sub||[p]):ps;
-const flipOn=p=>{if(useIt(p))return;if(H3&&AUTO.includes(p.type)&&p.type!=="keypad")p.cov=!p.cov;else p.on=!p.on;ping(p.on||p.cov?700:450,0,.05,"square",.05)};
+const flipOn=p=>{if(useIt(p))return;if(p.type==="dial"){const on=(p.til||0)>performance.now();p.til=on?0:performance.now()+(p.val||10)*1000;ping(on?450:900,0,.06,"triangle",.07);return}if(H3&&AUTO.includes(p.type)&&p.type!=="keypad")p.cov=!p.cov;else p.on=!p.on;ping(p.on||p.cov?700:450,0,.05,"square",.05)};
 /* the box on the whiteboard */
 function faceOf(p){return p.sub.filter(s=>FACE.includes(s.type))}
 function drawBox(c,p,now,tray){const b=T[p.type].box,sub=p.sub||fillBox({type:p.type,id:"t"}).sub,F=sub.filter(s=>FACE.includes(s.type)).slice(0,6),n=Math.max(1,F.length),cols=n<3?n:n<5?2:3,rows=Math.ceil(n/cols),H=Math.max(44,b.pins.length*14);
@@ -45,7 +45,7 @@ function makerSheet(){const[ps,ws]=flat(parts,wires);if(ps.length<2){modal('<h2>
 function saveBoxes(){try{localStorage.setItem("sc-boxes",JSON.stringify(BOXES))}catch(e){toast("This device would not save the part for next time.")}}
 const back2=()=>H3||H3away;
 /* list of parts for the trays: yours first */
-const FRONT=["battery","solar","switch","mcu","rover","wind","bigfan","recharge","wheel","rod","camera","keypad","keys","smoke","fogger","fog","confetti","snow","siren","flood","strings","sprinkler","feeder","firework","bomb","disco","bubbles","traffic","sign","timer","plate","clap","crank","counter"];
+const FRONT=["battery","solar","switch","mcu","rover","panel","wind","bigfan","recharge","wheel","rod","camera","keypad","keys","smoke","fogger","fog","confetti","snow","siren","flood","strings","sprinkler","feeder","firework","bomb","disco","bubbles","traffic","sign","timer","plate","clap","crank","counter"];
 const trayKeys=()=>[...BOXES.map(b=>"box"+b.id).reverse(),...FRONT,...Object.keys(T).filter(k=>!T[k].box&&!FRONT.includes(k))];
 /* ---- pen for sketching on the whiteboard ---- */
 let notes=[],penOn=false,penCol="#1f5fbf",stroke=null;try{notes=JSON.parse(localStorage.getItem("sc-notes")||"[]")}catch(e){}
