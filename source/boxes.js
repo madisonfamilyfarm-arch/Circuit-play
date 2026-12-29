@@ -1,5 +1,5 @@
 /* ===== parts you invent: a circuit packed into a box ===== */
-const AUTO=["beam","doorsw","clock","rx","windsw","animal","carsw","lucky","plate","wheel","wind","keypad","smoke","motion","light","temp","cold","odd","water","solar"];
+const AUTO=["beam","face","doorsw","clock","rx","windsw","animal","carsw","lucky","plate","wheel","wind","keypad","smoke","motion","light","temp","cold","odd","water","solar"];
 let BOXES=[];try{BOXES=JSON.parse(localStorage.getItem("sc-boxes")||"[]")}catch(e){}
 const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","cold","odd","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","bomb","fog","confetti","snow","bigfan","recharge","wheel","rod","traffic","counter","wind","crank","timer","plate","clap"];
 const lidImg={};

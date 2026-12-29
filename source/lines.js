@@ -1,6 +1,7 @@
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
  bigled:"A super LED. It is very bright, and it never pops.",
+ face:"A face spotter. It only connects when it sees the kind of person you pick.",
  beam:"A laser beam. Walk through it, and it connects.",
  knife:"A knife switch. Down is on.",
  pull:"A pull chain. Pull it once for on, and again for off.",

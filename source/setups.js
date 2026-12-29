@@ -18,6 +18,8 @@ function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxe
     const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="battery"?{val:1000}:q.type==="smoke"?{lb:tag}:{}));wire(m[0],1,m[1],0,0);for(let i=2;i<m.length;i++){wire(i===2?m[1]:m[i-1],i===2?1:0,m[i],0,0);wire(i===2?m[0]:m[i-1],i===2?0:1,m[i],1,1)}
     if(k===0){const R=plan(["switch","fogger","heater"],inner(k));if(R){const r=R.map((q,i)=>place(q.type,q.pos,q.nrm,i===0?{lb:"Make smoke"}:{}));wire(m[0],1,r[0],0,2);wire(r[0],1,r[1],0,2);wire(r[1],0,r[2],0,2);wire(r[1],1,r[2],1,3);wire(r[2],1,m[0],0,3)}}
     done++;await rest()}return{done,skip,miss}},
+  /* a magnet lock by every door and every window */
+  async locks(doors,wins){let n=0,miss=0;const W=[0,1,2,3].flatMap(inner);for(const[c,m]of[...doors.map(d=>[d,2.3]),...wins.map(d=>[d,1.7])]){if(leaves(parts).some(p=>p.type==="lock"&&!p.dead&&V3.dist((p.host||p).pos,c)<m))continue;const q=find("lock",W,[],c,[1.5,1.2,1.8,2.1,2.35,.85]);if(q&&V3.dist(q.pos,c)<m){place("lock",q.pos,q.nrm,{});n++}else miss++;await rest()}return{n,miss}},
   /* motion starts a two second countdown, and then the glitter bomb goes off */
   async trap(){const P=plan(["motion","battery","tc","battery","bomb"],inner(0));if(!P)return false;const[e,b1,t,b2,g]=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="tc"?{nm:"3",val:2}:{}));/* top circuit */wire(b1,1,e,0,0);wire(e,1,t,0,0);wire(t,1,b1,0,1);/* bottom circuit */wire(b2,1,t,2,2);wire(t,3,g,0,2);wire(g,1,b2,0,3);return true},
   /* a chip that sets off a siren when somebody without the code tries a door */

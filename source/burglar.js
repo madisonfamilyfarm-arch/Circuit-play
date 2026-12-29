@@ -4,7 +4,7 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
  if(!M.skin){M.skin=M.cream.clone("skin");M.skin.albedoColor=new B.Color3(.86,.6,.44);M.skin.albedoTexture=null}
  if(!M.gold){M.gold=M.brass.clone("gold");M.gold.albedoColor=new B.Color3(1,.7,.16)}
  /* the trophy and its stand, in the living room */
- const TP=[-2.35,-.95];X.SOL.push({b:[TP[0]-.2,0,TP[1]-.2,TP[0]+.2,.78,TP[1]+.2],tag:"stuff",wire:true,walk:true,ray:true});
+ const TP=[-2.35,-.95];X.SOL.push({b:[TP[0]-.2,0,TP[1]-.2,TP[0]+.2,.78,TP[1]+.2],tag:"stuff",wire:true,walk:true,ray:true,surf:true,faces:[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]});
  make((b,s,c)=>{b(0,.03,0,.4,.06,.4,"walnut");b(0,.4,0,.3,.7,.3,"walnut");b(0,.77,0,.4,.04,.4,"walnut")}).position.set(TP[0],0,TP[1]);
  const cup=make((b,s,c)=>{b(0,.03,0,.13,.06,.13,"black");c("y",0,.09,0,.05,.07,"gold",.03);c("y",0,.2,0,.07,.16,"gold",.17);for(const q of[-1,1]){b(q*.1,.24,0,.05,.018,.02,"gold");b(q*.12,.2,0,.018,.09,.02,"gold");b(q*.095,.16,0,.05,.018,.02,"gold")}});cup.scaling.setAll(1.35);
  const g=new B.TransformNode("bg",sc),torso=make((b,s,c)=>{for(let i=0;i<7;i++)c("y",0,.8+i*.075,0,.31+.02*Math.sin(i),.076,i%2?"white":"black");s(0,1.33,0,.34,.16,.26,"black");b(0,.76,0,.3,.08,.24,"dgrey",.03)},g),
@@ -12,31 +12,54 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
  const limb=(x,y,L,mat,end,em)=>{const n=make((b,s,c)=>{c("y",0,-L/2,0,.09,L,mat);if(end)b(0,-L,.05,.1,.07,.22,em,.03);else s(0,-L,0,.085,.1,.085,em)},g);n.position.set(x,y,0);return n};
  const L1=limb(-.085,.78,.74,"dgrey",1,"black"),L2=limb(.085,.78,.74,"dgrey",1,"black"),A1=limb(-.2,1.31,.5,"black",0,"skin"),A2=limb(.2,1.31,.5,"black",0,"skin");
  const sack=make((b,s,c)=>{s(0,0,0,.34,.42,.32,"tan");c("y",0,.22,0,.08,.08,"tan",.13)},g);sack.position.set(.16,1.12,-.24);g.setEnabled(false);
- const WAY=[[-24,-15.4],[-7,-15.4],[-1.7,-15.2],[-1.6,-12.2],[-1.05,-8.6],[-1.02,-6.0],[-1.02,-4.3],[TP[0]+.45,TP[1]-.35]];
- /* after the front door has been shut on him twice, he goes around the house and tries the back door */
- const BACK=[[3,-7.5],[7.3,-6.7],[7.3,6.6],[5,7.3],[4.97,6.05],[4.97,4.0],[3.3,2.6],[.98,.95],[.8,-.35],[.75,-1.35],[TP[0]+.55,TP[1]-.4]],WB=[...WAY.slice(0,4),...BACK];let R=WAY,turned=0;const knobAt=()=>R===WAY?6:R.length-6,atBack=()=>R!==WAY&&(turned?i>=7:i>=4);
+ /* ways in: the front door, the back door, then every window, one after the other around the house. app is the walk up to it, hop is the walk there from the one before, inn is the way inside to the middle of the living room */
+ const RD=[[-24,-15.4],[-7,-15.4],[-1.7,-15.2],[-1.6,-12.2]],NE=[7.4,-6.7],SE=[7.4,6.7],NW=[-7.4,-6.7],SW=[-7.4,6.7],HB=[-1.3,-2.2],BD=[[-3,1.4],[-2.12,.5],[-2.12,-.4],[-1.75,-.9],HB],KT=[[2.6,-3.4],[2.2,-1.72],[.9,-1.72],HB],SH=[[3.3,2.6],[.98,.95],[.8,-.35],[.75,-1.35],HB];
+ const IN=[{n:"front door",d:0,app:[...RD,[-1.05,-8.6],[-1.02,-6.0]],inn:[[-1.02,-4.3],HB]},
+  {n:"back door",d:1,app:[...RD,[3,-7.5],[7.3,-6.7],[7.3,6.6],[5,7.3],[4.97,6.05]],hop:[[3,-7.5],[7.3,-6.7],[7.3,6.6],[5,7.3],[4.97,6.05]],inn:[[4.97,4.0],...SH]},
+  {n:"workshop window",c:[6.1,1.5,2.85],app:[...RD,NE,[6.75,2.85]],hop:[[5,7.3],SE,[6.75,2.85]],inn:[[5.2,2.85],...SH]},
+  {n:"kitchen side window",c:[6.1,1.5,-2.45],app:[...RD,NE,[6.75,-2.45]],hop:[[6.75,-2.45]],inn:[[5.45,-2.45],[5.4,-.7],[2.6,-.7],...KT.slice(1)]},
+  {n:"kitchen window",c:[3.8,1.6,-5.1],app:[...RD,[3.8,-5.75]],hop:[NE,[3.8,-5.75]],inn:[[3.8,-3.9],...KT]},
+  {n:"living room window",c:[-3.8,1.5,-5.1],app:[...RD,[-3.8,-5.75]],hop:[[3.8,-7],[-3.8,-7],[-3.8,-5.75]],inn:[[-3.8,-4.3],[-2.4,-4.3],HB]},
+  {n:"living room side window",c:[-6.1,1.5,-2.9],app:[RD[0],NW,[-6.75,-2.9]],hop:[NW,[-6.75,-2.9]],inn:[[-4.7,-2.6],[-4.5,-1.7],[-3,-1.6],HB]},
+  {n:"bedroom side window",c:[-6.1,1.5,2.65],app:[RD[0],NW,[-6.75,2.65]],hop:[[-6.75,2.65]],inn:[[-5.3,2.65],...BD]},
+  {n:"bedroom window",c:[-3.2,1.5,5.1],app:[RD[0],NW,SW,[-3.2,5.75]],hop:[SW,[-3.2,5.75]],inn:[[-3.2,4.3],...BD]}];
+ let R=IN[0].app,way=0,inside=false,up=false,knock=false,calls=0;try{calls=+localStorage.getItem("sc-burgn")||0}catch(e){}
+ const TOP=X.top,held=e=>{const q=IN[e];return q.c?X.winHeld(q.c):X.held(q.d)},open=e=>!IN[e].c&&X.T().S[IN[e].d?"bdoor":"door"]>=.6;
  let st="off",i=0,x=0,z=0,yw=0,w=0,wait=240+Math.random()*180,T0=0,got=false,home=1e9,seen=0,step=0,panic=0;
  const cupHome=()=>{cup.parent=null;cup.position.set(TP[0],.79,TP[1]);cup.rotation.set(0,.4,0);cup.setEnabled(true)};cupHome();
- function start(){if(st!=="off")return;if(home<1e9){home=1e9;cupHome()}R=(S0().shut||0)>=2&&Math.random()<.75&&!X.job()?WB:WAY;turned=0;st="in";i=1;[x,z]=R[0];got=false;seen=0;panic=0;g.setEnabled(true)}
- function reset(){st="off";wait=240+Math.random()*180;g.setEnabled(false);home=1e9;got=false;cupHome()}
- const flee=()=>{st="out";i=Math.max(0,i-1);panic=1;if(got){got=false;cupHome()}};
+ const topHome=()=>{if(TOP)TOP.home()},loot=()=>up?TOP.item:cup;
+ function start(){if(st!=="off")return;if(home<1e9){home=1e9;cupHome();topHome()}const J=X.job();if(!J){calls++;try{localStorage.setItem("sc-burgn",calls)}catch(e){}}
+  /* after a few visits he finds out what is kept on the top floor */
+  const was=up;up=!!TOP&&!J&&calls>=3&&(calls===3||Math.random()<.65);if(up&&!was&&calls===3)toast("The burglar found out about the trophies on the top floor.",4600);way=0;R=IN[0].app;inside=false;knock=false;st="in";i=1;[x,z]=R[0];got=false;seen=0;panic=0;g.setEnabled(true)}
+ function reset(){st="off";wait=240+Math.random()*180;g.setEnabled(false);home=1e9;got=false;cupHome();topHome()}
+ /* he got in: from here he knows the way to the treasure, and the same way back out */
+ const enter=()=>{const q=IN[way];inside=true;R=[...q.app,...q.inn,...(up?TOP.way:[[TP[0]+.45,TP[1]-.35]])];i=q.app.length;st="in"};
+ const goOut=()=>{st="out";if(!inside){R=IN[way].app;i=R.length-1}else i=Math.max(0,i-1)};
+ const flee=()=>{goOut();panic=1;if(got){got=false;up?topHome():cupHome()}};
  function tick(dt,now,ps,job){EAR=st==="off"?null:[x,1,z];try{return tick2(dt,now,ps,job)}finally{EAR=null}}
  function tick2(dt,now,ps,job){let sh=false;const S=S0(),free=!job,live=ps.filter(p=>!p.dead);
-  if(home<1e9&&(home-=dt)<0){home=1e9;cupHome();sh=true;toast("The police brought your trophy back. Get that alarm ready.",4200)}
-  if(st==="off"){if(!free&&!job.bg)return false;const snd=live.some(p=>SCARE.includes(p.type)),eye=live.some(p=>p.type==="motion"||p.type==="plate"||p.type==="beam"),cam=live.some(p=>p.type==="camera"&&power(p)>.1);
+  if(home<1e9&&(home-=dt)<0){home=1e9;cupHome();topHome();sh=true;toast("The police brought your trophy back. Get that alarm ready.",4200)}
+  if(st==="off"){if(!free&&!job.bg)return false;const snd=live.some(p=>SCARE.includes(p.type)),eye=live.some(p=>p.type==="motion"||p.type==="face"||p.type==="plate"||p.type==="beam"),cam=live.some(p=>p.type==="camera"&&power(p)>.1);
    if(!S.bgv&&(snd&&eye||cam)&&wait>4)wait=4;wait-=dt*(free&&live.length<2?0:1);if(!free&&S.bgv&&wait>9)wait=9;if(wait>0)return false;S.bgv=1;start()}
-  const P=[x,1,z],eyes=S.tried&&performance.now()-Math.max(...S.tried)<5000&&live.find(p=>p.type==="mcu"&&p.pw)||live.find(p=>(p.type==="motion"||p.type==="plate"||p.type==="beam")&&p.on&&V3.dist(pos(p),P)<(p.type==="motion"&&free?8:3.6)),snd=live.find(p=>SCARE.includes(p.type)&&power(p)>.1&&V3.dist(pos(p),P)<17),near=snd&&V3.dist(pos(snd),P)<5&&!live.some(p=>(p.type==="motion"||p.type==="plate"||p.type==="beam")&&p.on),me=X.cam3.position,dm=Math.hypot(me.x-x,me.z-z);
-  if(st!=="out"&&st!=="off"&&snd&&(eyes||near)&&z>-14){flee();if(eyes){S.burg=(S.burg||0)+1;toast("Your alarm caught the burglar! Look at him run.",4200);[659,784,988].forEach((f,k)=>ping(f,k*.09,.2,"triangle",.09))}else toast("That scared him off. An alarm that goes off by itself would be even better.",4400)}
-  if(st==="in"||st==="out"){const bk=R!==WAY,door=X.T().S[bk?"bdoor":"door"]<.6;if(st==="in"&&i===knobAt()+(bk?0:0)&&door&&(bk?z<6.4&&z>5.6:z>-6.3)){st="knob";T0=2.2;(S.tried=S.tried||[0,0])[bk?1:0]=performance.now()}else{const q=R[i],dx=q[0]-x,dz=q[1]-z,d=Math.hypot(dx,dz),v=st==="out"?(panic?4.4:2.7):i<2?3.4:1.55,k=Math.min(d,v*dt);if(d>.02){x+=dx/d*k;z+=dz/d*k;const a=Math.atan2(dx,dz),e=((a-yw+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;yw+=e*Math.min(1,dt*9)}w+=dt*v*(st==="in"&&i>1?4.4:3);
-    if(d<.05){if(st==="in"){if(i===R.length-1){st="grab";T0=1.3}else i++}else if(i>0)i--;else{st="off";g.setEnabled(false);sh=true;wait=240+Math.random()*260;if(got){home=22;cup.setEnabled(false);S.lost=(S.lost||0)+1;toast("The burglar got your gold trophy! Build an alarm: battery, motion sensor and siren in one loop.",5600);[330,262,196].forEach((f,k)=>ping(f,k*.16,.24,"triangle",.09))}got=false}}
-    if(dm<9&&(step+=dt*v)>.75){step=0;ping(st==="out"?120:78,0,.05,"sine",st==="out"?.09:.05)}}}
-  else if(st==="knob"){const bk=R!==WAY;T0-=dt;yw=bk?Math.PI:0;if((T0*6|0)%2)A2.rotation.x=-1.3;if(T0<=0){panic=0;if(!bk){S.shut=(S.shut||0)+1;if(S.shut>=2&&free){R=[...WAY.slice(0,6),...BACK];turned=1;st="in";i=5;i=6;toast("The front door is shut again, so he is sneaking around to the back door.",4200)}else{st="out";i=5;toast("The burglar found the door shut, so he gave up.",3600)}}else{st="out";i--;S.bshut=(S.bshut||0)+1;toast("The back door is shut too. He gave up and went home.",3600)}}}
-  else if(st==="grab"){T0-=dt;yw+=(Math.atan2(TP[0]-x,TP[1]-z)-yw)*Math.min(1,dt*8);if(T0<=.5&&!got){got=true;cup.parent=g;cup.position.set(.0,.98,.34);cup.rotation.set(0,0,0)}if(T0<=0){st="out";i=R.length-2;panic=0}}
+  const P=[x,1,z],PR=realPos(P),eyes=S.tried&&performance.now()-Math.max(...S.tried)<5000&&live.find(p=>p.type==="mcu"&&p.pw)||live.find(p=>(p.type==="motion"||p.type==="face"||p.type==="plate"||p.type==="beam")&&p.on&&V3.dist(realPos(pos(p)),PR)<(p.type==="motion"&&free?8:3.6)),snd=live.find(p=>SCARE.includes(p.type)&&power(p)>.1&&V3.dist(realPos(pos(p)),PR)<17),near=snd&&V3.dist(realPos(pos(snd)),PR)<5&&!live.some(p=>(p.type==="motion"||p.type==="face"||p.type==="plate"||p.type==="beam")&&p.on),me=X.cam3.position,dm=V3.dist(realPos([me.x,1,me.z]),PR);
+  if(st!=="out"&&st!=="off"&&snd&&(eyes||near)&&(z>-14||x>60)){flee();if(eyes){S.burg=(S.burg||0)+1;toast("Your alarm caught the burglar! Look at him run.",4200);[659,784,988].forEach((f,k)=>ping(f,k*.09,.2,"triangle",.09))}else toast("That scared him off. An alarm that goes off by itself would be even better.",4400)}
+  if(st==="in"||st==="out"){const q=R[i],dx=q[0]-x,dz=q[1]-z,d=Math.hypot(dx,dz),hot=!inside||i<IN[way].app.length,v=st==="out"?(panic?4.4:2.7):hot?(i<2||way?3.4:1.9):up?2.3:1.55,k=Math.min(d,v*dt);
+    /* the next step is on another floor */if(d>30){[x,z]=q;for(let k=0;k<4;k++)ping(118+k*14,k*.13,.07,"triangle",.08)}else if(d>.02){x+=dx/d*k;z+=dz/d*k;const a=Math.atan2(dx,dz),e=((a-yw+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;yw+=e*Math.min(1,dt*9)}w+=dt*v*(st==="in"&&!hot?4.4:3);
+    if(d<.05||d>30){if(st==="in"){if(i<R.length-1)i++;else if(inside){st="grab";T0=1.3}else if(open(way))enter();else{st="knob";T0=IN[way].c?1.5:2.2;knock=false;if(!IN[way].c)(S.tried=S.tried||[0,0])[IN[way].d]=performance.now()}}
+     else if(i>0)i--;else{st="off";g.setEnabled(false);sh=true;wait=240+Math.random()*260;if(got){home=22;loot().setEnabled(false);S.lost=(S.lost||0)+1;toast(up?"The burglar got the crown from the top floor! Guard the stairs next time.":"The burglar got your gold trophy! Build an alarm: battery, motion sensor and siren in one loop.",5600);[330,262,196].forEach((f,k)=>ping(f,k*.16,.24,"triangle",.09))}got=false}}
+    if(dm<9&&(step+=dt*v)>.75){step=0;ping(st==="out"?120:78,0,.05,"sine",st==="out"?.09:.05)}}
+  else if(st==="knob"){const q=IN[way],c=q.c||(q.d?[5,1,5.1]:[-1.02,1,-5.1]);T0-=dt;yw=Math.atan2(c[0]-x,c[2]-z);if((T0*6|0)%2)A2.rotation.x=-1.3;
+   if(knock){if(open(way))enter();else if(T0<-4){knock=false;T0=0}}
+   else if(T0<=0){panic=0;if(!free){S.shut=(S.shut||0)+1;goOut();toast("The burglar found the door shut, so he gave up.",3600)}
+    else if(!held(way)){if(q.c){ping(300,0,.12,"sawtooth",.05);ping(360,.12,.14,"sawtooth",.05);toast("The "+q.n+" was not locked. He is climbing in.",3800);enter()}else{knock=true;S[q.d?"xb":"xf"]=1;X.T().S[q.d?"bhand":"hand"]=1;ping(180,0,.08,"triangle",.08);toast("The "+q.n+" was shut, but not locked. He opened it.",3800)}}
+    else{if(!way)S.shut=(S.shut||0)+1;else if(way===1)S.bshut=(S.bshut||0)+1;if(way===IN.length-1){goOut();S.kept=(S.kept||0)+1;toast("Every door and every window is locked. He gave up and went home.",4600);[659,784,988].forEach((f,k)=>ping(f,k*.09,.2,"triangle",.09))}
+     else{toast("The "+q.n+" is locked. He is trying the "+IN[way+1].n+".",3600);way++;R=IN[way].hop;i=0;st="in"}}}}
+  else if(st==="grab"){const t=up?TOP.at:TP;T0-=dt;yw+=(Math.atan2(t[0]-x,t[1]-z)-yw)*Math.min(1,dt*8);if(T0<=.5&&!got){got=true;const c=loot();c.parent=g;c.position.set(.0,.98,.34);c.rotation.set(0,0,0)}if(T0<=0){st="out";i=R.length-2;panic=0}}
   if(st!=="off"&&!seen&&dm<14&&z>-13&&free&&!live.some(p=>SCARE.includes(p.type))){seen=1;toast("Shh. Somebody is sneaking around your house.",3200)}
-  const sn=st==="in"&&i>1,s=Math.sin(w*1.7);g.position.set(x,(Math.abs(x)<6.2&&z>-5.2&&z<5.2?0:z>-7.2&&z<=-5.2&&x>-3&&x<4?0:-.1)+(sn?Math.abs(s)*.03:0),z);g.rotation.y=yw;const am=st==="out"?.95:st==="in"?.6:0;L1.rotation.x=-s*am;L2.rotation.x=s*am;torso.rotation.x=sn?.22:st==="out"?.12:0;head.position.set(0,sn?1.34:1.38,sn?.26:.12*+(st==="out"));head.rotation.y=sn?Math.sin(now/420)*.55:0;
+  const wc=inside&&IN[way].c,hp=wc?Math.max(0,1-Math.hypot(wc[0]-x,wc[2]-z)/1.1)*.95:0;const sn=st==="in"&&i>1,s=Math.sin(w*1.7);g.position.set(x,hp+(isDown(x)||Math.abs(x)<6.2&&z>-5.2&&z<5.2?0:z>-7.2&&z<=-5.2&&x>-3&&x<4?0:-.1)+(sn?Math.abs(s)*.03:0),z);g.rotation.y=yw;const am=st==="out"?.95:st==="in"?.6:0;L1.rotation.x=-s*am;L2.rotation.x=s*am;torso.rotation.x=sn?.22:st==="out"?.12:0;head.position.set(0,sn?1.34:1.38,sn?.26:.12*+(st==="out"));head.rotation.y=sn?Math.sin(now/420)*.55:0;
   if(got||st==="grab"){A1.rotation.x=A2.rotation.x=-1.15}else if(st==="out"){A1.rotation.x=-2.7+s*.3;A2.rotation.x=-2.7-s*.3}else if(st!=="knob"){A1.rotation.x=sn?-1.15+s*.25:s*.5;A2.rotation.x=sn?-1.15-s*.25:-s*.5}[A1,A2].forEach(a=>{a.position.z=sn?.2:0});
   sack.position.z=sn?-.08:-.24;return((now/200|0)!==((now-dt*1000)/200|0))||sh}
- return{tick,reset,start,get at(){return st==="off"?null:[x,1,z]},get face(){return yw},get st(){return st},get got(){return got}}}
+ return{tick,reset,start,wins:IN.filter(q=>q.c).map(q=>q.c),get at(){return st==="off"?null:[x,1,z]},get face(){return yw},get st(){return st},get got(){return got}}}
 /* ===== you, the way the cameras see you ===== */
 const MEC={Red:"#b8322a",Blue:"#2b5fae",Green:"#2f7d46",Yellow:"#d9a51c",Purple:"#6a3f9e",Gray:"#59616b"},MEH={Brown:"#4a2e1a",Black:"#17130f",Blond:"#c99a45",Red:"#8f3a16"};
 let ME={body:"Casual",shirt:"Blue",hair:"Brown",style:"Short",hat:"Cap"};try{Object.assign(ME,JSON.parse(localStorage.getItem("sc-me")||"{}"))}catch(e){}

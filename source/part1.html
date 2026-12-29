@@ -95,6 +95,7 @@ body[data-look=real] #jobtext b{font-family:inherit;font-weight:700;font-size:15
 #boardtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#boardtools button{padding:4px 10px;font-size:15px}
 #penbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;flex-wrap:wrap;align-items:center}
 #rems{display:none;flex-direction:column;align-items:flex-end;gap:5px;touch-action:none;-webkit-user-select:none;user-select:none}.cams{display:grid;gap:8px}.cams button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px}.cams span{opacity:.75;font-size:.88em;white-space:nowrap}#remrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(236px,56vw)}.rem{width:104px;position:relative}.rem.n2{width:80px}.rem.n3{width:62px}.rem svg{width:100%;height:auto;cursor:pointer;filter:drop-shadow(0 6px 8px #0006);display:block;touch-action:none}.rem.dn .remc{transform:translateY(5px)}.rem.dn .reml{fill:#ff5a44;filter:drop-shadow(0 0 5px #ff5a44)}#remctl{display:flex;gap:5px}.udr{display:flex;gap:6px;align-self:flex-end}#drill3,#flash3,#hide3,#save3{align-self:flex-end}#mnT{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;text-shadow:0 1px 4px #000a;pointer-events:none}#mnB{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center}#mnB>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 8px}#mnB button{font:600 15px system-ui,sans-serif;color:#fff;background:#262b34e6;border:1px solid #fff4;border-radius:10px;padding:11px 14px}#mnB button.on{background:#ffbf47;color:#1c1f24}#mnB .mnh button{padding:22px 24px;font-size:17px}#mnB .mnh{gap:14px}@media(max-width:430px){#hud3>.r3:first-child{gap:5px}#hud3>.r3:first-child button{padding-left:7px;padding-right:7px;font-size:13.5px}}#walk #remctl button{font-size:13px;padding:6px 10px}
+.aimr{display:flex;gap:4px 18px;flex-wrap:wrap;flex:1 1 100%}.aim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.aim input{width:150px;min-height:32px}.aim span{min-width:5.6em}
 #gun{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1 1 100%}#gpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:40px 40px;gap:4px;touch-action:none;-webkit-user-select:none;user-select:none}#gpad button{padding:0;font-size:12px;touch-action:none}#gun label{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px;font-size:14px}
 #tr3{flex-wrap:nowrap}
 @media (max-height:500px){.rem{width:78px}.rem.n2{width:62px}.rem.n3{width:50px}#rems{flex-direction:row;align-items:flex-end}#j3{max-height:56px;padding:4px 9px}#low3 #stick{width:82px;height:82px;margin-bottom:5px}#knob{width:36px;height:36px}#tray3 .part{padding:1px 4px}.pic{height:32px}#hud3{display:flex;flex-direction:column;align-items:flex-start}#hud3>.r3:last-child{margin-top:4px!important}#tr3{flex-direction:row;align-items:flex-end;flex-wrap:nowrap}#bar3{padding:5px 9px;margin-bottom:4px}
@@ -202,7 +203,8 @@ const T={
  tc:{n:"Two-circuit timer",t:[[-55,-28,"start"],[55,-28,"start"],[-55,28,"out"],[55,28,"out"]],info:"Two circuits. The top one starts the countdown, and stopping it resets the clock. At zero the bottom circuit turns on for as long as you picked."},
  relay:{n:"Relay",t:[[-55,-28,"coil"],[-55,28,"coil"],[55,-28,"sw"],[55,28,"sw"]],info:"Power the coil side and a magnet closes the switch side."},
  light:{n:"Dark sensor",t:two(),info:"Connects when it gets dark. Tap to cover it.",tog:1},
- motion:{n:"Motion sensor",t:two(),info:"Connects when somebody moves anywhere in its room. Outside, it sees about 13 feet. Stand still and it lets go.",tog:1},
+ motion:{n:"Motion sensor",t:two(),info:"Connects when somebody moves anywhere in its room. Outside, it sees about 13 feet. Stand still and it lets go. Aim it to watch just one spot.",tog:1},
+ face:{n:"Face spotter",t:two(),only3:1,info:"Knows your face. It connects only when it sees the kind of person you pick.",tog:1},
  temp:{n:"Heat sensor",t:two(),info:"Connects when it gets hot. Tap to warm it up.",tog:1},
  cold:{n:"Cold sensor",t:two(),info:"Connects when it gets freezing cold, near ice or snow. Wire it to a heater, and ice melts by itself. Tap to chill it.",tog:1},
  odd:{n:"Hot or cold sensor",t:two(),info:"Connects when it is too hot or too cold. It stays quiet when the temperature is normal. Tap to test it.",tog:1},
@@ -293,6 +295,8 @@ const BV=p=>p.type==="battery"?+p.val||9:9,batOf=p=>BATS.find(b=>b[0]===BV(p))||
 /* how many volts the wind is worth: 9 outside, less or more from a fan */
 const WV=p=>p.wv>0?p.wv:9;
 /* a coin battery is weak inside, so it can run an LED without a resistor */
+/* a motion sensor or a face spotter can watch one spot. Its nm holds feet|left and right|up and down|width|who */
+const aimOf=p=>{const a=(p.nm||"").split("|");return{r:+a[0]||0,y:+a[1]||0,p:+a[2]||0,w:+a[3]||30,who:a[4]||"Strangers"}},aimTo=(p,q)=>{const a=Object.assign(aimOf(p),q);p.nm=[a.r||"",a.r?a.y:"",a.r?a.p:"",a.r?a.w:"",p.type==="face"?a.who:""].join("|");if(p.nm==="||||")p.nm=undefined},aimDir=(p,n,f)=>{const a=aimOf(p),y=a.y*Math.PI/180,t=a.p*Math.PI/180,c=Math.cos(t);return n.map((v,i)=>v*c*Math.cos(y)+f.r[i]*c*Math.sin(y)+f.u[i]*Math.sin(t))};
 /* a capacitor is measured by how long it runs a light bulb, from 0.2 seconds to 1 minute */
 const CAPT=[.2,1,5,10,30,60],capS=p=>Math.max(.2,Math.min(60,parseFloat(p.nm)||.8)),capF=p=>.0051*capS(p);
 /* lightning: name, volts, how thick the bolt is */
@@ -300,7 +304,7 @@ const BOLTS=[["Weak",25,.6],["Normal",60,1],["Strong",200,1.8],["Monster",1000,3
 const BR=p=>BV(p)===3?40:.5;
 /* small parts that pop when they get more than 40 volts */
 const POPS=["bulb","strings","sign","rgb","traffic","buzzer","bell","speaker","counter","camera","keys","mcu"];
-const SWT=["switch","button","detonator","light","motion","temp","cold","odd","water","keypad","smoke","timer","plate","clap","beam","knife","pull","estop","dial","doorsw","clock","rx","windsw","animal","carsw","lucky"];
+const SWT=["switch","button","detonator","light","motion","face","temp","cold","odd","water","keypad","smoke","timer","plate","clap","beam","knife","pull","estop","dial","doorsw","clock","rx","windsw","animal","carsw","lucky"];
 const LOADS=["tx","bigled","spot","lava","neon","strobe","lantern","beacon","lasers","candle","chand","horn","drum","chime","firebell","radio","cuckoo","wave","flag","ferris","drone","robot","launch","popcorn","fountain","toaster","icer","aircon","balloon","panel","bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
 
 /* ===== state ===== */
