@@ -23,4 +23,4 @@ Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box t
 
 ## Credits
 
-Casual Character by [Quaternius](https://quaternius.com), from [Poly Pizza](https://poly.pizza). 3D by [Babylon.js](https://www.babylonjs.com).
+Trees: "Island Tree 01" and "Tree Small 02" from [Poly Haven](https://polyhaven.com), slimmed down. Casual Character by [Quaternius](https://quaternius.com), from [Poly Pizza](https://poly.pizza). 3D by [Babylon.js](https://www.babylonjs.com).

@@ -68,7 +68,10 @@ function sounds(){
 
 /* ===== ui ===== */
 const $=id=>document.getElementById(id);
-let toastT;function toast(s,ms=2600){const e=$("toast");e.textContent=s;e.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)}
+/* pop-up messages can be hidden. Anything that must be seen passes must=1 */
+let msgOff=false;try{msgOff=localStorage.getItem("sc-msg")==="0"}catch(e){}
+function setMsg(off){msgOff=off;try{localStorage.setItem("sc-msg",off?"0":"1")}catch(e){}document.body.classList.toggle("nomsg",off);if(off)$("toast").style.display="none"}
+let toastT;function toast(s,ms=2600,must){if(msgOff&&!must)return;const e=$("toast");e.textContent=s;e.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)}
 function showInfo(){
  const e=$("info");if(!sel||view!=="board"){e.style.display="none";return}
  e.style.display="block";
@@ -217,7 +220,7 @@ function frame(now){
 }
 addEventListener("pagehide",save);setInterval(save,4000);
 const hot=window.claude&&window.claude.hot;
-function start(d){try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
+function start(d){setMsg(msgOff);try{if(localStorage.getItem("sc-sfx")==="0")soundOn=false}catch(e){}audLab();buildTray();initLessonUI();document.body.dataset.look=look2;$("bWalk").onclick=()=>open3D();$("t3D").onclick=()=>open3D();$("bLook").onclick=lookSheet;$("wx").onclick=()=>H3&&H3.close();resize();load(d&&d.level!==undefined?d.level:0);requestAnimationFrame(frame);if(!d||d.level===undefined)help()}
 hot&&hot.snapshot&&hot.snapshot(()=>({level}));
 hot&&hot.ready?hot.ready(start):start((hot&&hot.data)||{});
 </script>
