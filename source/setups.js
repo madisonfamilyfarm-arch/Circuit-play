@@ -13,10 +13,9 @@ function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxe
  const rest=()=>new Promise(r=>setTimeout(r,30));
  return{
   /* every room gets its own battery, smoke detector, siren, big fans and one small fan */
-  async smoke(rooms){let done=0,skip=0,miss=[];for(const k of rooms){const nm=["Living room","Kitchen","Bedroom","Workshop","Game room","Music room","Laundry","Bunk room"][k],tag=nm+" smoke";if(leaves(parts).some(p=>p.lb===tag)){skip++;continue}
-    const L=["battery","smoke","siren","bigfan","bigfan",...(k===0?["bigfan"]:[]),"motor"],P=plan(L,inner(k));if(!P){miss.push(nm.toLowerCase());continue}
+  async smoke(rooms){let done=0,skip=0,miss=[];for(const k of rooms){const nm=["Living room","Kitchen","Bedroom","Workshop","Game room","Music room","Laundry","Bunk room","Upstairs hall","Blue bedroom","Bathroom","Green bedroom","Upstairs workshop","Big bedroom","Top landing","Trophy room","Vault"][k],tag=nm+" smoke";if(leaves(parts).some(p=>p.lb===tag)){skip++;continue}
+    const L=["battery","smoke","siren","bigfan","bigfan",...(k===0||k===15?["bigfan"]:[]),"motor"],P=plan(L,inner(k));if(!P){miss.push(nm.toLowerCase());continue}
     const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="battery"?{val:1000}:q.type==="smoke"?{lb:tag}:{}));wire(m[0],1,m[1],0,0);for(let i=2;i<m.length;i++){wire(i===2?m[1]:m[i-1],i===2?1:0,m[i],0,0);wire(i===2?m[0]:m[i-1],i===2?0:1,m[i],1,1)}
-    if(k===0){const R=plan(["switch","fogger","heater"],inner(k));if(R){const r=R.map((q,i)=>place(q.type,q.pos,q.nrm,i===0?{lb:"Make smoke"}:{}));wire(m[0],1,r[0],0,2);wire(r[0],1,r[1],0,2);wire(r[1],0,r[2],0,2);wire(r[1],1,r[2],1,3);wire(r[2],1,m[0],0,3)}}
     done++;await rest()}return{done,skip,miss}},
   /* a magnet lock by every door and every window */
   async locks(doors,wins){let n=0,miss=0;const W=[0,1,2,3].flatMap(inner);for(const[c,m]of[...doors.map(d=>[d,2.3]),...wins.map(d=>[d,1.7])]){if(leaves(parts).some(p=>p.type==="lock"&&!p.dead&&V3.dist((p.host||p).pos,c)<m))continue;const q=find("lock",W,[],c,[1.5,1.2,1.8,2.1,2.35,.85]);if(q&&V3.dist(q.pos,c)<m){place("lock",q.pos,q.nrm,{});n++}else miss++;await rest()}return{n,miss}},

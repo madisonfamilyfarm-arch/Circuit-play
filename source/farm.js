@@ -23,6 +23,15 @@ const PLACES={
  music:{n:"the music room",b:[78,84,-6,0],o:[82.6,1.5,-.07],nrm:[0,0,-1],w:.56,at:[81.6,-1.9,.45]},
  bath:{n:"the laundry room",b:[70,75,0,6],o:[71.3,1.5,.07],nrm:[0,0,1],w:.56,at:[71.7,2.5,3.2]},
  bunk:{n:"the bunk room",b:[75,84,0,6],o:[78.6,1.5,.07],nrm:[0,0,1],w:.56,at:[78.6,2.6,3.14]},
+ uhall:{n:"the upstairs hall",b:[100,112,-0.9,0.9],o:[106,1.5,-0.83],nrm:[0,0,1],w:.56,at:[102.4,0,1.57]},
+ blue:{n:"the blue bedroom",b:[100,105.57,-5,-0.9],o:[104.6,1.5,-0.97],nrm:[0,0,-1],w:.56,at:[103.1,-1.5,2.6]},
+ ubath:{n:"the bathroom",b:[105.57,108.07,-5,-0.9],o:[107.6,1.5,-0.97],nrm:[0,0,-1],w:.56,at:[106.8,-1.5,3.14]},
+ greenr:{n:"the green bedroom",b:[108.07,112,-5,-0.9],o:[110.9,1.5,-0.97],nrm:[0,0,-1],w:.56,at:[109.7,-1.5,2.6]},
+ ushop:{n:"the upstairs workshop",b:[100,106,0.9,5],o:[102.4,1.5,0.97],nrm:[0,0,1],w:.56,at:[104.1,1.5,-0.6]},
+ big:{n:"the big bedroom",b:[106,112,0.9,5],o:[109.9,1.5,0.97],nrm:[0,0,1],w:.56,at:[108.5,1.5,0.4]},
+ landing:{n:"the top landing",b:[138.07,142,-0.9,5],o:[138.07,1.5,3.4],nrm:[1,0,0],w:.56,at:[139.9,0.2,-0.3]},
+ trophy:{n:"the trophy room",b:[130,138,-5,5],o:[137.94,1.5,3.2],nrm:[-1,0,0],w:.56,at:[137.2,1.9,-2.05]},
+ vault:{n:"the vault",b:[138.07,142,-5,-0.9],o:[138.07,1.5,-1.6],nrm:[1,0,0],w:.56,at:[139.1,-1.5,2.6]},
  road:{n:"the road",b:[-14,8,-20,-12],o:[-7.8,1.3,-13.2],nrm:[0,0,1],w:.6,at:[-7.8,-10.2,3.14]}};
 /* where something is, in words. In between two places it says both */
 const ZONES=()=>Object.entries(PLACES).filter(([k])=>k!=="front"&&k!=="back").map(([k,q])=>[q.n.replace(/^the /,"").replace(/^./,c=>c.toUpperCase()),q.b,k]).concat([["Creek",[8,11.6,-47,47],"creek"],["Rocket pad",[-8.6,-4.4,7.4,13],"pad"],["Pond",[.8,4.8,8.2,11.2],"pond"],["Front yard",PLACES.front.b,"front"],["Back yard",PLACES.back.b,"back"]]);
