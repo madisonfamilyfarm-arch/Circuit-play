@@ -5,7 +5,7 @@ function makeDetect(X){let J=null,won=false,hold={},clock=0,D={},H=new Map(),inf
  const ty=(p,t)=>A(t).includes(p.type);
  const Q={get E(){return X.farm().S},get Y(){return X.toys().S},get D(){return D},pw:power,at,L:t=>ps.filter(p=>ty(p,t)&&!p.dead),have:t=>ps.some(p=>ty(p,t)&&!p.dead),
   on:(t,k,th=.15,raw)=>ps.filter(p=>ty(p,t)&&!p.dead&&(raw?Math.abs(p.I):power(p))>th&&at(p,k)),near:(t,q,r)=>ps.some(p=>ty(p,t)&&power(p)>.15&&V3.dist(pos(p),q)<r),
-  src:t=>ps.some(p=>ty(p,t)&&!p.dead&&p.I>.004),hist:p=>{const h=hist(p);return{cols:new Set(h.cs).size,shows:h.sh.length,dims:new Set(h.dm).size}},
+  src:t=>ps.some(p=>ty(p,t)&&!(p.type==="wind"&&p.on)&&!p.dead&&p.I>.004),hist:p=>{const h=hist(p);return{cols:new Set(h.cs).size,shows:h.sh.length,dims:new Set(h.dm).size}},
   /* does this kind of switch really control this kind of thing? */
   ctl:(s,l,k,any)=>ps.some(p=>ty(p,l)&&!p.dead&&(any||power(p)>.1)&&at(p,k)&&ps.some(q=>{if(!ty(q,s))return false;const r=inf.get(q.id+">"+p.id);return r&&(r[1]>.1&&r[0]<.05||r[3]>.1&&r[2]<.05)})),
   and2:l=>ps.some(p=>ty(p,l)&&power(p)>.3&&ps.filter(q=>q.type==="switch").filter(q=>{const r=inf.get(q.id+">"+p.id);return r&&r[1]>.1&&r[0]<.05&&r[3]<.05}).length>1),
