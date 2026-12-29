@@ -112,9 +112,9 @@ hv.addEventListener("pointerdown",e=>{audio();const [x,y]=local(e),h=houseHit.fi
 addEventListener("pointerup",()=>{if(held){held.on=false;held=null}});addEventListener("pointercancel",()=>{if(held){held.on=false;held=null}});
 
 function freeSpot(k){const big=k==="mcu";const c=world(W/2,H/2);for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=Math.round(c[0]+Math.cos(a*.785)*r*70),y=Math.round(c[1]+Math.sin(a*.785)*r*70);if(!parts.some(p=>{const b=big||p.type==="mcu";return Math.abs(p.x-x)<(b?160:125)&&Math.abs(p.y-y)<(b?135:85)}))return[x,y]}return c}
-function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().filter(k=>!T[k].only3).forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
+function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().filter(k=>!T[k].only3).forEach((k,i)=>{const b=document.createElement("button");b.className="part";b.dataset.t=k;const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
  const g=c.getContext("2d");const s=k==="mcu"?.72:1.55;if(look2==="real"){const z=k==="mcu"?.76:k==="relay"||k==="rgb"||k==="transistor"?1.35:1.6;g.translate(96,66);g.scale(z,z)}else{g.translate(96,k==="bulb"?80:70);g.scale(s,s)}const was=boil;boil=0;drawPart(g,{id:200+i,type:k,x:0,y:0,val:k==="resistor"?330:100,on:false,st:{},born:0,ang:0,q:0,I:0},0,true);boil=was;
- b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}})}
+ b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}});dotsBtn(tr)}
 
 function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.display=v==="house"?"block":"none";$("code").style.display=v==="code"?"block":"none";$("tray").style.display=v==="code"||les?"none":"flex";$("boardtools").style.display=v==="board"?"flex":"none";$("bBack").style.display=H3away?"":"none";penBar();$("bWalk").style.display=v==="house"?"block":"none";
  [["tBoard","board"],["tHouse","house"],["tCode","code"]].forEach(([i,n])=>$(i).classList.toggle("on",v===n));resize();showInfo();if(v==="code")drawCode()}
