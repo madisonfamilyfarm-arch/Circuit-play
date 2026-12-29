@@ -3,7 +3,7 @@ const WORLD={x0:-44,x1:24,z0:-23,z1:46};
 /* where things are. b: [x0,x1,z0,z1]. o, n: middle of the spot where parts mount. at: where to stand [x,z,yaw] */
 const PLACES={
  living:{n:"the living room",b:[-6,1.5,-5,0],o:[-.55,1.45,-.07],nrm:[0,0,-1],w:.52,at:[-.55,-2.9,0]},
- kitchen:{n:"the kitchen",b:[1.5,6,-5,0],o:[4.3,1.4,-.07],nrm:[0,0,-1],w:.56,at:[2.9,-2.6,.55]},
+ kitchen:{n:"the kitchen",b:[1.5,6,-5,0],o:[1.57,1.5,-3.25],nrm:[1,0,0],w:.58,at:[3.4,-3.3,-1.57]},
  bedroom:{n:"the bedroom",b:[-6,0,0,5],o:[-3.45,1.5,.07],nrm:[0,0,1],w:.56,at:[-3.3,2.6,3.14]},
  shop:{n:"the workshop",b:[0,6,0,5],o:[2.9,1.5,.07],nrm:[0,0,1],w:.58,at:[3.0,2.9,3.14]},
  porch:{n:"the front porch",b:[-3,4,-9,-5.2],o:[.6,1.35,-5.2],nrm:[0,0,-1],w:.56,at:[.5,-8.2,0]},
@@ -14,8 +14,8 @@ const PLACES={
  wash:{n:"the buggy wash",b:[-14,-8.5,-4.6,1.2],o:[-11.3,1.3,.2],nrm:[0,0,-1],w:.6,at:[-9.2,-4.3,-.45]},
  green:{n:"the greenhouse",b:[-21.1,-13.9,2.9,10.1],o:[-17.6,1.4,9.55],nrm:[0,0,-1],w:.6,at:[-17.3,6.4,0]},
  coop:{n:"the chicken coop",b:[-34,-22,-7,3],o:[-29,1.3,-2],nrm:[1,0,0],w:.58,at:[-25.9,-2,-1.57]},
- pasture:{n:"the pasture",b:[-43,-22,13,33],o:[-26,1.3,18.7],nrm:[1,0,0],w:.6,at:[-23.4,18.7,-1.57]},
- corn:{n:"the corn field",b:[-43,-28,.5,12],o:[-31,1.3,5.7],nrm:[1,0,0],w:.6,at:[-28.4,5.7,-1.57]},
+ pasture:{n:"the pasture",b:[-43,-22,13,33],o:[-25.92,1.3,18.7],nrm:[1,0,0],w:.6,at:[-23.4,18.7,-1.57]},
+ corn:{n:"the corn field",b:[-43,-28,.5,12],o:[-30.92,1.3,5.7],nrm:[1,0,0],w:.6,at:[-28.4,5.7,-1.57]},
  stage:{n:"the stage",b:[-16,-5,24,32],o:[-10.5,1.55,30.8],nrm:[0,0,-1],w:.62,at:[-10.5,26.3,0]},
  strip:{n:"the airstrip",b:[-44,9,34,46],o:[-14.3,1.3,37],nrm:[0,0,-1],w:.6,at:[-14.3,34.3,0]},
  hangar:{n:"the hangar",b:[-.2,8.2,28.8,36.2],o:[4,1.5,29.12],nrm:[0,0,1],w:.6,at:[4.1,32.2,3.14]},
@@ -25,7 +25,10 @@ const FARMTREES=[[-24,10.5],[-18.5,15],[-36,-14],[-21,25.5],[12.5,11.5],[17.5,15
 /* the parts of the farm that never move */
 function buildFarm(h){const{bx,thing,cyl,solid,add,B,sc,M,solo,glassM}=h,X1=[[1,0,0],[-1,0,0]],Z1=[[0,0,1],[0,0,-1]],G=-.1;
  const wl=(b,m,f)=>{bx(b,m);solid(b,"wall",{surf:true,faces:f,walk:b[1]<1})};
- const board=(x0,z0,x1,z1,y0=.55,y1=2.0)=>{const b=[x0,y0,z0,x1,y1,z1],ax=x1-x0<z1-z0;bx(b,"ply",.004);solid(b,"wall",{surf:true,faces:ax?X1:Z1});if(ax)for(const z of[z0-.06,z1-.04])bx([x0-.01,G,z,x1+.01,y1+.2,z+.1],"walnut",.008);else for(const x of[x0-.06,x1-.04])bx([x,G,z0-.01,x+.1,y1+.2,z1+.01],"walnut",.008)};
+ /* a plank down to the ground, so wires can climb up to the board */
+ const plank=(b,ax)=>{const cx=(b[0]+b[3])/2,cz=(b[2]+b[5])/2,q=ax?[b[0],G,cz-.22,b[3],b[1],cz+.22]:[cx-.22,G,b[2],cx+.22,b[1],b[5]];bx(q,"pine",.004);solid(q,"wall",{surf:true,faces:ax?X1:Z1})};
+ for(const b of[[9,.55,1.85,9.08,1.75,3.35],[.3,.6,-13.4,2.15,1.75,-13.32],[-9.25,.6,10,-7.15,1.75,10.08],[6.85,.6,10,8.45,1.75,10.08],[3.65,.6,-11,5.55,1.75,-10.92]])plank(b,b[3]-b[0]<.2);
+ const board=(x0,z0,x1,z1,y0=.55,y1=2.0)=>{const b=[x0,y0,z0,x1,y1,z1],ax=x1-x0<z1-z0;bx(b,"ply",.004);solid(b,"wall",{surf:true,faces:ax?X1:Z1});if(ax)for(const z of[z0-.06,z1-.04])bx([x0-.01,G,z,x1+.01,y1+.2,z+.1],"walnut",.008);else for(const x of[x0-.06,x1-.04])bx([x,G,z0-.01,x+.1,y1+.2,z1+.01],"walnut",.008);plank(b,ax)};
  const gable=(x0,x1,z0,z1,H,rise,mat,wall,over=.35)=>{/* ridge along x */const zc=(z0+z1)/2,W2=(z1-z0)/2+over,a=Math.atan2(rise,W2),len=Math.hypot(rise,W2);for(const q of[-1,1]){const m=B.MeshBuilder.CreateBox("r",{width:x1-x0+2*over,height:.09,depth:len+.04},sc);worldUV(B,m);m.rotation.x=q*a;m.position.set((x0+x1)/2,H+.05+rise/2-rise*over/W2,zc+q*W2/2);add(m,mat);m.bakeCurrentTransformIntoVertices()}
   if(wall)for(const[x,q]of[[x0+.02,-1],[x1-.02,1]]){const g=new B.Mesh("g",sc),v=new B.VertexData();const pk=H+rise-rise*over/W2;v.positions=[x,H,z0,x,H,z1,x,pk,zc,x,H,z0,x,H,z1,x,pk,zc];v.normals=[q,0,0,q,0,0,q,0,0,-q,0,0,-q,0,0,-q,0,0];v.uvs=[0,0,z1-z0,0,(z1-z0)/2,rise,0,0,z1-z0,0,(z1-z0)/2,rise];v.indices=[0,1,2,5,4,3];if(q<0)v.indices=[2,1,0,3,4,5];v.applyToMesh(g);add(g,wall)}};
  /* paths that join everything */
@@ -56,7 +59,7 @@ function buildFarm(h){const{bx,thing,cyl,solid,add,B,sc,M,solo,glassM}=h,X1=[[1,
  board(-31,3.9,-30.92,7.5);bx([-42.3,G,1.2,-32.4,G+.01,11.3],"soil");
  {/* scarecrow */const x=-36.6,z=6.2;bx([x-.03,G,z-.03,x+.03,2,z+.03],"walnut");bx([x-.65,1.45,z-.025,x+.65,1.5,z+.025],"walnut");bx([x-.24,.85,z-.1,x+.24,1.5,z+.1],"blue",.05);for(const s of[-1,1])bx([x+(s<0?-.62:.24),1.36,z-.06,x+(s<0?-.24:.62),1.54,z+.06],"blue",.04);const m=B.MeshBuilder.CreateSphere("h",{diameter:.34,segments:12},sc);m.position.set(x,1.75,z);m.bakeCurrentTransformIntoVertices();add(m,"tan");cyl("y",x,1.9,z,.62,.03,"hay");cyl("y",x,2.02,z,.32,.24,"hay",.2)}
  /* ---- stage ---- */
- {thing([-14.2,G,28.4,-6.8,.35,31],"pine",.012);wl([-14.2,.35,30.8,-6.8,3.3,30.92],"barnred",[[0,0,-1],[0,0,1]]);for(const x of[-14.2,-6.9]){bx([x,G,28.4,x+.12,3.4,28.52],"iron",.01);bx([x,G,30.86,x+.12,3.4,30.98],"iron",.01);bx([x,3.3,28.4,x+.12,3.42,30.98],"iron",.01)}bx([-14.2,3.3,28.4,-6.78,3.42,28.52],"iron",.01);for(const[x,z]of[[-13.4,25.2],[-12,24.7],[-8.7,24.7],[-7.3,25.2]])thing([x-.55,G,z-.3,x+.55,.42,z+.3],"hay",.05);for(const x of[-13.9,-7.7]){thing([x,.35,28.7,x+.62,1.6,29.2],"black",.015);cyl("z",x+.31,.75,28.69,.46,.03,"dgrey");cyl("z",x+.31,1.25,28.69,.28,.03,"dgrey")}}
+ {thing([-14.2,G,28.4,-6.8,.35,30.8],"pine",.012,"wall",{surf:true,faces:[[0,1,0],[0,0,-1],[1,0,0],[-1,0,0]]});wl([-14.2,.35,30.8,-6.8,3.3,30.92],"barnred",[[0,0,-1],[0,0,1]]);for(const x of[-14.2,-6.9]){bx([x,G,28.4,x+.12,3.4,28.52],"iron",.01);bx([x,G,30.86,x+.12,3.4,30.98],"iron",.01);bx([x,3.3,28.4,x+.12,3.42,30.98],"iron",.01)}bx([-14.2,3.3,28.4,-6.78,3.42,28.52],"iron",.01);for(const[x,z]of[[-13.4,25.2],[-12,24.7],[-8.7,24.7],[-7.3,25.2]])thing([x-.55,G,z-.3,x+.55,.42,z+.3],"hay",.05);for(const x of[-13.9,-7.7]){thing([x,.35,28.7,x+.62,1.6,29.2],"black",.015);cyl("z",x+.31,.75,28.69,.46,.03,"dgrey");cyl("z",x+.31,1.25,28.69,.28,.03,"dgrey")}}
  /* ---- airstrip and hangar ---- */
  bx([-43.5,G,38,8.6,G+.014,43],"concrete");for(let x=-41;x<7;x+=4.2)bx([x,G+.01,40.35,x+2.2,G+.018,40.65],"white");for(const z of[38.15,42.75])bx([-43.5,G+.01,z,8.6,G+.018,z+.1],"white");for(let i=0;i<6;i++)bx([5.4,G+.01,38.6+i*.7,8,G+.019,38.95+i*.7],"white");
  board(-16.1,37,-12.5,37.08);for(const x of[-34,-24,-4])board(x-.5,37,x+.5,37.08,.5,1.3);cyl("y",-20,2.4,36.6,.06,5,"steel");
@@ -120,7 +123,7 @@ function makeFarm(X){const{B,sc,M,cam3,redo,sg}=X,V=(x,y,z)=>new B.Vector3(x,y,z
   const F=ps.filter(p=>p.type==="feeder"&&power(p)>.12);F.forEach(p=>{const q=pos(p),n=(p.host||p).nrm;if(Math.random()<dt*9)corns(q[0]+n[0]*.1,q[1]-.02,q[2]+n[2]*.1,1)});
   const call=(c,r,cl)=>{let b=null,bd=r;F.forEach(p=>{const q=pos(p),d=Math.hypot(q[0]-c.x,q[2]-c.z);if(d<bd){bd=d;b=p}});return b};let eat=0;
   hens.forEach((c,i)=>{const f=call(c,13);if(f){const q=pos(f),n=(f.host||f).nrm,a=i*1.05-2.1;if(!c.f){c.f=1;c.tx=q[0]+n[0]*.6+Math.sin(a)*.5+(n[1]?Math.cos(a)*.5:0);c.tz=q[2]+n[2]*.6+Math.cos(a)*.5*(n[0]?1:.6)}}else{c.f=0;if(Math.random()<dt*.3){c.tx=-28+Math.random()*4.6;c.tz=-5.6+Math.random()*7.6}}const d=walk(c,dt,now,!!f);if(f&&d<.3)eat++});if(eat>=3)S.fed+=dt;
-  let ce=0;const bell=ps.find(p=>p.type==="bell"&&power(p)>.2&&inBox(pos(p),PLACES.pasture.b,3));herd.forEach((c,i)=>{const f=call(c,26)||bell;if(f){const q=pos(f);if(!c.f){c.f=1;const inP=q[0]<-27.3&&q[0]>-41.6&&q[2]>14.6&&q[2]<31.6;c.tx=Math.max(-41,Math.min(-28.1,q[0]-(inP?.9:0)-(i%2)*.5));c.tz=Math.max(15,Math.min(31,q[2]-2.4+i*1.15))}}else{c.f=0;if(Math.random()<dt*.12){c.tx=-40+Math.random()*11;c.tz=16+Math.random()*13}}const d=walk(c,dt,now,!!f);if(f&&f!==bell&&d<.4)ce++;if(f===bell&&d<.4)S.came=(S.came||0)+dt});if(ce>=3)S.cows+=dt;
+  let ce=0;const bell=ps.find(p=>p.type==="bell"&&power(p)>.2&&inBox(pos(p),PLACES.pasture.b,3));herd.forEach((c,i)=>{const f=call(c,26)||bell;if(f){const q=pos(f);if(!c.f){c.f=1;const inP=q[0]<-27.3&&q[0]>-41.6&&q[2]>14.6&&q[2]<31.6;c.tx=Math.max(-41,Math.min(-28.1,q[0]-(inP?.9:0)-(i%2)*.5));c.tz=Math.max(15,Math.min(31,q[2]-2.4+i*1.15))}}else{c.f=0;if(Math.random()<dt*.12){c.tx=-40+Math.random()*11;c.tz=16+Math.random()*13}}const d=walk(c,dt,now,!!f);if(f&&f!==bell&&d<.4)ce++;if(bell&&f===bell&&d<.4)S.came=(S.came||0)+dt});if(ce>=3)S.cows+=dt;
   /* crows */
   {const n=ps.find(p=>LOUD.includes(p.type)&&power(p)>.12&&Math.hypot(pos(p)[0]+36,pos(p)[2]-6)<15);if(n){if(!S.crow){S.crow=1;S.crows++}S.crowT=14}else if(S.crow&&(S.crowT-=dt)<0)S.crow=0;crows.forEach(c=>{c.u=go(c.u,S.crow,dt*(S.crow?.5:.35));const u=c.u,a=c.i*1.3+now/900,x=c.h[0]-u*26+Math.sin(a)*u*4,y=c.h[1]*(.72+.28*S.corn)+u*11+Math.sin(now/300+c.i)*u*.6,z=c.h[2]+u*20*(c.i%2?1:-.4)+Math.cos(a)*u*4,fl=u>.02;c.g.position.set(x,y,z);c.g.rotation.y=fl?(S.crow?-1.1:2):c.i*1.4;c.g.rotation.x=fl?0:Math.max(0,Math.sin(now/240+c.i*2))*.7;c.w.forEach((w,j)=>w.rotation.z=(j?1:-1)*(fl?Math.sin(now/70+c.i)*.8:-1.25))})}
   /* the car obeys the traffic light */

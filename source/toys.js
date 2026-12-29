@@ -124,7 +124,7 @@ function makeToys(X){
   const ht=near("heater",[-3.1,1.2,9.9],1.9),hot=ht&&power(ht)>.2;S.warm=go(S.warm,k==="chicks"?(hot?1:0):1,dt*.3);chicks.forEach((c,i)=>{const s=S.warm>.6;if(s){if(Math.hypot(c.tx-c.x,c.tz-c.z)<.05&&Math.random()<dt*1.5){c.tx=(Math.random()-.5)*1.5;c.tz=(Math.random()-.5)*.95}}else{c.tx=Math.sin(c.a)*.12;c.tz=Math.cos(c.a)*.12+.15}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz),v=Math.min(d,dt*.55);if(d>.01){c.x+=dx/d*v;c.z+=dz/d*v;if(d>.04)c.g.rotation.y=Math.atan2(dx,dz)}c.g.position.set(c.x+(s?0:Math.sin(now/28+i)*.006),.02+(s&&d>.05?Math.abs(Math.sin(now/70+i))*.025:0),c.z);c.h.rotation.x=s&&d<.05?Math.max(0,Math.sin(now/160+i*2))*.9:0;c.w.forEach((w,j)=>w.rotation.z=s?0:(j?1:-1)*.1*Math.sin(now/40))});if(k==="chicks"&&S.warm>=1){S.t+=dt;if(S.t>1.2)win=true}
   /* train */
   {const m=near("motor",[4.6,1.3,-10.9],2.2),u=m&&Math.abs(m.I)>.004?Math.sign(m.I)*Math.min(1.1,Math.abs(m.I)/.2):0;if(tipT>0){tipT-=dt;tv=0}else{tv=go(tv,u*2.6,dt*2.2);if(Math.abs(tv)>2.05){tipT=2.6;laps=0;ping(90,0,.4,"square",.12);if(k==="train")nag("tip",now)}}
-   const a0=ta;ta+=tv*dt/((TA+TB0)/2);if(k==="train"){if(Math.abs(tv)>.25)laps+=Math.abs(ta-a0)/6.283;else if(m&&u&&Math.abs(u)<.1)nag("slow",now);if(laps>=2)win=true}
+   const a0=ta;ta+=tv*dt/((TA+TB0)/2);if(k==="train"||k===null){if(Math.abs(tv)>.25)laps+=Math.abs(ta-a0)/6.283;else if(k===null)0;else if(m&&u&&Math.abs(u)<.1)nag("slow",now);if(k&&laps>=2)win=true}
    if(tv||tipT>0||S.tr0===undefined){S.tr0=1;sh=true;cars.forEach((c,i)=>{const a=ta-i*.235,q=tp(a);c.g.position.set(q[0],.06,q[1]);c.g.rotation.y=Math.atan2(-Math.sin(a)*TA,Math.cos(a)*TB0);const t=tipT>0?Math.min(1,(2.6-tipT)*3):0;c.b.rotation.z=-t*1.45;c.b.position.x=t*.14})}if(tipT<=0&&S.tipped){S.tipped=0}}
   /* rocket */
   {const h=near("heater",[-7.45,1.4,10],1.8);const heat=!!(h&&power(h)>.2);/* batteries wired to the igniter, any way at all */
@@ -150,7 +150,7 @@ function makeToys(X){
    if(dance&&now>(S.nt||0)){S.nt=now+560;const s=[523,587,659,784,659,587,523,392];ping(s[(S.ni=(S.ni||0)+1)%8],0,.16,"triangle",.07);ping(s[S.ni%8],.28,.12,"triangle",.05);ping(98,0,.12,"sine",.12)}
    if(k==="party"&&n>=3&&auto){S.t+=dt;if(S.t>2.5)win=true}}
   if(sh)redo();if(win&&!won){won=true;X.won()}}
- return{set,tick,spray,RK,CN,RV,SM,get won(){return won},get S(){return S},PU,wetAt(p){return[...PU,X.T().melt].some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)&&p[1]<.2)||Math.abs(p[0]-9.8)<.6&&p[1]<0},refill(){PU.forEach(u=>{u.on=u.i<3||Math.random()<.5;if(u.on)u.lev=1})}}
+ return{set,tick,spray,get laps(){return laps},RK,CN,RV,SM,get won(){return won},get S(){return S},PU,wetAt(p){return[...PU,X.T().melt].some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)&&p[1]<.2)||Math.abs(p[0]-9.8)<.6&&p[1]<0},refill(){PU.forEach(u=>{u.on=u.i<3||Math.random()<.5;if(u.on)u.lev=1})}}
 }
 /* soft puffs for the rocket and the cannon */
 function makePuffs(B,sc){const t=new B.DynamicTexture("pf",64,sc,true),g=t.getContext(),c=g.createRadialGradient(32,32,2,32,32,31);c.addColorStop(0,"#ffffffcc");c.addColorStop(1,"#ffffff00");g.fillStyle=c;g.fillRect(0,0,64,64);t.update();t.hasAlpha=true;const L=[];for(let i=0;i<36;i++){const m=B.MeshBuilder.CreatePlane("pf",{size:1},sc),q=new B.StandardMaterial("pf",sc);q.disableLighting=true;q.diffuseColor=B.Color3.Black();q.emissiveColor=new B.Color3(.85,.84,.82);q.opacityTexture=t;q.alpha=0;q.disableDepthWrite=true;m.material=q;m.billboardMode=7;m.isPickable=false;m.setEnabled(false);L.push({m,q,l:0})}

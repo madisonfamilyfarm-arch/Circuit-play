@@ -45,7 +45,7 @@ function step(r,P,dt){
   else if(o==="wait"){r.wait+=Math.max(.02,val(b.a));return}
   else if(o==="waitin"){if(!r.in[b.a]){r.act={t:"in",a:b.a};return}}
   else if(o==="beep")r.ev.push(["snd",b.a||0]);
-  else if(o==="note"){r.ev.push(["note",Math.round(val(b.a)),b.b]);r.wait+=b.b;return}
+  else if(o==="note"){r.nn=(r.nn||0)+1;r.ev.push(["note",Math.round(val(b.a)),b.b]);r.wait+=b.b;return}
   else if(o==="set")r.v[b.a]=val(b.b);
   else if(o==="add")r.v[b.a]+=b.b;
   else if(o==="rnd")r.v[b.a]=1+Math.floor(Math.random()*b.b);
