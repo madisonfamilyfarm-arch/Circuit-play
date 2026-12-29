@@ -31,4 +31,4 @@ function makeDetect(X){let J=null,won=false,hold={},clock=0,D={},H=new Map(),inf
   const ck=(f,i)=>{let ok=false;try{ok=!!f(Q)}catch(e){}hold[i]=ok?(hold[i]||0)+el:0;return hold[i]>.5};
   if(J){if(J.j2&&!won&&ck(J.test,"j")){won=true;X.won()}return}
   if(free&&ps.length>0){const got=[];FR.forEach((f,i)=>{if(f&&i!==mine&&!hDone[i]&&ck(f,i))got.push(i)});if(got.length)X.did(got);if(mine!==null&&FR[mine]&&!EVT.includes(HJ[mine].k)&&ck(FR[mine],"m"))X.mineDone()}}
- return{tick,reset,own(i){mine=i;hold.m=0;if(i!==null){D={};H.clear()}},get won(){return won},Q,get inf(){return inf}}}
+ return{tick,reset,free(i){hold[i]=0},own(i){mine=i;hold.m=0;if(i!==null){D={};H.clear()}},get won(){return won},Q,get inf(){return inf}}}

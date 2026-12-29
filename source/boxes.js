@@ -1,7 +1,7 @@
 /* ===== parts you invent: a circuit packed into a box ===== */
-const AUTO=["plate","wheel","wind","keypad","smoke","motion","light","temp","water","solar"];
+const AUTO=["plate","wheel","wind","keypad","smoke","motion","light","temp","cold","odd","water","solar"];
 let BOXES=[];try{BOXES=JSON.parse(localStorage.getItem("sc-boxes")||"[]")}catch(e){}
-const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","bomb","fog","confetti","snow","bigfan","recharge","wheel","rod","traffic","counter","wind","crank","timer","plate","clap"];
+const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","cold","odd","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","bomb","fog","confetti","snow","bigfan","recharge","wheel","rod","traffic","counter","wind","crank","timer","plate","clap"];
 const lidImg={};
 function regBox(b){const n=b.pins.length,L=Math.ceil(n/2),R=n-L,t=[];b.pins.forEach((q,i)=>{const left=i<L,c=left?L:R,j2=left?i:i-L;t.push([left?-50:50,(j2-(c-1)/2)*24,q[1]])});
  T["box"+b.id]={n:b.name,t,info:"You made this one. Inside: "+b.parts.map(p=>T[p[0]].n.toLowerCase()).join(", ")+".",box:b};

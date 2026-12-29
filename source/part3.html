@@ -40,9 +40,10 @@ function paintPart(c,p,now,tray){
  case"diode":leads(14);poly(c,[[-14,14],[14,0],[-14,-14]],INK,2.2,true,"#555");line(c,15,-15,15,15,INK,3.5);break;
  case"transistor":circ(c,6,0,27,INK,2.2,p.st&&p.st.d?"#fff3a0":"#fff");lead(-50,-6);line(c,-6,-16,-6,16,INK,4);line(c,-6,-7,26,-22);line(c,26,-22,50,-30);line(c,-6,7,26,22);line(c,26,22,50,30);poly(c,[[13,21],[22,20],[17,12]],INK,2,true,INK);break;
  case"relay":rect(c,-38,-40,76,80,INK,2.2,"#fdeedd");line(c,-55,-28,-22,-28);line(c,-55,28,-22,28);for(let i=0;i<6;i++)ell(c,-22,-20+i*8,9,4,"#a0561e",1.8);line(c,-22,-28,-22,-22);line(c,-22,24,-22,28);line(c,55,-28,18,-28);line(c,18,-28,18,-14);line(c,55,28,18,28);line(c,18,28,18,12);circ(c,18,12,3);line(c,18,12,p.st&&p.st.c?18:4,-14,RED,3.5);break;
- case"light":case"motion":case"temp":case"water":{leads(24);rect(c,-24,-22,48,44,INK,2.2,p.on?"#fff1a8":"#fff");
+ case"light":case"motion":case"temp":case"cold":case"odd":case"water":{leads(24);rect(c,-24,-22,48,44,INK,2.2,p.on?"#fff1a8":"#fff");
    if(t==="light"){if(p.on){circ(c,0,0,11,INK,2,"#44506a");circ(c,6,-4,9,"#fff1a8",1,"#fff1a8")}else{circ(c,0,0,8,"#d99a00",2,"#ffd84a");for(let i=0;i<8;i++){const a=i*.785;line(c,Math.cos(a)*11,Math.sin(a)*11,Math.cos(a)*17,Math.sin(a)*17,"#d99a00")}}}
    if(t==="motion"){circ(c,0,-11,5);line(c,0,-6,0,7);line(c,0,7,-7,17);line(c,0,7,8,16);line(c,0,-2,-9,p.on?-10:5);line(c,0,-2,9,p.on?5*Math.sin(now/90):5)}
+   if(t==="cold"||t==="odd"){for(let i=0;i<3;i++){const a=i*1.047,q=t==="odd"?-7:0;line(c,q-Math.cos(a)*11,-Math.sin(a)*11,q+Math.cos(a)*11,Math.sin(a)*11,BLUE,2.4)}if(t==="odd"){circ(c,13,0,6,RED,2,RED)}}
    if(t==="temp"){rect(c,-4,-17,8,24);circ(c,0,11,7,INK,2,RED);line(c,0,8,0,p.on?-13:2,RED,5)}
    if(t==="water"){poly(c,[[0,-16],[10,3],[6,13],[-6,13],[-10,3]],BLUE,2.4,true,p.on?"#4d9bf0":"#e8f3ff")}
   }break;

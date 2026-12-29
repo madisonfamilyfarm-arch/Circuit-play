@@ -9,6 +9,8 @@ JG("In the house",[
 ["Counter lights","kitchen","Light up the kitchen counter with two LEDs. Each one needs a resistor.",["battery","resistor","led","resistor","led"],["+ 1 2 -","+ 3 4 -"],Q=>Q.on("led","kitchen").length>1],
 ["Dim the lamp","living","Make a lamp you can turn down low with a dimmer knob.",["battery","pot","bulb"],["+ 1 2 -"],Q=>Q.have("pot")&&Q.on("bulb").some(p=>Q.pw(p)<.75),{val:{pot:90}}],
 ["Bedroom fan","bedroom","It is hot in the bedroom. Put up a fan with a switch.",["battery","switch","motor"],["+ 1 2 -"],Q=>Q.ctl("switch","motor","bedroom")],
+["Melt the ice by itself","shop","The back door keeps freezing shut. Make a heater that turns on by itself when it gets cold.",["battery","cold","heater"],["+ 1 2 -"],Q=>Q.ctl(["cold","odd"],"heater")],
+["Too hot or too cold","living","Make an alarm that sounds when the room is too hot, and when it is too cold.",["battery","odd","buzzer"],["+ 1 2 -"],Q=>Q.ctl("odd",NOISE)],
 ["Cool the kitchen","kitchen","Make a kitchen fan that starts by itself when it gets hot.",["battery","temp","motor"],["+ 1 2 -"],Q=>Q.ctl("temp","motor","kitchen")],
 ["Smoke siren","kitchen","Make a siren that goes off when the smoke detector smells smoke.",["battery","smoke","siren"],["+ 1 2 -"],Q=>Q.ctl("smoke","siren")],
 ["Leak alarm","shop","Make a noise go off in the workshop when water touches a water sensor.",["battery","water","buzzer"],["+ 1 2 -"],Q=>Q.ctl("water",NOISE,"shop")],
@@ -16,6 +18,8 @@ JG("In the house",[
 ["Burglar alarm","living","Make a siren go off when somebody walks into the living room.",["battery","motion","siren"],["+ 1 2 -"],Q=>Q.ctl("motion","siren","living")],
 ["Welcome mat","porch","Put a floor plate on the porch that rings a bell when you step on it.",["battery","plate@.9,-.1,-6.1,0,1,0","bell"],["+ 1 2 -"],Q=>Q.ctl("plate","bell")],
 ["Clap on, clap off","bedroom","Make a bedroom lamp you can turn on with a clap.",["battery","clap","bulb"],["+ 1 2 -"],Q=>Q.ctl("clap",LAMP)],
+["Stop the burglar","living","A burglar is after your gold trophy. Make a siren that goes off when he sneaks in, with a keypad that turns the alarm off when you type the code.",["battery","motion","keypad","siren"],["+ 1 2 3 -"],Q=>Q.E.burg>0&&Q.ctl("motion",NOISE,0,1)&&Q.ctl("keypad",NOISE,0,1),{nm:{keypad:"Armed"},bg:1}],
+["Caught on camera","porch","Somebody keeps sneaking up to the house. Put up a camera, and catch him on it.",["battery","camera"],["+ 1 -"],Q=>Q.L("camera").some(p=>p.see&&p.see[3]==="BURGLAR"),{bg:1}],
 ["Secret lamp","living","Make a lamp that only works if you know the code.",["battery","keypad","bulb"],["+ 1 2 -"],Q=>Q.ctl("keypad",LAMP)],
 ["Warm bedroom","bedroom","Put a heater in the bedroom, and protect it with a fuse.",["battery","fuse","heater"],["+ 1 2 -"],Q=>Q.on("heater","bedroom").length&&Q.on("fuse",0,.005,1).length],
 ["Bubble room","living","Fill the living room with bubbles.",["battery","bubbles"],["+ 1 -"],Q=>Q.on("bubbles","living").length],
@@ -139,7 +143,7 @@ J2.forEach(([g,n,pl,d,ps,ws,t,x={}],ji2)=>{const P=PLACES[pl],f=frameOf(P.nrm),a
  rows.forEach((R,ri)=>{let u=-R.reduce((a,k)=>a+W(k),0)/2;R.forEach(k=>{const c=u+W(k)/2;u+=W(k);const y=P.o[1]-ri*.5;p[k].push(...[0,1,2].map(m=>+(P.o[m]+f.r[m]*c*P.w+(m===1?y-P.o[1]:0)).toFixed(3)),...P.nrm)})});
  const s=[],nd=(tk)=>tk==="+"?"0.1":tk==="-"?"0.0":tk;ws.forEach(w=>{const T2=w.split(" ");let at=null;T2.forEach(tk=>{if(/^\d+$/.test(tk)){if(at)s.push([at,tk+".0"]);at=tk+".1"}else{const q=nd(tk);if(at)s.push([at,q]);at=q}})});
  const cnt={};ps.forEach(q=>{const k=T[q.split("@")[0]].n;cnt[k]=(cnt[k]||0)+1});const key=p[p.length-1];
- HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act,rain:x.rain,nmv:x.nm}))})}
+ HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act,rain:x.rain,nmv:x.nm,bg:x.bg}))})}
 /* how the older jobs look when you build them in Your house without opening them */
 const FREE={
  door:Q=>Q.D.shut,latch:Q=>Q.L("servo").some(p=>p.link&&power(p)>.3)&&Q.near("lock",[-.18,1.55,-5.2],1.1),pin:Q=>Q.L("servo").some(p=>p.link)&&Q.ctl("keypad","servo"),
