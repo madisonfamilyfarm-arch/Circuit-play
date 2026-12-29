@@ -117,7 +117,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
   <button id="bSound">Mute</button>
   <button id="bHelp">Help</button>
  </div>
- <div id="job"><div id="jobtext"></div><button id="bTeach">Teach me</button><button id="bHint">Show me</button><button id="bCheck">Check</button></div>
+ <div id="job"><div id="jobtext"></div><button id="bTeach">Teach me</button><button id="bHint">Show me</button><button id="bCheck">Check</button><button id="bNext" style="display:none">Next job</button></div>
  <div id="main">
   <canvas id="board" class="full"></canvas>
   <canvas id="house" class="full" style="display:none"></canvas>
@@ -132,7 +132,7 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
 </div>
 <div id="walk"><canvas id="wcv"></canvas><canvas id="ov3"></canvas>
 <div id="hud3"><div class="r3"><button id="wx">Exit</button><button id="jobs3">Jobs</button><button id="wb3">Whiteboard</button><button id="mute3">Mute</button><button id="time3">Day</button><button id="code3">Code</button><button id="more3">More</button></div>
-<div id="j3"><div id="jt3"></div></div><div class="r3" style="margin-top:6px"><button id="chk3" class="on">Check</button><button id="hint3" class="on">Hint</button><button id="show3">Show me</button><button id="bring3">Bring in my whiteboard</button></div></div>
+<div id="j3"><div id="jt3"></div></div><div class="r3" style="margin-top:6px"><button id="chk3" class="on">Check</button><button id="hint3" class="on">Hint</button><button id="show3">Show me</button><button id="nx3" class="on" style="display:none">Next mission</button><button id="bring3">Bring in my whiteboard</button></div></div>
 <div id="low3"><div id="tl3"><div id="stick"><div id="knob"></div></div><div id="tr3"><div id="rem"><svg viewBox="0 0 90 150" aria-hidden="true"><path d="M63 30V5" stroke="#aeb4bb" stroke-width="4" stroke-linecap="round"/><circle cx="63" cy="5" r="4" fill="#e6e9ec"/><rect x="8" y="26" width="74" height="120" rx="15" fill="#24282e"/><rect x="11" y="28" width="68" height="112" rx="13" fill="#3b4149"/><path d="M14 40Q14 31 24 31H66" stroke="#ffffff33" stroke-width="2.5" fill="none" stroke-linecap="round"/><g id="remb"><circle cx="45" cy="74" r="27" fill="#15181c"/><circle cx="45" cy="72" r="23" fill="#8d1510"/><circle id="remc" cx="45" cy="68" r="22" fill="#e0291f"/><ellipse cx="39" cy="59" rx="10" ry="6" fill="#ffffff55"/></g><circle id="reml" cx="22" cy="41" r="3.6" fill="#5a1512"/><path d="M30 112h30M30 120h30M30 128h30" stroke="#22262b" stroke-width="3.5" stroke-linecap="round"/></svg><button id="remx">Put back</button></div><button id="flash3" style="display:none">Flashlight</button><button id="drill3">Drill</button></div></div><div id="bar3"></div><div id="tray3"></div></div>
 <div id="cs3"><button id="cx3">Back to the house</button></div><div id="ov3load">Building the house...</div></div>
 <div id="toast"></div>
@@ -1519,7 +1519,7 @@ function start3D(job){
  function clearAll(){putBack();wires.forEach(killWire);parts.forEach(hide);holes.forEach(h=>h.m.forEach(m=>m.dispose()));holes=[];parts=[];wires=[];wiring=null;arm=null;selp=null;moving=null;hist=[];hand=true;bar()}
  function saveH(){if(ji!==null||H3away)return;try{localStorage.setItem("sc-house3",JSON.stringify({parts:parts.map(({id,type,val,on,pos,nrm,rot,link})=>({id,type,val,on,pos,nrm,rot,link})),wires:wires.map(({a,b,col,P,auto})=>({a,b,col,P,auto})),holes:holes.map(({a,b})=>({a,b})),prog}))}catch(e){}}
  const puffs=makePuffs(B,sc),XT={B,sc,M,cam3,redo,sg,SOL,parts:()=>leaves(parts),wires:()=>wires,tipOf:p=>{const m=vis.get(p),t=m&&m.root.tip;if(!t)return V3.add(p.pos,p.nrm,.12);m.root.computeWorldMatrix(true);t.parent.computeWorldMatrix(true);t.computeWorldMatrix(true);const q=t.getAbsolutePosition();return[q.x,q.y,q.z]},speaking:()=>speaking(),time:()=>time,rain:()=>raining,setTime,setRain,outdoors,puff:(x,y,z,n)=>puffs.add(x,y,z,n),wetAt:p=>TY.wetAt(p),T:()=>TB,fixed:k=>{[523,659,784].forEach((f,i)=>ping(f,i*.1,.25,"triangle"));const q=TR.find(q=>q.k===k);if(q){toast(q.win,4200);say(q.win)}},won:()=>{[523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(J.win);toast(J.win,4200);const j=ji;later(()=>{if(H3&&ji===j&&J)finish(J.win)})}};let TY=null;TB=makeTroubles(XT);TY=makeToys(XT);let helped=false;
- function loadH(i){clearAll();ji=i;J=i===null?null:HJ[i];run=newRun();cur=-1;prog=[];TB.set(J&&J.q?J.k:null);TY.set(J&&J.q?J.k:null);helped=false;raining=false;dropR.setEnabled(false);if(rainS){rainS.stop();rainS=null}{let v="day";if(J&&J.q)v=J.time||"day";else if(!J)try{v=LT[localStorage.getItem("sc-time3")]?localStorage.getItem("sc-time3"):"day"}catch(e){}setTime(v)}tray();$("tray3").scrollLeft=0;$("hint3").style.display=J&&J.q?"":"none";
+ function loadH(i){clearTimeout(lateT);$("nx3").style.display="none";clearAll();ji=i;J=i===null?null:HJ[i];run=newRun();cur=-1;prog=[];TB.set(J&&J.q?J.k:null);TY.set(J&&J.q?J.k:null);helped=false;raining=false;dropR.setEnabled(false);if(rainS){rainS.stop();rainS=null}{let v="day";if(J&&J.q)v=J.time||"day";else if(!J)try{v=LT[localStorage.getItem("sc-time3")]?localStorage.getItem("sc-time3"):"day"}catch(e){}setTime(v)}tray();$("tray3").scrollLeft=0;$("hint3").style.display=J&&J.q?"":"none";
   if(J&&J.q){$("jt3").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`;$("chk3").style.display=$("bring3").style.display="none";$("show3").style.display="";$("code3").style.display=J.code?"":"none";cam3.position.set(J.at[0],1.62,J.at[1]);yaw=J.at[2];pitch=J.at[3];if(!muteOnce)say(J.why);bar();return}
   if(J){J.p.forEach(([t,x,y,z,a,b,c])=>place(t,[x,y,z],[a,b,c],{lock:1}));$("jt3").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`;say(J.d)}
   else{try{const s=JSON.parse(localStorage.getItem("sc-house3"));if(s){s.parts.filter(p=>T[p.type]).forEach(p=>place(p.type,p.pos,p.nrm,{id:p.id,val:p.val,on:p.on,rot:p.rot,link:p.link}));nid=Math.max(nid,...parts.map(p=>p.id+1));s.holes.forEach(addHole);s.wires.forEach(w=>{const k=putWire(w.a,w.b,w.P,w.auto);k.col=w.col;k.g0=0});prog=s.prog||[]}}catch(e){}
@@ -1602,15 +1602,16 @@ function start3D(job){
   $("sheet").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{close_();const r=autoWire(w.P[w.P.length-1],pinOf(b.dataset.e));const pp=r?(r.holes.forEach(addHole),r.path):routeTo(w.P[w.P.length-1],pinOf(b.dataset.e));putWire(w.a,b.dataset.e,[...w.P,...pp.slice(1)],1);wiring=null;hand=false;saveH();bar()})}
  function solution(){const L=[];if(J.q){clearAll();run=newRun();helped=true;J.p.forEach(([t,x,y,z,a,b,c])=>place(t,[x,y,z],[a,b,c],J.val&&J.val[t]!==undefined?{val:J.val[t]}:t==="servo"?{link:1}:{}))}helped=true;wires.forEach(killWire);wires=[];holes.forEach(h=>h.m.forEach(m=>m.dispose()));holes=[];if(!J.q){parts.filter(p=>!p.lock).forEach(hide);parts=parts.filter(p=>p.lock)}J.s.forEach(([a,b],i)=>{const f=s=>{const[k,t]=s.split(".").map(Number);return parts[k].id+":"+t};const r=autoWire(pinOf(f(a)),pinOf(f(b)));if(!r){L.push(i);return}r.holes.forEach(addHole);putWire(f(a),f(b),r.path,1,i*900)});if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}return L}
  function par(){if(J.par)return J.par;let L=0;J.s.forEach(([a,b])=>{const q=s=>{const[k,t]=s.split(".").map(Number),p=J.p[k];return{p:pinAt3({type:p[0],pos:p.slice(1,4),nrm:p.slice(4)},t),n:p.slice(4)}};const r=autoWire(q(a),q(b));if(r)L+=wlen(r.path)});return J.par=L*1.25}
- let lateT=0;const later=f=>{clearTimeout(lateT);lateT=setTimeout(f,5000)};
+ let lateT=0;const later=f=>{clearTimeout(lateT);lateT=setTimeout(f,2500)};
  function check(){if(parts.some(p=>p.dead)){toast("Something burned out. Tap it and choose Replace it.");return}let ok=false;try{ok=J.ok()}catch(e){}
   if(!ok){toast(J.code?"Not yet. Check the wires, then the code.":"Not yet. Follow the loop from battery + all the way home to -.",3600);return}
   [523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));say(HWIN);toast(HWIN,3000);const j=ji;later(()=>{if(H3&&ji===j&&J)finish(HWIN)})}
  function finish(line){
   const L=wires.reduce((s,w)=>s+wlen(w.P),0),P=par(),st=helped?1:2+(L<=P?1:0);hDone[ji]=Math.max(hDone[ji]||0,st);saveStars();
-  const star=on=>`<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="${on?"#ffc93a":"none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,last=ji===NTR-1,nx=last?null:ji+1<HJ.length?ji+1:null;
-  modal(`<h2>${J.q?J.n+": done!":"It works!"}</h2>${J.q?`<p>${line}</p>`:""}<p>${[1,2,3].map(i=>star(i<=st)).join("")}</p><p>${helped?"Do it without Show me for more stars.":"You worked it out yourself."} You used ${L.toFixed(1)} m of wire${L<=P?", nice and short.":`. Under ${P.toFixed(1)} m earns a star.`}</p><p><button id="nx3">${nx===null?"Build freely":J.q?"Next mission":"Next job"}</button> <button id="sy3">Stay here</button></p>`);
-  $("nx3").onclick=()=>{close_();loadH(nx)};$("sy3").onclick=close_}
+  const star=on=>`<svg width="17" height="17" style="vertical-align:-2px" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="${on?"#ffc93a":"none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,last=ji===NTR-1,nx=last?null:ji+1<HJ.length?ji+1:null;
+  /* no box, no moving you: you stay right where you are and everything keeps working */
+  $("jt3").innerHTML=`<b>Done! ${J.n}.</b> <span class="stars">${[1,2,3].map(i=>star(i<=st)).join("")}</span> ${helped?"Try it without Show me for more stars.":L<=P?"Nice and short wiring.":`Under ${P.toFixed(1)} m of wire earns a star. You used ${L.toFixed(1)} m.`} Stay and play as long as you like.`;
+  $("chk3").style.display=$("hint3").style.display=$("show3").style.display="none";const n=$("nx3");n.textContent=nx===null?"Build freely":HJ[nx].q?"Next mission":"Next job";n.style.display="";n.onclick=()=>{audio();loadH(nx)}}
  /* copy the whiteboard circuit into the house */
  function spots(){const L=[];if(J&&J.q){const[,q,n]=J.ring,fr=frameOf(n);for(const v of[0,-.42,.42,-.84,.84])for(const u of[0,.5,-.5,1,-1,1.5,-1.5]){const p=V3.add(V3.add(q,fr.r,u),fr.u,v).map(c=>Math.round(c*50)/50),k=axisOf(n);p[k]=q[k];const h=cast(V3.add(p,n,.3),n.map(c=>-c),solids());if(h&&h.s.surf&&Math.abs(h.t-.3)<.02)L.push([p,n])}}
   else{for(const y of[1.55,1.05,2.1])for(let x=1.75;x<4.4;x+=.62)L.push([[x,y,.07],[0,0,1]]);for(const q of[[2.6,2.4],[4.4,2.4],[2.6,3.6],[4.4,3.6],[3.4,1.3],[1.6,1.9]])L.push([[q[0],2.7,q[1]],[0,-1,0]])}return L}
@@ -1775,7 +1776,7 @@ function load(i){
  if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
   $("jobtext").innerHTML="<b>Free whiteboard.</b> Build anything you like.";}
  else{const J=JOBS[i];parts=J.p.map(([t,x,y,rot],k)=>mk(t,x,y,{rot,born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
- $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";
+ $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";$("bNext").style.display="none";
  setView("board");fit();
 }
 $("bHint").onclick=()=>{const J=JOBS[level];
@@ -1791,8 +1792,8 @@ $("bCheck").onclick=()=>{audio();
  done[level]=1;try{localStorage.setItem("sc-done",JSON.stringify(done))}catch(e){}
  [523,659,784,1047].forEach((f,k)=>ping(f,k*.1,.3,"triangle"));
  const nx=level+1<JOBS.length?level+1:null,was=level;toast(JOBS[level].n+" works!",3500);
- clearTimeout(jobT);jobT=setTimeout(()=>{if(level!==was||H3||les)return;modal(`<h2>Job done!</h2><p>${JOBS[level].n} works. ${Object.keys(done).length} of ${JOBS.length} finished.</p><p><button id="mNext">${nx===null?"Free build":"Next job"}</button> <button id="mStay">Keep playing with it</button></p>`);
- $("mNext").onclick=()=>{close_();load(nx)};$("mStay").onclick=close_},5000)};let jobT=0;
+ clearTimeout(jobT);jobT=setTimeout(()=>{if(level!==was||H3||les)return;/* stay right here. The next job waits on a button */
+  $("jobtext").innerHTML=`<b>Done! ${JOBS[was].n}.</b> ${Object.keys(done).length} of ${JOBS.length} finished. Keep playing with it as long as you like.`;$("bHint").style.display=$("bCheck").style.display="none";const n=$("bNext");n.textContent=nx===null?"Free build":"Next job";n.style.display="";n.onclick=()=>load(nx);resize()},2500)};let jobT=0;
 function modal(h){$("sheet").innerHTML=h;$("modal").style.display="flex"}
 function close_(){hush();$("modal").style.display="none"}
 function jobsList(){modal(`<h2>Jobs</h2>${hjList()}<p><b>On the whiteboard</b></p><div class="jobs"><button data-j="-1">Free whiteboard: every part, no rules</button>${JOBS.map((J,i)=>`<button data-j="${i}" class="${done[i]?"on":""}">${i+1}. ${J.n}${done[i]?" (done)":""}</button>`).join("")}</div>`);
