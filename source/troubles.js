@@ -85,8 +85,8 @@ function makeTroubles(X){
  /* ---- state ---- */
  let k=null,K=new Set(),S={},won=false,msgT=0;const is=x=>K.has(x);const near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
  const nag=(id,now)=>{if(now<msgT)return;msgT=now+6500;toast(COACH[id],4600);if(!X.speaking())say(COACH[id])};
- function set(kind){k=kind;K=new Set(kind?[kind]:[]);won=false;msgT=0;S={door:1,hand:1,bolt:1,pud:0,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(kind)start(kind);show()}
- function start(x){K.add(x);if(x==="door"||x==="latch"){S.door=0;S.hand=0}if(x==="smoke"){S.smoke=1;sm.forEach(o=>o.dx=0)}if(x==="flood")S.flood=1;if(x==="dark"){S.dark=1;S.got=0}if(x==="ice"){S.ice=1;S.pud=0}if(x==="bridge"||x==="updown")S.bridge=0;if(x==="lock")S.lock=S.go=0;if(x==="coon"){S.rx=-9;S.rs="in"}show()}
+ function set(kind){k=kind;K=new Set(kind?[kind]:[]);if(kind==="guard")K.add("coon");won=false;msgT=0;S={door:1,hand:1,bolt:1,pud:0,smoke:0,flood:0,dark:0,ice:0,bridge:1,coon:0,lock:1,lift:0,open:0,blink:[],rx:-9,rs:"in",t:0};if(kind)start(kind);show()}
+ function start(x){K.add(x);if(x==="door"||x==="latch"||x==="pin"){S.door=0;S.hand=0}if(x==="smoke"){S.smoke=1;sm.forEach(o=>o.dx=0)}if(x==="flood")S.flood=1;if(x==="dark"){S.dark=1;S.got=0}if(x==="ice"){S.ice=1;S.pud=0}if(x==="bridge"||x==="updown")S.bridge=0;if(x==="lock")S.lock=S.go=0;if(x==="coon"){S.rx=-9;S.rs="in"}show()}
  function show(){lb.setEnabled(k==="latch");cr.setEnabled(is("crate"));ch.setEnabled(k==="chest"||k===null);key.setEnabled(is("dark")&&!S.got);bo.setEnabled(is("dark"));hose.setEnabled(false);duckG.setEnabled(is("flood"));toast3.setEnabled(is("smoke"));rc.setEnabled(is("coon"));eye.setEnabled(true);cr.position.y=.36;pose(0);redo()}
  function pose(now){door.rotation.y=S.door*1.83;br.rotation.z=(1-S.bridge)*1.42;bd.position.z=.8-S.lock*2.35;ic.setEnabled(S.ice>.02);const e=Math.max(.02,S.ice);ic.scaling.set(.45+.55*e,e,.35+.65*e);pud.setEnabled(S.pud>.02);pud.scaling.setAll(.3+.7*S.pud);fl.setEnabled(S.flood>.01);fl.position.y=.01+S.flood*.33;duckG.position.y=fl.position.y-.02;lid.rotation.z=-S.open*1.75;
   sm.forEach(o=>o.m.setEnabled(S.smoke>.01));smM.alpha=Math.min(1,S.smoke*1.1)*.7;
@@ -95,15 +95,15 @@ function makeTroubles(X){
  function tick(dt,now){
   const ps=X.parts(),me=[cam3.position.x,cam3.position.y,cam3.position.z],was=JSON.stringify([S.pud,S.door,S.bridge,S.lock,S.ice,S.flood,S.smoke,S.open]);let win=false;
   /* sensors notice real things while a mission is on */
-  ps.forEach(p=>{const w=!!p.cov;if(p.type==="motion")p.on=w||V3.dist(p.pos,me)<2.1||(is("coon")&&V3.dist(p.pos,[rc.position.x,p.pos[1],rc.position.z])<3);if(p.type==="light")p.on=w||X.time()==="night"||(S.dark>.5&&p.pos[0]<.1&&p.pos[2]>-.1);if(p.type==="solar")p.on=w||X.time()==="night";if(p.type==="water")p.on=w||(S.flood>.05&&p.pos[1]<S.flood*.4+.1&&p.pos[0]>0&&p.pos[2]>0)||X.wetAt(p.pos)||(X.rain()&&X.outdoors(p.pos));if(p.type==="temp")p.on=w||(is("smoke")&&S.smoke>.3&&p.pos[0]>1&&p.pos[2]<0)||!!near("heater",p.pos,1.2)&&power(near("heater",p.pos,1.2))>.3});
+  ps.forEach(p=>{const w=!!p.cov;if(p.type==="motion")p.on=w||V3.dist(p.pos,me)<2.1||(is("coon")&&V3.dist(p.pos,[rc.position.x,p.pos[1],rc.position.z])<3);if(p.type==="light")p.on=w||X.time()==="night"||(S.dark>.5&&p.pos[0]<.1&&p.pos[2]>-.1);if(p.type==="solar")p.on=w||X.time()==="night";if(p.type==="water")p.on=w||(S.flood>.05&&p.pos[1]<S.flood*.4+.1&&p.pos[0]>0&&p.pos[2]>0)||X.wetAt(p.pos)||(X.rain()&&X.outdoors(p.pos));if(p.type==="smoke")p.on=w||X.smoky(p.pos)>.2||is("smoke")&&S.smoke>.25&&p.pos[0]>1.4&&p.pos[2]<0;if(p.type==="temp")p.on=w||X.smoky(p.pos)>.3||(is("smoke")&&S.smoke>.3&&p.pos[0]>1&&p.pos[2]<0)||!!near("heater",p.pos,1.2)&&power(near("heater",p.pos,1.2))>.3});
   /* front door: the servo only moves it through the push rod */
-  {const v=near("servo",DS,.95),dm=k==="door"||k==="latch",L=k==="latch",need=L?.6:.15;ps.forEach(p=>{if(p.type==="servo"&&p.link&&p!==v)p.link=0});
+  {const v=near("servo",DS,.95),dm=k==="door"||k==="latch"||k==="pin",L=k==="latch",need=L?.6:.15;ps.forEach(p=>{if(p.type==="servo"&&p.link&&p!==v)p.link=0});
    const pw=v?power(v):0,u=v&&v.link&&pw>need;let stuck=false;
    if(L){const m=near("lock",LS,.9),mp=m?power(m):0;S.bolt=go(S.bolt,mp>need?0:1,dt*5);stuck=u&&S.bolt>.2&&S.door<=.02;if(stuck)nag("latch",now);else if(v&&v.link&&m&&!u&&(pw>.15||mp>.15))nag("weak",now)}
    if(dm&&v&&!v.link&&pw>.15)nag("rod",now);if(dm&&!v){const o=ps.find(p=>p.type==="servo"&&power(p)>.15);if(o)nag("far",now)}
    if(!stuck){const t=v&&v.link?(u?1:0):dm?0:S.hand,d0=S.door;S.door=go(S.door,t,dt*.75);if(d0>0&&S.door<=0){ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16)}}
    if(v&&v.link)v.ang=stuck?.07+.04*Math.sin(now/45):S.door*1.5;
-   if(dm&&S.door>=1&&!S.was){S.was=1;msgT=0;nag("shut",now)}if(dm&&S.was&&S.door<=0)win=k;
+   if(dm&&S.door>=1&&!S.was){S.was=1;msgT=0;if(k!=="pin")nag("shut",now)}if(dm&&S.was&&S.door<=0&&(k!=="pin"||ps.some(p=>p.type==="keypad")))win=k;
    bolt.position.x=-.07+(1-S.bolt)*.11;rodPose(v)}
   if(is("smoke")){const v=near("motor",[2.2,1.5,-1.8],3.6),u=v?power(v):0;S.fan=u>.2;if(u>.2)S.smoke=go(S.smoke,0,dt*.2*Math.min(1,u));if(S.smoke<=0)win="smoke";
    sm.forEach((o,i)=>{const w=now/1000+o.s;if(S.fan){o.dx=(o.dx||0)+dt*.9;}const g=(o.dx||0);o.m.position.set(o.q[0]+Math.sin(w*.5)*.2+Math.max(0,3.8-o.q[0])*Math.min(1,g*.5),o.q[1]+Math.sin(w*.37)*.15,o.q[2]+Math.cos(w*.43)*.2-g*1.2)})}
@@ -113,7 +113,7 @@ function makeTroubles(X){
   if(is("bridge")||k==="updown"||k===null){const v=near("motor",[9,1.35,2.25],2.6);if(v&&Math.abs(v.I)>.02){if(v.I>0)S.bridge=go(S.bridge,1,dt*.32);else if(S.bridge>0&&inR(me[0],me[2],8.9,10.7,-.3,1.9)){if(now>msgT){msgT=now+4000;toast("Step off the bridge first.",2400)}}else{if(S.bridge<=0&&k==="bridge")nag("wrong",now);S.bridge=go(S.bridge,0,dt*.32)}}
    if(is("bridge")&&S.bridge>=1)win="bridge";if(k==="updown"){if(S.bridge>=1&&!S.dn){S.dn=1;msgT=0;nag("other",now)}if(S.dn&&S.bridge<=0)win="updown"}}
   if(is("coon")){const n=ps.find(p=>["buzzer","bell","speaker"].includes(p.type)&&power(p)>.1&&V3.dist(p.pos,[rc.position.x,1,rc.position.z])<6),mo=ps.find(p=>p.type==="motion"&&p.on&&Math.abs(p.I)>.002);
-   if(S.rs==="in"){S.rx=go(S.rx,-1.6,dt*1.1);if(S.rx>=-1.6)S.rs="sit"}if(n&&S.rs!=="out"&&S.rx>-6){S.rs="out";S.auto=!!mo;if(!mo)nag("back",now)}if(S.rs==="out"){S.rx=go(S.rx,-15,dt*4.2);if(S.rx<=-9.5&&S.auto)win="coon";if(S.rx<=-15&&!S.auto)S.rs="in"}
+   if(S.rs==="in"){S.rx=go(S.rx,-1.6,dt*1.1);if(S.rx>=-1.6)S.rs="sit"}if(n&&S.rs!=="out"&&S.rx>-6){S.rs="out";S.auto=!!mo;if(!mo)nag("back",now)}if(S.rs==="out"){S.rx=go(S.rx,-15,dt*4.2);if(S.rx<=-9.5&&S.auto&&k!=="guard")win="coon";if(S.rx<=-15&&!S.auto)S.rs="in"}
    rc.position.x=S.rx;const mv=S.rs!=="sit",f=S.rs==="out"?16:8;rc.rotation.y+=((S.rs==="out"?-Math.PI/2:S.rs==="sit"?.1:Math.PI/2)-rc.rotation.y)*Math.min(1,dt*7);legs.forEach((g,i)=>g.rotation.x=mv?Math.sin(now/1000*f+(i===0||i===3?0:Math.PI))*.6:0);bod.position.y=mv?Math.abs(Math.sin(now/1000*f))*.02:0;bod.rotation.x=S.rs==="sit"?-.32:0;hd.rotation.x=S.rs==="sit"?.3:0;hd.rotation.y=S.rs==="sit"?Math.sin(now/700)*.45:0;tail.rotation.y=Math.sin(now/330)*.35;if(!won)redo()}
   if(is("lock")){const v=near("rgb",[11.6,1.4,2.2],2.6);if(v&&power(v)>.1){const l=v.lit;if(l[0]>.3&&l[2]>.3&&l[1]<.1)S.go=1;else nag("color",now)}if(S.go)S.lock=go(S.lock,1,dt*.45);if(S.lock>=1)win="lock"}
   if(is("crate")){const v=near("lock",[15,3.1,.8],1.9),u=v&&power(v)>.2;const y0=cr.position.y;if(u){S.v=(S.v||0)+dt*7;cr.position.y=Math.min(2.5,y0+S.v*dt);if(y0<2.5&&cr.position.y>=2.5){ping(110,0,.4,"square",.14);ping(220,.02,.3,"triangle",.12)}if(cr.position.y>=2.5)win="crate"}else{S.v=u?S.v:0;if(y0>.36){S.f=(S.f||0)+dt*9;cr.position.y=Math.max(.36,y0-S.f*dt)}else S.f=0}if(cr.position.y!==y0)redo();cr.rotation.z=cr.position.y>.4&&cr.position.y<2.5?Math.sin(now/90)*.02:0}
@@ -126,11 +126,11 @@ function makeTroubles(X){
  function link(v){v=v||linkable();if(!v)return false;v.link=1;S.hand=0;ping(520,0,.06,"square",.07);ping(780,.08,.08,"triangle",.08);toast("Hooked up. When the servo turns, it pushes the door.",3200);redo();return true}
  /* melted ice is real water: a pump on the floor can drink it */
  const melt={x:4.95,z:4.35,r:.9,y:.02,get lev(){return S.pud||0},set lev(v){if(S.pud>0&&v<=0)toast("Slurp. The floor is dry.",2600);S.pud=v;pose(performance.now());redo()}};
- return{melt,set,start,tick,block,linkable,link,mark(){return linkable()?brk():null},
+ return{night:()=>X.time()==="night"||S.dark>.5&&cam3.position.x<0&&cam3.position.z>0,coonAt:()=>is("coon")?[rc.position.x,.25,rc.position.z]:null,melt,set,start,tick,block,linkable,link,mark(){return linkable()?brk():null},
   /* tap the bracket to hook up the rod, or push the door by hand when nothing is hooked up */
   tapDoor(sx,sy,sp2,o,d,far){const v=linkable();if(v){const z=sp2(brk());if(z&&V3.dist(brk(),o)<7&&Math.hypot(z[0]-sx,z[1]-sy)<46)return link(v)}
    const a=door.rotation.y,c=Math.cos(a),q=Math.sin(a),f=(x,z)=>[x*c-z*q,x*q+z*c],O=f(o[0]+1.5,o[2]+5.2),D=f(d[0],d[2]);if(Math.abs(D[1])<1e-6)return false;const t=-O[1]/D[1],x=O[0]+D[0]*t,y=o[1]+d[1]*t;if(t<=0||t>far||t>5||x<0||x>.95||y<0||y>2.07)return false;
-   const w=near("servo",DS,.95);if(w&&w.link){toast("The push rod moves this door now. Use your switch.");return true}if(k==="door"||k==="latch"){toast(v?"Tap the ring at the top of the door to hook up the push rod.":"No handle, and it will not budge. Put a servo above it.");return true}
+   const w=near("servo",DS,.95);if(w&&w.link){toast("The push rod moves this door now. Use your switch.");return true}if(k==="door"||k==="latch"||k==="pin"){toast(v?"Tap the ring at the top of the door to hook up the push rod.":"No handle, and it will not budge. Put a servo above it.");return true}
    S.hand=S.hand?0:1;ping(180,0,.08,"triangle",.08);return true},has:x=>is(x),wet(){return is("flood")&&S.flood>0},drain(v){S.flood=Math.max(0,S.flood-v);pose(performance.now())},get k(){return k},get won(){return won},get S(){return S},pose,
   dim(){return S.dark&&cam3.position.x<0&&cam3.position.z>.02?S.dark:0},
   tapKey(sx,sy,sp2){if(k!=="dark"||S.got)return false;const s=sp2([-4.8,.89,.36]);if(!s||Math.hypot(s[0]-sx,s[1]-sy)>34)return false;if(S.dark>.4){toast("Something is there, but it is too dark to see.");return true}S.got=1;key.setEnabled(false);return true}}

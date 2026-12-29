@@ -27,7 +27,7 @@ function sprite(c,p,now,tray){
  if(t==="pot"){c.fillStyle="#1b1d20";c.beginPath();c.arc(0,0,10,0,7);c.fill();const q=-2.4+p.val/300*4.8-1.57;c.strokeStyle="#fff";c.lineWidth=2.5;c.beginPath();c.moveTo(Math.cos(q)*3,Math.sin(q)*3);c.lineTo(Math.cos(q)*10,Math.sin(q)*10);c.stroke()}
  if(t==="pot"||t==="resistor")txt(c,p.val+" ohm",0,17,10,"#f0ede6");
  if(t==="capacitor"&&p.q>.1){c.fillStyle="#4fd0ff";c.fillRect(-16,-1.5,32*Math.min(1,p.q/9),3)}
- if(t==="mcu"&&p.pw&&run)[0,1,2,3].forEach(k=>{if(run.out[k])g(30,-60+40*k,16,"255,190,40",1)});
+ if(t==="mcu"&&!tray)chipFace(c,p,26,"#cfd6dd");if(t==="mcu"&&p.pw&&runOf(p))[0,1,2,3].forEach(k=>{if(runOf(p).out[k])g(30,-60+40*k,16,"255,190,40",1)});
  if(t==="meter"&&!tray)txt(c,Math.round(Math.abs(p.I||0)*1000)+" mA",0,32,13,"#fff");
  if(p.dead&&t!=="fuse")for(let k=0;k<4;k++){const v=(now/900+k/4)%1;c.fillStyle=`rgba(40,40,40,${.6*(1-v)})`;c.beginPath();c.arc(Math.sin(v*9+k)*6,-10-v*46,5+v*11,0,7);c.fill()}
  c.restore();return true}

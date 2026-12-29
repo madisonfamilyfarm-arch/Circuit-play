@@ -63,11 +63,12 @@ function showInfo(){
  const e=$("info");if(!sel||view!=="board"){e.style.display="none";return}
  e.style.display="block";
  if(!sel.type){e.innerHTML='<b>Wire</b><div class="row"><button id="iDel">Erase wire</button><button id="iX">Close</button></div>'}
- else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead||p.sub&&p.sub.some(s=>s.dead)?'<button id="iFix">Replace it</button>':""}${p.sub?p.sub.map((s,i)=>T[s.type].tog?`<button data-sub="${i}">${T[s.type].n}</button>`:"").join(""):""}<button id="iTurn">Turn</button><button id="iDel">Remove</button><button id="iX">Close</button></div>`}
+ else{const p=sel,d=T[p.type];e.innerHTML=`<b>${d.n}</b><div>${d.info}</div><div class="row">${p.type==="resistor"?[100,330,1000,4700].map(v=>`<button data-v="${v}" class="${p.val===v?"on":""}">${v}</button>`).join(""):""}${p.type==="pot"?`<input type="range" id="iPot" min="0" max="300" step="5" value="${p.val}">`:""}${p.dead||p.sub&&p.sub.some(s=>s.dead)?'<button id="iFix">Replace it</button>':""}${p.sub?p.sub.map((s,i)=>T[s.type].tog?`<button data-sub="${i}">${T[s.type].n}</button>`:"").join(""):""}${extraBtns(p)}<button id="iTurn">Turn</button><button id="iDel">Remove</button><button id="iX">Close</button></div>`}
  $("iX").onclick=()=>{sel=null;showInfo()};
  $("iDel").onclick=()=>{if(sel.type){const id=sel.id+":";parts=parts.filter(q=>q!==sel);wires=wires.filter(w=>!w.a.startsWith(id)&&!w.b.startsWith(id))}else wires=wires.filter(w=>w!==sel);sel=null;showInfo()};
  if($("iFix"))$("iFix").onclick=()=>{sel.dead=false;if(sel.sub)sel.sub.forEach(s=>s.dead=false);sel.born=performance.now();showInfo()};
  if($("iTurn"))$("iTurn").onclick=()=>{sel.rot=sel.rot>=4?4+(sel.rot-3)%4:((sel.rot||0)+1)%4};e.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>flipOn(sel.sub[+b.dataset.sub]));
+ e.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>doExtra(sel,b.dataset.x,showInfo));
  if($("iPot"))$("iPot").oninput=ev=>sel.val=+ev.target.value;
  e.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.val=+b.dataset.v;showInfo()});
 }
@@ -99,7 +100,7 @@ cv.addEventListener("pointermove",e=>{if(stroke&&e.pointerId===stroke.id){const 
 function up(e){if(stroke&&e.pointerId===stroke.id){notes.push({c:stroke.c,w:stroke.w,p:stroke.p});stroke=null;saveNotes();return}if(!pts.has(e.pointerId))return;const [sx,sy]=local(e);pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;drag=null;return}
  const d=drag;drag=null;if(!d)return;const [x,y]=world(sx,sy);
  if(d.kind==="wire"){if(d.moved){const to=pinAt(x,y);if(to&&to!==pend)addWire(pend,to);pend=null}else if(d.was)pend=null}
- if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(p.sub){p.sub.forEach(s=>{if(T[s.type].hold)s.on=false});if(!d.moved){const g=p.sub.filter(s=>T[s.type].tog);if(g.length===1)flipOn(g[0])}}if(!d.moved){if(T[p.type].tog&&!p.dead){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
+ if(d.kind==="part"){const p=d.p;if(T[p.type].hold)p.on=false;if(p.sub){p.sub.forEach(s=>{if(T[s.type].hold)s.on=false});if(!d.moved){const g=p.sub.filter(s=>T[s.type].tog);if(g.length===1)flipOn(g[0])}}if(!d.moved){if(T[p.type].tog&&!p.dead&&!useIt(p)){p.on=!p.on;ping(p.on?700:450,0,.05,"square",.05)}sel=p;showInfo()}}
  if(d.kind==="pan"&&!d.moved){sel=wireAt(x,y);pend=null;showInfo()}
 }
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -109,7 +110,7 @@ hv.addEventListener("pointerdown",e=>{audio();const [x,y]=local(e),h=houseHit.fi
 addEventListener("pointerup",()=>{if(held){held.on=false;held=null}});addEventListener("pointercancel",()=>{if(held){held.on=false;held=null}});
 
 function freeSpot(k){const big=k==="mcu";const c=world(W/2,H/2);for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=Math.round(c[0]+Math.cos(a*.785)*r*70),y=Math.round(c[1]+Math.sin(a*.785)*r*70);if(!parts.some(p=>{const b=big||p.type==="mcu";return Math.abs(p.x-x)<(b?160:125)&&Math.abs(p.y-y)<(b?135:85)}))return[x,y]}return c}
-function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
+function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().filter(k=>!T[k].only3).forEach((k,i)=>{const b=document.createElement("button");b.className="part";const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
  const g=c.getContext("2d");const s=k==="mcu"?.72:1.55;if(look2==="real"){const z=k==="mcu"?.76:k==="relay"||k==="rgb"||k==="transistor"?1.35:1.6;g.translate(96,66);g.scale(z,z)}else{g.translate(96,k==="bulb"?80:70);g.scale(s,s)}const was=boil;boil=0;drawPart(g,{id:200+i,type:k,x:0,y:0,val:k==="resistor"?330:100,on:false,st:{},born:0,ang:0,q:0,I:0},0,true);boil=was;
  b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}})}
 
@@ -118,32 +119,31 @@ function setView(v){view=v;cv.style.display=v==="board"?"block":"none";hv.style.
 
 /* code editor */
 let cur=-1;
-function drawCode(){const e=$("code");const m=parts.find(p=>p.type==="mcu");
- e.innerHTML=`<p><b>Program the brain.</b> It runs top to bottom, over and over. ${m?"":"Add a Microcontroller on the whiteboard to run it."}</p><div class="chips" style="margin-top:8px">${Object.keys(OPS).map(k=>`<button data-add="${k}">${OPS[k]}</button>`).join("")}<button data-add="clear">clear all</button></div><div id="list"></div><pre>${codeText(prog)}</pre>`;
- const list=e.querySelector("#list");let d=0;
- prog.forEach((b,i)=>{if(b.op==="end")d=Math.max(0,d-1);const row=document.createElement("div");row.className="blk"+(i===cur?" sel":"");row.style.marginLeft=d*22+"px";row.dataset.i=i;
-  const opt=(list,val)=>`<select>${list.map(([v,l])=>`<option value="${v}" ${v===val?"selected":""}>${l}</option>`).join("")}</select>`;
-  let s="";if(b.op==="on"||b.op==="off")s=opt([0,1,2,3].map(k=>[k,"D"+(k+1)]),b.a);
-  if(b.op==="ifon"||b.op==="ifoff")s=opt([[0,"IN1"],[1,"IN2"]],b.a);
-  if(b.op==="wait")s=opt([.2,.5,1,2,3].map(k=>[k,k+" sec"]),b.a);
-  if(b.op==="repeat")s=opt([2,3,5,10].map(k=>[k,k+" times"]),b.a);
-  row.innerHTML=`<span class="lab">${OPS[b.op]}</span>${s}<button data-m="-1" aria-label="move up">up</button><button data-m="1" aria-label="move down">dn</button><button data-m="0" aria-label="delete">x</button>`;
+let cgrp="Pins";
+function drawCode(){const e=$("code"),L=chips(),m=curChip(),P=m?progOf(m):prog,rov=m&&m.type==="rover";if(m)chipSel=m.id;if(cgrp==="Rover"&&!rov)cgrp="Pins";if(cgrp==="Pins"&&rov)cgrp="Rover";const G=[...new Set(Object.values(OPD).map(d=>d[0]).filter(Boolean))].filter(g=>rov?g!=="Pins":g!=="Rover");
+ e.innerHTML=`${L.length>1?`<div class="chips" id="cwho">${L.map(p=>`<button data-c="${p.id}" class="${p===m?"on":""}">${chipName(p)}</button>`).join("")}</div>`:""}<p><b>${m?chipName(m):"Program the brain."}</b> It runs top to bottom, over and over. ${m?"":"Add a Microcontroller to run it."}</p><p>${m?'<button id="cnm">Rename</button> ':""}<button id="cex">Examples</button> <button id="cclr">Clear all</button></p><div class="chips" id="cgr">${G.map(g=>`<button data-g="${g}" class="${g===cgrp?"on":""}">${g}</button>`).join("")}</div><div class="chips" id="cadd">${Object.keys(OPD).filter(k=>OPD[k][0]===cgrp&&(k!=="ifahead"||rov)).map(k=>`<button data-add="${k}">${OPD[k][1]}</button>`).join("")}</div><div id="list"></div>${P.length?"":"<p>No blocks yet. Pick one above, or tap Examples.</p>"}<pre></pre>`;e.querySelector("pre").textContent=codeText(P);
+ const list=e.querySelector("#list");let d=0;const set=v=>{if(m)m.prog=v;else prog=v};
+ P.forEach((b,i)=>{const D=OPD[b.op];if(!D)return;if(b.op==="end"||b.op==="else")d=Math.max(0,d-1);const row=document.createElement("div");row.className="blk g"+D[0]+(i===cur?" sel":"");row.style.marginLeft=d*18+"px";row.dataset.i=i;
+  row.innerHTML=`<span class="lab">${D[1]}</span>${D[2].map((f,q)=>{const k="abc"[q],v=b[k]===undefined?D[3][q]:b[k];return f==="text"?`<input data-k="${k}" maxlength="8">`:`<select data-k="${k}">${FLD[f].map(([x,l],z)=>`<option value="${z}" ${x===v?"selected":""}>${l}</option>`).join("")}</select>`}).join("")}<button data-m="-1" aria-label="move up">up</button><button data-m="1" aria-label="move down">dn</button><button data-m="0" aria-label="delete">x</button>`;
   list.append(row);
   row.querySelector(".lab").onclick=()=>{cur=cur===i?-1:i;drawCode()};
-  const se=row.querySelector("select");if(se)se.onchange=()=>{b.a=+se.value;changed()};
-  row.querySelectorAll("[data-m]").forEach(btn=>btn.onclick=()=>{const m=+btn.dataset.m;if(!m)prog.splice(i,1);else if(prog[i+m])[prog[i],prog[i+m]]=[prog[i+m],prog[i]];cur=-1;changed()});
-  if(b.op==="repeat"||b.op==="ifon"||b.op==="ifoff")d++;
+  row.querySelectorAll("select").forEach((s,q)=>s.onchange=()=>{const n=D[2].indexOf(D[2].filter(f=>f!=="text")[q]),f=D[2][q];b[s.dataset.k]=FLD[f][+s.value][0];changed()});row.querySelectorAll("input").forEach(s=>{s.value=b[s.dataset.k]===undefined?"Hi":b[s.dataset.k];s.onchange=()=>{b[s.dataset.k]=s.value.replace(/[<>&"]/g,"").slice(0,8);changed()}});
+  row.querySelectorAll("[data-m]").forEach(btn=>btn.onclick=()=>{const w=+btn.dataset.m;if(!w)P.splice(i,1);else if(P[i+w])[P[i],P[i+w]]=[P[i+w],P[i]];cur=-1;changed()});
+  if(opens(b.op)||b.op==="else")d++;
  });
- e.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{audio();const k=btn.dataset.add;if(k==="clear"){prog=[];cur=-1}else{const b={op:k,a:k==="wait"?.5:k==="repeat"?3:0};const at=cur<0?prog.length:cur+1;const add=k==="repeat"||k==="ifon"||k==="ifoff"?[b,{op:"end"}]:[b];prog.splice(at,0,...add);cur=cur<0?(add.length>1?prog.length-2:-1):at}changed()});
+ e.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{cgrp=b.dataset.g;drawCode()});e.querySelectorAll("#cwho button").forEach(b=>b.onclick=()=>{chipSel=+b.dataset.c;cur=-1;drawCode()});
+ $("cclr").onclick=()=>{set([]);cur=-1;changed()};if($("cnm"))$("cnm").onclick=()=>{modal('<h2>Name this chip</h2><p><input id="cni" maxlength="10" autocomplete="off"></p><p><button id="cno" class="on">Save</button></p>');$("cni").value=m.nm||"";$("cno").onclick=()=>{m.nm=$("cni").value.replace(/[<>&"]/g,"").trim();close_();changed()}};
+ $("cex").onclick=()=>{const X=EXAMPLES[rov?"rover":"chip"];modal(`<h2>Start from an example</h2><p>This replaces the program you have now.</p><div class="jobs">${X.map((x,i)=>`<button data-x="${i}">${x[0]}</button>`).join("")}</div><p><button id="cxx">Back</button></p>`);$("cxx").onclick=close_;$("sheet").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{set(copyProg(X[+b.dataset.x][1]));cur=-1;close_();changed()})};
+ e.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{audio();const k=btn.dataset.add,D=OPD[k],b={op:k};D[3].forEach((v,q)=>b["abc"[q]]=v);const at=cur<0?P.length:cur+1,add=opens(k)?[b,{op:"end"}]:[b];P.splice(at,0,...add);cur=cur<0?(add.length>1?P.length-2:-1):at;changed()});
 }
-function changed(){run=newRun();drawCode();save()}
-function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot})=>({id,type,x,y,val,on,rot})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
+function changed(){run=newRun();const cc=curChip();if(cc&&cc.run)cc.run=newRun();drawCode();save()}
+function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot,prog,nm})=>({id,type,x,y,val,on,rot,prog,nm})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
 
 /* jobs */
 function load(i){
  if(les)endLesson(false);if(H3)return;
  save();level=i;sel=pend=null;run=newRun();cur=-1;
- if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on,rot:p.rot}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
+ if(i===null){parts=[];wires=[];prog=[];try{const s=JSON.parse(localStorage.getItem("sc-free"));if(s){parts=s.parts.filter(p=>T[p.type]).map(p=>mk(p.type,p.x,p.y,{id:p.id,val:p.val,on:p.on&&p.type!=="keypad",rot:p.rot,prog:p.prog,nm:p.nm}));nid=Math.max(0,...parts.map(p=>p.id))+1;wires=s.wires.map(w=>({...w,born:0,I:0}));prog=s.prog||[]}}catch(e){}
   $("jobtext").innerHTML="<b>Free whiteboard.</b> Build anything you like.";}
  else{const J=JOBS[i];parts=J.p.map(([t,x,y,rot],k)=>mk(t,x,y,{rot,born:performance.now()+k*220}));wires=[];prog=[];$("jobtext").innerHTML=`<b>${i+1}. ${J.n}.</b> ${J.d}`}
  $("bTeach").style.display=$("bHint").style.display=$("bCheck").style.display=i===null?"none":"";$("bNext").style.display="none";
@@ -153,7 +153,7 @@ $("bHint").onclick=()=>{const J=JOBS[level];
  /* put the job's own parts back, then draw the answer */
  parts=J.p.map(([t,x,y,rot])=>mk(t,x,y,{rot,born:0}));const now=performance.now();
  wires=J.s.map(([a,b],k)=>{const f=s=>{const [i,t]=s.split(".").map(Number);return parts[i].id+":"+t};return{a:f(a),b:f(b),born:now+k*700,col:k,I:0}});
- if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}
+ if(J.sol){prog=J.sol.map(b=>({...b}));run=newRun()}if(J.sol2)parts.filter(p=>p.type==="mcu")[1].prog=copyProg(J.sol2);
  sel=pend=null;setView("board");fit();toast(J.code?"Wires are drawing. The code is filled in too.":"Watch the wires draw, then try it.")};
 $("bCheck").onclick=()=>{audio();
  if(parts.some(p=>p.dead)){toast("Something burned out. Tap it and choose Replace it.");return}
@@ -186,19 +186,18 @@ function frame(now){
  if(!run)run=newRun();
  const m=parts.find(p=>p.type==="mcu"),FL=flat(parts,wires),LV=FL[0];
  const ev=solve(LV,FL[1],dt,run);
- parts.forEach(b=>{if(b.sub)b.sub.forEach(p=>{if(p.run&&p.type==="mcu"){if(p.pw){p.run.in=p.in;step(p.run,T[b.type].box.prog||[],dt)}else p.run=newRun()}})});
+ parts.forEach(b=>{if(b.sub)b.sub.forEach(p=>{if(p.type==="mcu")p.prog=T[b.type].box.prog||[]})});LV.forEach(p=>{if(p.type==="smoke"&&p.on&&!p.dead&&now-(p.chp||0)>1300){p.chp=now;for(let i=0;i<3;i++)ping(3100,i*.17,.11,"square",.05)}if(p.type==="keypad"&&p.on&&now>(p.til||0))p.on=false});
  LV.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq});
- if(m&&m.pw){run.in=m.in;step(run,prog,dt);if(run.tune){run.tune=false;if(now-tuneT>900){tuneT=now;[523,659,784,659,1047].forEach((f,k)=>ping(f,k*.16,.2,"square",.06))}}}
- else run=newRun();
+ runChips(LV,dt);
  ev.forEach(([p,why])=>{
   if(why==="short"){if(!p.warned||now-p.warned>3000){p.warned=now;toast("Short circuit! Follow the glowing red wires. They go from + straight back to - without passing through a part that does work. Take one out.",4600);ping(90,0,.4,"sawtooth",.15)}}
   else{p.dead=true;toast(why==="burn"?"Pop! The LED got too much current. Give it a resistor, then replace it.":"The fuse melted and protected the circuit.",3600);ping(140,0,.3,"square",.14);if(sel===p)showInfo()}});
  LV.forEach(p=>{const pw=power(p);
   if(p.type==="motor"||p.type==="pump")p.ang+=dt*14*Math.min(1.3,pw)*(p.I<0?-1:1);
-  if(p.type==="servo")p.ang+=((pw>.15?1.5:0)-p.ang)*Math.min(1,dt*5)});
+  if(p.type==="servo")p.ang+=(1.5*Math.max(0,Math.min(1,(pw-.1)/.3))-p.ang)*Math.min(1,dt*5)});
  wireFlow();sounds();lessonCam(dt,now);
- if(H3){if($("cs3").style.display==="flex"){const at=m&&m.pw?run.at:-1;document.querySelectorAll("#list .blk").forEach(r=>r.classList.toggle("run",+r.dataset.i===at))}}else if(view==="board")drawBoard(now,dt);else if(view==="house")drawHouse(now);
- else{const at=m&&m.pw?run.at:-1;if(at!==shownAt){shownAt=at}document.querySelectorAll("#list .blk").forEach(r=>r.classList.toggle("run",+r.dataset.i===at))}
+ if(H3){if($("cs3").style.display==="flex"){const cc=curChip(),cr=cc&&runOf(cc),at=cr&&(cc.pw||cc.type==="rover"&&cc.on)?cr.at:-1;document.querySelectorAll("#list .blk").forEach(r=>r.classList.toggle("run",+r.dataset.i===at))}}else if(view==="board")drawBoard(now,dt);else if(view==="house")drawHouse(now);
+ else{const cc=curChip(),cr=cc&&runOf(cc),at=cr&&(cc.pw||cc.type==="rover"&&cc.on)?cr.at:-1;if(at!==shownAt){shownAt=at}document.querySelectorAll("#list .blk").forEach(r=>r.classList.toggle("run",+r.dataset.i===at))}
  requestAnimationFrame(frame);
 }
 addEventListener("pagehide",save);setInterval(save,4000);

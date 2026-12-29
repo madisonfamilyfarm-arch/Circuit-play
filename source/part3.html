@@ -1,3 +1,5 @@
+/* what a computer shows on its little screen */
+function chipFace(c,p,z,col="#fff"){const r=!p.id||p.id>=200&&!p.run&&!p.pw?null:runOf(p),on=p.pw&&r;if(on&&r.pic!==null&&r.pic!==undefined){const b=PICS[r.pic],s=z*.36;c.fillStyle="#ff6a4a";for(let i=0;i<25;i++)if(b[i]==="1")c.fillRect((i%5-2)*s-s*.4,((i/5|0)-2)*s-s*.4,s*.8,s*.8);return}const t=on&&r.show?r.show:p.nm||"BRAIN";txt(c,t,0,0,Math.min(13,z*3.4/Math.max(2.6,t.length*.55)),on&&r.show?"#ffd34d":col)}
 /* ===== drawing parts ===== */
 function drawPart(c,p,now,tray){
  if(T[p.type].box){if(!tray&&p.born&&now<p.born)return;drawBox(c,p,now,tray);return}
@@ -44,8 +46,14 @@ function paintPart(c,p,now,tray){
    if(t==="temp"){rect(c,-4,-17,8,24);circ(c,0,11,7,INK,2,RED);line(c,0,8,0,p.on?-13:2,RED,5)}
    if(t==="water"){poly(c,[[0,-16],[10,3],[6,13],[-6,13],[-10,3]],BLUE,2.4,true,p.on?"#4d9bf0":"#e8f3ff")}
   }break;
+ case"keypad":leads(24);rect(c,-24,-26,48,52,INK,2.2,p.on?"#c9f2c9":"#d9dee6");for(let y=0;y<4;y++)for(let x=0;x<3;x++)rect(c,-17+x*12.5,-19+y*11,8.5,7,INK,1,"#fff");break;
+ case"keys":leads(32);rect(c,-32,-20,64,40,INK,2.2,"#fff");for(let i=1;i<7;i++)line(c,-32+i*9.2,-20,-32+i*9.2,20,INK,1.2);for(const i of[1,2,4,5,6]){c.fillStyle=TC(INK);c.fillRect(-35+i*9.2,-20,6,22)}break;
+ case"smoke":leads(24);circ(c,0,0,24,INK,2.2,p.on?"#ffd9d0":"#fff");circ(c,0,0,9,INK,1.6);for(let i=0;i<8;i++){const a=i*.785;line(c,Math.cos(a)*13,Math.sin(a)*13,Math.cos(a)*19,Math.sin(a)*19,INK,1.6)}circ(c,0,0,3,RED,2,p.on?"#ff3a20":"#fff");if(p.on)waves(c,1,now);break;
+ case"fogger":leads(24);rect(c,-24,-14,48,30,INK,2.2,"#8a929c");rect(c,-8,-24,16,10,INK,2,"#555");break;
+ case"camera":leads(20);rect(c,-20,-12,32,24,INK,2.2,"#dfe6ee");poly(c,[[12,-8],[24,-14],[24,14],[12,8]],INK,2,true,"#88929c");circ(c,-10,-4,3,INK,1.5,pw>.1?"#ff5a44":"#666");break;
+ case"rover":rect(c,-26,-14,52,24,INK,2.4,"#ffb84d");for(const x of[-18,0,18])circ(c,x,14,8,INK,2.4,"#555");line(c,10,-14,10,-28);rect(c,3,-36,14,9,INK,2,"#dfe6ee");break;
  case"meter":leads(28);rect(c,-28,-24,56,48,INK,2.2,"#fff");{for(let i=0;i<=6;i++){const a=3.6+i*.37;line(c,Math.cos(a)*19,12+Math.sin(a)*19,Math.cos(a)*24,12+Math.sin(a)*24,INK,1)}const a=3.6+Math.min(1,Math.abs(p.I||0)/.4)*2.22;line(c,0,12,Math.cos(a)*22,12+Math.sin(a)*22,RED,2.5);txt(c,Math.round(Math.abs(p.I||0)*1000)+" mA",0,35,14)}break;
- case"mcu":rect(c,-58,-80,116,160,INK,2.6,"#bfe6c8");rect(c,-24,-24,48,48,INK,2,"#333");txt(c,"BRAIN",0,0,13,"#fff");rect(c,-14,-80,28,16,INK,2,"#ccc");
+ case"mcu":rect(c,-58,-80,116,160,INK,2.6,"#bfe6c8");rect(c,-24,-24,48,48,INK,2,"#333");chipFace(c,p,24);rect(c,-14,-80,28,16,INK,2,"#ccc");
    d.t.forEach((q,i)=>{line(c,q[0],q[1],q[0]<0?-58:58,q[1]);txt(c,q[2],q[0]<0?-40:40,q[1],14)});
    circ(c,30,-62,5,INK,1.5,p.pw?"#2fe06a":"#667");if(p.pw&&(p.run||run))[0,1,2,3].forEach(k=>{if((p.run||run).out[k])circ(c,58,-60+40*k,7,GREEN,2.5)});break;
  }

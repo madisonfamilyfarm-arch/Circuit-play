@@ -1,57 +1,26 @@
-/* ===== code blocks ===== */
-const OPS={on:"turn ON",off:"turn OFF",wait:"wait",beep:"play tune",repeat:"repeat",ifon:"if input is ON",ifoff:"if input is OFF",end:"end"};
-let run=null;
-const newRun=()=>({pc:0,out:[0,0,0,0],wait:0,stack:[],in:[false,false]});
-function matchEnd(P,i){let d=0;for(let k=i;k<P.length;k++){const o=P[k].op;if(o==="repeat"||o==="ifon"||o==="ifoff")d++;if(o==="end"&&--d===0)return k}return P.length}
-function step(r,P,dt){
- if(!P.length)return;
- if(r.wait>0){r.wait-=dt;if(r.wait>0)return}
- for(let k=0;k<60;k++){
-  if(r.pc>=P.length){r.pc=0;r.stack=[];return}
-  const b=P[r.pc],at=r.pc++;
-  if(b.op==="on")r.out[b.a]=1;
-  else if(b.op==="off")r.out[b.a]=0;
-  else if(b.op==="wait"){r.wait+=b.a;r.at=at;return}
-  else if(b.op==="beep"){r.tune=true}
-  else if(b.op==="repeat")r.stack.push({t:"r",at:r.pc,n:b.a-1,end:matchEnd(P,at)});
-  else if(b.op==="ifon"||b.op==="ifoff"){if(r.in[b.a]===(b.op==="ifon"))r.stack.push({t:"i",end:matchEnd(P,at)});else r.pc=matchEnd(P,at)+1}
-  else if(b.op==="end"){const s=r.stack[r.stack.length-1];if(s){if(s.t==="r"&&s.n>0){s.n--;r.pc=s.at}else r.stack.pop()}}
-  r.at=at;
- }
-}
-function codeText(P){let d=1,s="while True:\n";const pin=a=>"D"+(a+1),inp=a=>"IN"+(a+1);
- P.forEach(b=>{if(b.op==="end"){d=Math.max(1,d-1);return}const pad="    ".repeat(d);
-  if(b.op==="on")s+=pad+pin(b.a)+".on()\n";
-  if(b.op==="off")s+=pad+pin(b.a)+".off()\n";
-  if(b.op==="wait")s+=pad+"sleep("+b.a+")\n";
-  if(b.op==="beep")s+=pad+"play_tune()\n";
-  if(b.op==="repeat"){s+=pad+"for i in range("+b.a+"):\n";d++}
-  if(b.op==="ifon"){s+=pad+"if "+inp(b.a)+".is_on():\n";d++}
-  if(b.op==="ifoff"){s+=pad+"if not "+inp(b.a)+".is_on():\n";d++}
- });return P.length?s:s+"    pass\n"}
-
+/*CODEJS*/
 /* ===== jobs ===== */
 /* parts: [type,x,y]  sol: ["index.pin","index.pin"] */
 const has=(ps,t)=>ps.filter(p=>p.type===t);
 const lit=p=>power(p)>.6;
 /* set the controls, solve until settled, read result */
 function trial(set){
- const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
+ const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,run:undefined,on:set[p.type]!==undefined?set[p.type]:p.type==="solar"?false:false,val:set["v_"+p.type]!==undefined?set["v_"+p.type]:p.val}));
  const ev=solve(ps,FL[1],.05,null);
  return {ps,bad:ev.length>0,get:t=>has(ps,t),all:t=>{const a=has(ps,t);return a.length>0&&a.every(lit)},none:t=>has(ps,t).every(p=>power(p)<.05)};
 }
 /* run the program for a while with fixed sensors and record the outputs */
 function record(set,secs){
  const FL=flat(parts,wires),ps=FL[0].map(p=>Object.assign({},p,{st:{},q:0,on:!!set[p.type]}));
- const r=newRun(),log=[];let bad=false;
+ const ms=ps.filter(p=>p.type==="mcu"),r=newRun(),log=[];let bad=false;ms.forEach((m,i)=>m.run=i?newRun():undefined);const old=RUNS;
  for(let t=0;t<secs;t+=.05){
   if(solve(ps,FL[1],.05,r).length)bad=true;
-  const m=has(ps,"mcu")[0];if(!m||!m.pw)return {log:[],bad,nopower:true};
-  r.in=m.in;step(r,prog,.05);
+  if(!ms[0]||!ms[0].pw){RUNS=old;return {log:[],bad,nopower:true}}
+  RUNS=ms.filter(m=>m.pw).map(m=>m.run||r);ms.forEach((m,i)=>{if(m.pw){const q=m.run||r;q.in=m.in;q.an=m.an;step(q,m.prog||(i?[]:prog),.05);q.ev=[]}});
   solve(ps,FL[1],.05,r);
-  const o={};LOADS.forEach(t=>o[t]=has(ps,t).map(p=>power(p)>.35));log.push(o);
+  const o={};LOADS.forEach(t=>o[t]=has(ps,t).map(p=>power(p)>.35));o.pw=has(ps,"bulb").map(power);log.push(o);
  }
- return {log,bad};
+ RUNS=old;return {log,bad};
 }
 const changes=(log,t,i)=>{let c=0;for(let k=1;k<log.length;k++)if(log[k][t][i]!==log[k-1][t][i])c++;return c};
 const ever=(log,t)=>log.some(o=>o[t].some(x=>x));
@@ -85,6 +54,8 @@ const JOBS=[
  {n:"Hallway box",d:"Make a light that comes on when something moves, all with its own battery. When it works, tap Make a part to put it in a box you can stick anywhere.",p:[["battery",150,160],["motion",300,300],["bulb",150,430]],s:[["0.1","1.0"],["1.1","2.1"],["2.0","0.0"]],ok:onOff("motion","bulb")},
  {n:"Sun boss",d:"Let the sun decide when the fan runs. The solar panel powers the relay coil, and the relay runs the fan from the battery.",p:[["solar",100,150],["relay",220,300],["battery",100,470],["motor",330,470]],s:[["0.1","1.0"],["1.1","0.0"],["2.1","1.2"],["1.3","3.1"],["3.0","2.0"]],ok:()=>{const a=trial({solar:false}),b=trial({solar:true});return a.all("motor")&&b.none("motor")}},
  {n:"One light, two switches",d:"Stairs need a switch at the top and at the bottom. Join the two 3-way switches with two wires, 1 to 1 and 2 to 2. Power goes to one COM, and the lamp goes to the other COM.",p:[["battery",130,130],["sw3",130,290],["sw3",330,290,4],["bulb",230,450]],s:[["0.1","1.0"],["1.1","2.1"],["1.2","2.2"],["2.0","3.1"],["3.0","0.0"]],ok:()=>flipsAlways("bulb")},
- {n:"One light, three switches",d:"A long hallway with three switches. Put the 4-way in the middle: the two wires from the first switch go in one side, and come out the other side to the last switch.",p:[["battery",120,110],["sw3",100,280],["sw4",250,280],["sw3",400,280,4],["bulb",250,440]],s:[["0.1","1.0"],["1.1","2.0"],["1.2","2.1"],["2.2","3.1"],["2.3","3.2"],["3.0","4.1"],["4.0","0.0"]],ok:()=>flipsAlways("bulb")}
+ {n:"One light, three switches",d:"A long hallway with three switches. Put the 4-way in the middle: the two wires from the first switch go in one side, and come out the other side to the last switch.",p:[["battery",120,110],["sw3",100,280],["sw4",250,280],["sw3",400,280,4],["bulb",250,440]],s:[["0.1","1.0"],["1.1","2.0"],["1.2","2.1"],["2.2","3.1"],["2.3","3.2"],["3.0","4.1"],["4.0","0.0"]],ok:()=>flipsAlways("bulb")},
+ {n:"Code: breathing light",d:"Make the bulb fade up and down slowly, like it is breathing. Use set brightness and a number that counts.",code:1,p:[["battery",100,180],["mcu",260,300],["bulb",440,300]],s:[["0.1","1.0"],["0.0","1.1"],["1.4","2.1"],["2.0","1.1"]],sol:EXAMPLES.chip[1][1],ok:()=>{const r=record({},5);if(r.bad||!r.log.length)return false;const v=new Set(r.log.map(o=>Math.round(o.pw[0]*12)));return v.size>=5}},
+ {n:"Code: talking chips",d:"Two computers, no wires between their pins. Press the button on the first one, and it tells the second one by radio to light the bulb.",code:1,p:[["battery",90,90],["mcu",180,300],["button",60,480],["mcu",420,300],["bulb",560,480]],s:[["0.1","1.0"],["0.0","1.1"],["0.1","3.0"],["0.0","3.1"],["1.0","2.0"],["2.1","1.2"],["3.4","4.1"],["4.0","3.1"]],sol:EXAMPLES.chip[6][1],sol2:EXAMPLES.chip[7][1],ok:()=>{const a=record({button:false},3),b=record({button:true},3);return a.log.length&&!a.bad&&!b.bad&&!a.log.some(o=>o.pw[0]>.1)&&b.log.some(o=>o.pw[0]>.1)}}
 ];
 /* 5V outputs run the bulb and fan a bit softer than a battery does, which is fine */

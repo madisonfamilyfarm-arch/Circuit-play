@@ -41,7 +41,7 @@ canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;d
 .blk{display:flex;align-items:center;gap:5px;background:var(--btn);border:2px solid var(--ink);border-radius:8px 3px 10px 3px;padding:4px 6px;margin:4px 0;max-width:520px}
 .blk.run{background:var(--yel)}
 .blk.sel{outline:3px dashed var(--blue)}
-.blk .lab{flex:1;white-space:nowrap}
+.blk .lab{flex:1;white-space:nowrap;min-width:0}.blk{flex-wrap:wrap;border-left-width:7px}.blk input{font:inherit;width:90px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);color:inherit;padding:1px 6px}.gTime{border-left-color:#e0a21e}.gIf{border-left-color:#2f6fc4}.gPins{border-left-color:#d8453a}.gNumbers{border-left-color:#7c4aa6}.gSound{border-left-color:#2e9150}.gScreen{border-left-color:#1a9bb0}.gRadio{border-left-color:#e07b20}.gRover{border-left-color:#8a5a2a}#cgr button{padding:4px 9px}#cadd{border-top:1px solid #8886;padding-top:8px}
 .blk button{padding:1px 9px;box-shadow:none}
 .blk select{font:inherit;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper)}
 pre{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--btn);border:2px dashed var(--ink);padding:8px;margin-top:10px;overflow:auto;max-width:520px;-webkit-user-select:text;user-select:text}
@@ -82,14 +82,14 @@ body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
 #walk #wx{position:static}#walk[style*="block"]~#toast{top:calc(134px + env(safe-area-inset-top))}#top{gap:3px}#top button{padding:4px 6px;font-size:14px}#hud3{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 6px 0;pointer-events:none}#hud3>*{pointer-events:auto}
 .r3{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.r3::-webkit-scrollbar,#tray3::-webkit-scrollbar{display:none}
 #j3{background:var(--btn);margin-top:6px;border-radius:9px;padding:7px 10px;line-height:1.28;max-width:640px;max-height:94px;overflow:auto}#j3 .r3{margin-top:6px}
-#low3{position:absolute;left:0;right:0;bottom:0}
+#low3{position:absolute;left:0;right:0;bottom:0;pointer-events:none}#bar3,#tray3{pointer-events:auto}
 #bar3{display:none;gap:6px;align-items:center;flex-wrap:wrap;background:var(--btn);margin:0 6px 6px;border-radius:9px;padding:8px 10px;max-width:640px}#bar3 span{flex:1 1 100%;line-height:1.25}#bar3 input{flex:1;min-width:130px}
 #tray3{display:flex;gap:5px;overflow-x:auto;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--btn) 80%,transparent);scrollbar-width:none}
 #tray3 .part{min-width:76px;padding:3px 4px;font-size:11.5px;flex:none}.pic{width:70px;height:42px;overflow:hidden;display:flex;align-items:center;justify-content:center}.pic img{width:144px;height:144px;flex:none;pointer-events:none}.pic img.far{width:66px;height:66px}
 #low3 #stick{position:static;width:96px;height:96px;margin:0 0 8px 12px;background:color-mix(in srgb,var(--btn) 45%,transparent);border-width:2px}#knob{width:42px;height:42px}
 #tl3{display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}#tl3>*{pointer-events:auto}#tr3{display:flex;flex-direction:column;gap:6px;margin:0 8px 8px 0;align-items:flex-end}
 #ov3load{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#23272d;color:#f3f1ea;font-size:20px;z-index:3}
-#cs3{position:absolute;inset:0;display:none;flex-direction:column;background:var(--panel);z-index:4;padding-top:env(safe-area-inset-top);color:var(--ink)}#cs3>button{align-self:flex-start;margin:8px}#code.in3{position:relative;flex:1;inset:auto}
+#cs3{position:absolute;inset:0;display:none;flex-direction:column;background:var(--panel);z-index:4;padding-top:env(safe-area-inset-top);color:var(--ink)}#cs3>button{align-self:flex-start;margin:8px}#code.in3{position:relative;flex:1;inset:auto;background:#23272d;color:#f3f1ea}#cs3{background:#23272d}.in3 .blk,.in3 pre{color:var(--ink)}#code select,#code .blk input{background:#fff;color:#22262e}
 @media (min-width:800px){#j3{max-height:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #boardtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#boardtools button{padding:4px 10px;font-size:15px}
@@ -203,8 +203,14 @@ const T={
  motion:{n:"Motion sensor",t:two(),info:"Connects when something moves. Tap to wave at it.",tog:1},
  temp:{n:"Heat sensor",t:two(),info:"Connects when it gets hot. Tap to warm it up.",tog:1},
  water:{n:"Water sensor",t:two(),info:"Connects when water touches it. Tap to splash it.",tog:1},
+ smoke:{n:"Smoke detector",t:two(),info:"Chirps and connects when it smells smoke. Use it like a switch to start a fan or an alarm. Tap to test it.",tog:1},
  meter:{n:"Meter",t:two(),info:"Put it in the path, like a switch. It shows how much current flows."},
- mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then write code in the Code tab. The 5V pin also feeds sensors wired to IN1 and IN2."}
+ keypad:{n:"Keypad",t:two(),info:"A switch with a secret code. Type the right numbers and it connects for 8 seconds.",tog:1},
+ keys:{n:"Piano keys",t:two(),R:200,info:"Give it power, then tap Play. It can record a song too."},
+ fogger:{n:"Smoke machine",t:two(),R:120,only3:1,info:"Makes smoke when it has power. It can fill a whole room, so have a fan ready."},
+ camera:{n:"Camera",t:two(),R:180,only3:1,info:"A security camera. Give it power, and watch it on the laptop or right here. It turns to look at whatever moves."},
+ rover:{n:"Rover",t:[],only3:1,info:"A little robot car with its own battery and computer. Tap Code to tell it where to go, then Go."},
+ mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then tap Code. Every one has its own program, a little screen, a speaker and a radio. The 5V pin also feeds sensors wired to IN1 and IN2."}
 };
 const SRC=["battery","solar"];
 const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock"];
@@ -212,8 +218,7 @@ const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump
 /* ===== state ===== */
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
-let prog=[];
-function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:false,val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){
@@ -240,7 +245,7 @@ function solve(ps,ws,dt,run){
    else if(t==="solar"){if(!p.on)S(q[1],q[0],9,3)}
    else if(t==="sw3"){R(q[0],q[p.on?2:1],.05);R(q[0],q[p.on?1:2],1e11)}
    else if(t==="sw4"){R(q[0],q[p.on?3:2],.05);R(q[1],q[p.on?2:3],.05);R(q[0],q[1],1e11)}
-   else if(t==="switch"||t==="button"||t==="detonator"||t==="light"||t==="motion"||t==="temp"||t==="water"){R(q[0],q[1],p.on?.05:1e11)}
+   else if(t==="switch"||t==="button"||t==="detonator"||t==="light"||t==="motion"||t==="temp"||t==="water"||t==="keypad"||t==="smoke"){R(q[0],q[1],p.on?.05:1e11)}
    else if(t==="resistor")R(q[0],q[1],p.val);
    else if(t==="pot")R(q[0],q[1],p.val+1);
    else if(t==="fuse")R(q[0],q[1],.1);
@@ -252,7 +257,7 @@ function solve(ps,ws,dt,run){
    else if(t==="transistor"){D(q[0],q[2],s.d,.7,1000);R(q[1],q[2],s.d?2:1e7)}
    else if(t==="relay"){R(q[0],q[1],150);R(q[2],q[3],s.c?.05:1e11)}
    else if(t==="mcu"){R(q[0],q[1],2000);R(q[2],q[1],10000);R(q[3],q[1],10000);
-    if(s.pw)[0,1,2,3].forEach(k=>{if((p.run||run)&&(p.run||run).out[k])S(q[4+k],q[1],5,25);else R(q[4+k],q[1],(p.run||run)?50:1e7)})}
+    if(s.pw)[0,1,2,3].forEach(k=>{if((p.run||run)&&(p.run||run).out[k])S(q[4+k],q[1],5*(p.run||run).out[k],25);else R(q[4+k],q[1],(p.run||run)?50:1e7)})}
   });
   for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(G[r][c])>Math.abs(G[m][c]))m=r;[G[c],G[m]]=[G[m],G[c]];
    for(let r=c+1;r<n;r++){const f=G[r][c]/G[c][c];if(f)for(let k=c;k<=n;k++)G[r][k]-=f*G[c][k]}}
@@ -288,7 +293,7 @@ function solve(ps,ws,dt,run){
   else if(t==="rgb")[0,1,2].forEach(k=>p.lit[k]=s["d"+k]?Math.min(1,(v[q[k]]-v[q[3]]-2)/330/.009):0);
   else if(t==="capacitor"){const C=.004,i=(V-p.q)/(dt/C+1);p.I=i;p.nq=p.q+i*dt/C}
   else if(t==="relay")p.I=V/150;
-  else if(t==="mcu"){p.pw=s.pw;p.in=[v[q[2]]-v[q[1]]>2.5,v[q[3]]-v[q[1]]>2.5]}
+  else if(t==="mcu"){p.pw=s.pw;p.an=[v[q[2]]-v[q[1]],v[q[3]]-v[q[1]]];p.in=[p.an[0]>2.5,p.an[1]>2.5]}
   if(SRC.includes(t)&&p.I>1.5)events.push([p,"short"]);
   if(t==="led"&&p.I>.06)events.push([p,"burn"]);
   if(t==="fuse"&&Math.abs(p.I)>.6)events.push([p,"blow"]);
