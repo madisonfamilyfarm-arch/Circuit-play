@@ -1,5 +1,6 @@
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
+ bigfan:"A big fan makes its own wind. Point it at a wind turbine, and the turbine makes electricity.",
  bomb:"This is a pretend bomb, and it is full of glitter. Give it power and stand back.",
  wind:"A wind turbine makes electricity when the wind turns its blades.",
  crank:"Hold down the hand crank and you become the battery.",
