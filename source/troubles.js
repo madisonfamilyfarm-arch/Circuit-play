@@ -39,7 +39,7 @@ function makeTroubles(X){
  const{B,sc,M,cam3,redo,sg}=X,V=(x,y,z)=>new B.Vector3(x,y,z);
  M.P("fur","#77706a",0,1,{t:"cloth",b:2.5,s:.05});M.P("furd","#26231f",0,1);M.P("furl","#cfc8bd",0,1);M.P("ice","#cfeaff",0,.06,{al:.78,cc:1});M.P("gold","#ffcc44",1,.2);M.P("flood","#3b5c60",0,.2,{al:.62});
  const grp=(x,y,z)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);return g};
- const put=(m,mat,par,cast=1)=>{m.material=M[mat];m.parent=par;m.isPickable=false;m.receiveShadows=true;if(cast)sg.addShadowCaster(m);return m};
+ const put=(m,mat,par,cast=1)=>{m.material=M[mat];m.parent=par;m.isPickable=false;m.receiveShadows=true;m.mg=cast?2:1;if(cast)sg.addShadowCaster(m);return m};
  const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
  const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:14},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
  const rod=(par,x,y,z,d,l,mat,ax="y",d2)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:18},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
@@ -86,6 +86,7 @@ function makeTroubles(X){
  /* raccoon */
  const rc=grp(-9,-.1,-13.1),bod=grp(0,0,0);bod.parent=rc;ball(bod,0,.24,0,.3,.3,.5,"fur");const hd=grp(0,.36,.27);hd.parent=bod;ball(hd,0,0,0,.23,.2,.2,"fur");ball(hd,0,-.03,.09,.1,.08,.13,"furl");ball(hd,0,-.015,.158,.035,.03,.03,"black");for(const s of[-1,1]){ball(hd,s*.055,.012,.07,.085,.055,.08,"furd");ball(hd,s*.05,.018,.106,.022,.022,.018,"white");ball(hd,s*.049,.018,.114,.012,.014,.01,"black");ball(hd,s*.078,.095,-.01,.06,.075,.03,"furd");ball(hd,s*.05,.05,.08,.07,.02,.05,"furl")}
  const legs=[[-.09,.16],[.09,.16],[-.1,-.16],[.1,-.16]].map(q=>{const g=grp(q[0],.18,q[1]);g.parent=bod;rod(g,0,-.08,0,.07,.18,"furd");ball(g,0,-.165,.02,.075,.04,.1,"black");return g});const tail=grp(0,.27,-.24);tail.parent=bod;for(let i=0;i<7;i++)ball(tail,0,i*.022,-.04-i*.062,.13-Math.abs(i-2.5)*.009,.12-Math.abs(i-2.5)*.009,.085,i%2?"furd":"fur");
+ for(const m of[bolt,eyeG,ce])m.mg=0;
  const ALL={door,br,bd,eye,cr,ch,key,bo,ic,fl,duckG,hose,toast3,rc,pud};
  /* ---- state ---- */
  let k=null,K=new Set(),S={},won=false,msgT=0;const is=x=>K.has(x);const near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);

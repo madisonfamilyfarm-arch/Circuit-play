@@ -181,3 +181,7 @@ function roomLight(B,sc){const w=128,h=64,d=new Uint8Array(w*h*4);
   const m=Math.max(r,g,b),e=Math.ceil(Math.log2(m)),f=256/Math.pow(2,e),i=(y*w+x)*4;d[i]=Math.min(255,r*f);d[i+1]=Math.min(255,g*f);d[i+2]=Math.min(255,b*f);d[i+3]=e+128}
  const head="#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 64 +X 128\n";let s=head;for(let i=0;i<d.length;i++)s+=String.fromCharCode(d[i]);
  return new B.HDRCubeTexture("data:application/octet-stream;base64,"+btoa(s),sc,64,false,true,false,true)}
+
+/* props are built from lots of little pieces. Pieces that move together and look alike become one, so there is far less to draw */
+function squash(B,sc,sg){const G=new Map();sc.meshes.forEach(m=>{if(!m.mg||!m.parent||m.getChildren().length||!m.isEnabled(false))return;const k=m.parent.uniqueId+"|"+m.material.uniqueId+"|"+m.mg;if(!G.has(k))G.set(k,[]);G.get(k).push(m)});
+ G.forEach(L=>{if(L.length<2)return;const par=L[0].parent,mat=L[0].material,cast=L[0].mg===2,kinds=m=>m.getVerticesDataKinds().sort().join();if(L.some(m=>kinds(m)!==kinds(L[0])))L=L.filter(m=>kinds(m)===kinds(L[0]));if(L.length<2)return;if(cast)L.forEach(m=>sg.removeShadowCaster(m));L.forEach(m=>{m.parent=null;m.computeWorldMatrix(true)});const o=B.Mesh.MergeMeshes(L,true,true);o.material=mat;o.parent=par;o.isPickable=false;o.receiveShadows=true;if(cast)sg.addShadowCaster(o)})}

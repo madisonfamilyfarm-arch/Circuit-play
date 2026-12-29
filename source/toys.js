@@ -39,7 +39,7 @@ const COACH2={moon:"You made it to the Moon. Look at all those craters.",mars:"T
 function makeToys(X){
  const{B,sc,M,cam3,redo,sg,SOL}=X,V=(x,y,z)=>new B.Vector3(x,y,z),near=(t,q,r)=>X.parts().find(p=>(Array.isArray(t)?t.includes(p.type):p.type===t)&&!p.dead&&V3.dist(p.pos,q)<r);
  const grp=(x,y,z,par)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);if(par)g.parent=par;return g};
- const put=(m,mat,par,cast=1)=>{m.material=typeof mat==="string"?M[mat]:mat;m.parent=par;m.isPickable=false;m.receiveShadows=true;if(cast)sg.addShadowCaster(m);return m};
+ const put=(m,mat,par,cast=1)=>{m.material=typeof mat==="string"?M[mat]:mat;m.parent=par;m.isPickable=false;m.receiveShadows=true;m.mg=cast?2:1;if(cast)sg.addShadowCaster(m);return m};
  const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
  const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:12},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
  const rod=(par,x,y,z,d,l,mat,ax="y",d2,t=16)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:t},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
