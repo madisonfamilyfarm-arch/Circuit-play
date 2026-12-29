@@ -1,5 +1,8 @@
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
+ recharge:"A rechargeable battery starts out empty. Fill it up with sun, wind or water, and use the power later.",
+ wheel:"A water wheel turns moving water into electricity.",
+ rod:"A lightning rod catches lightning in a storm. In real life, stay far away from lightning.",
  bigfan:"A big fan makes its own wind. Point it at a wind turbine, and the turbine makes electricity.",
  bomb:"This is a pretend bomb, and it is full of glitter. Give it power and stand back.",
  wind:"A wind turbine makes electricity when the wind turns its blades.",

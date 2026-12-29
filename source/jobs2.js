@@ -122,6 +122,10 @@ JG("Barn, yard and road",[
 ["Driveway bell","front","Put a floor plate on the front path, so a bell rings when somebody comes.",["battery","plate@-.9,-.1,-10.6,0,1,0","bell"],["+ 1 2 -"],Q=>Q.ctl("plate",NOISE,0)&&Q.L("plate").some(p=>Q.at(p,"front"))],
 ["Rain bell","back","Make a bell ring in the back yard when it starts to rain.",["battery","water","bell"],["+ 1 2 -"],Q=>Q.ctl("water",NOISE,"back")],
 ["Farm stand","front","Open a farm stand by the gate, with a glowing sign and string lights.",["battery","sign","strings"],["+ 1 -","+ 2 -"],Q=>Q.on("sign","front").length&&Q.on("strings","front").length,{time:"eve"}],
+["Creek power","back","Let the creek make electricity. Mount a water wheel on the board beside the creek, and light a lamp.",["wheel@9,1.35,2.25,-1,0,0","bulb@9,1.35,2.95,-1,0,0"],["+ 1 -"],Q=>Q.src("wheel")&&Q.on(LAMP).length,{at:[6.5,3.8,2.2]}],
+["Save the sunshine","back","Fill up a rechargeable battery with a solar panel, at least halfway. Plus goes to plus.",["solar","recharge"],["+ 1.1","1.0 -"],Q=>Q.L("recharge").some(p=>p.soc>.5)&&Q.have(["solar","wind","wheel","crank","rod"])],
+["Light from saved power","back","Run a lamp from a rechargeable battery that you filled up yourself. No regular batteries allowed.",["solar","recharge","switch","bulb"],["+ 1.1","1.0 -","1.1 2 3 1.0"],Q=>Q.L("recharge").some(p=>p.soc>.2)&&Q.on(LAMP).length&&!Q.have("battery")],
+["Catch the lightning","back","Make it rain from the More menu, and catch a bolt with a lightning rod. Store it in a rechargeable battery.",["rod","recharge"],["+ 1.1","1.0 -"],Q=>Q.L("recharge").some(p=>p.soc>.5)&&(Q.E.zaps||0)>0,{rain:1}],
 ["Sun and wind","back","Use a solar panel and a wind turbine together to run one lamp, day or night.",["solar","wind","bulb"],["+ 2 -","1.1 0.1","1.0 0.0"],Q=>Q.src("solar")&&Q.src("wind")&&Q.on(LAMP).length]]);
 
 /* turn the short form into jobs the house understands */
@@ -131,7 +135,7 @@ J2.forEach(([g,n,pl,d,ps,ws,t,x={}],ji2)=>{const P=PLACES[pl],f=frameOf(P.nrm),a
  rows.forEach((R,ri)=>{let u=-R.reduce((a,k)=>a+W(k),0)/2;R.forEach(k=>{const c=u+W(k)/2;u+=W(k);const y=P.o[1]-ri*.5;p[k].push(...[0,1,2].map(m=>+(P.o[m]+f.r[m]*c*P.w+(m===1?y-P.o[1]:0)).toFixed(3)),...P.nrm)})});
  const s=[],nd=(tk)=>tk==="+"?"0.1":tk==="-"?"0.0":tk;ws.forEach(w=>{const T2=w.split(" ");let at=null;T2.forEach(tk=>{if(/^\d+$/.test(tk)){if(at)s.push([at,tk+".0"]);at=tk+".1"}else{const q=nd(tk);if(at)s.push([at,q]);at=q}})});
  const cnt={};ps.forEach(q=>{const k=T[q.split("@")[0]].n;cnt[k]=(cnt[k]||0)+1});const key=p[p.length-1];
- HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act}))})}
+ HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act,rain:x.rain}))})}
 /* how the older jobs look when you build them in Your house without opening them */
 const FREE={
  door:Q=>Q.D.shut,latch:Q=>Q.L("servo").some(p=>p.link&&power(p)>.3)&&Q.near("lock",[-.18,1.55,-5.2],1.1),pin:Q=>Q.L("servo").some(p=>p.link)&&Q.ctl("keypad","servo"),
