@@ -76,7 +76,7 @@ function lessonCam(dt,now){
 }
 function drawMark(c,now){
  if(!les||!les.mark)return;const m=les.mark,u=Math.min(1,(now-m.t)/900);if(u<=0)return;
- const p=m.p,b=p.type==="mcu",rx=b?100:72,ry=b?110:p.type==="relay"?62:52;
+ const p=m.p,b=p.type==="mcu",rx=b?100:72,ry=b?110:p.type==="relay"||p.type==="tc"?62:52;
  c.strokeStyle=look2==="real"?"#ffb52e":TC(RED);c.lineWidth=3.5;c.lineCap="round";reseed(77);c.beginPath();
  for(let i=0;i<=40*u;i++){const a=-2.6+i/40*6.9,g=1+i/400,x=p.x+Math.cos(a)*rx*g+j(2),y=p.y-6+Math.sin(a)*ry*g+j(2);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
  if(u>=1)txt(c,m.name,p.x,p.y-ry-22,26,look2==="real"?"#ffcf70":RED);

@@ -35,7 +35,7 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
   const sn=st==="in"&&i>1,s=Math.sin(w*1.7);g.position.set(x,(Math.abs(x)<6.2&&z>-5.2&&z<5.2?0:z>-7.2&&z<=-5.2&&x>-3&&x<4?0:-.1)+(sn?Math.abs(s)*.03:0),z);g.rotation.y=yw;const am=st==="out"?.95:st==="in"?.6:0;L1.rotation.x=-s*am;L2.rotation.x=s*am;torso.rotation.x=sn?.22:st==="out"?.12:0;head.position.set(0,sn?1.34:1.38,sn?.26:.12*+(st==="out"));head.rotation.y=sn?Math.sin(now/420)*.55:0;
   if(got||st==="grab"){A1.rotation.x=A2.rotation.x=-1.15}else if(st==="out"){A1.rotation.x=-2.7+s*.3;A2.rotation.x=-2.7-s*.3}else if(st!=="knob"){A1.rotation.x=sn?-1.15+s*.25:s*.5;A2.rotation.x=sn?-1.15-s*.25:-s*.5}[A1,A2].forEach(a=>{a.position.z=sn?.2:0});
   sack.position.z=sn?-.08:-.24;return((now/200|0)!==((now-dt*1000)/200|0))||sh}
- return{tick,reset,start,get at(){return st==="off"?null:[x,1,z]},get st(){return st},get got(){return got}}}
+ return{tick,reset,start,get at(){return st==="off"?null:[x,1,z]},get face(){return yw},get st(){return st},get got(){return got}}}
 /* ===== you, the way the cameras see you ===== */
 const MEC={Red:"#b8322a",Blue:"#2b5fae",Green:"#2f7d46",Yellow:"#d9a51c",Purple:"#6a3f9e",Gray:"#59616b"},MEH={Brown:"#4a2e1a",Black:"#17130f",Blond:"#c99a45",Red:"#8f3a16"};
 let ME={body:"Casual",shirt:"Blue",hair:"Brown",style:"Short",hat:"Cap"};try{Object.assign(ME,JSON.parse(localStorage.getItem("sc-me")||"{}"))}catch(e){}

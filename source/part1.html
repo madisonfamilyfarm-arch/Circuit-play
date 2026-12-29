@@ -70,7 +70,7 @@ body[data-look=chalk]{--panel:#22302a;--note:#34463f;--btn:#2b3a34;--paper:#2b3a
 body[data-look=neon]{--panel:#0a0a16;--note:#17152e;--btn:#14122a;--paper:#0e0d1e;--ink:#c9f6ff;--yel:#3fe8ff;--red:#ff4fd8}
 body[data-look=real] button,body[data-look=real] .sheet,body[data-look=real] #lcap,body[data-look=real] #info,body[data-look=real] .blk{border-radius:9px;border-color:#59626d;transform:none}
 body[data-look=real] #jobtext b{font-family:inherit;font-weight:700;font-size:15px}body[data-look=real] #jobtext{font-size:14px}body[data-look=real] #top button{font-size:12.5px;padding:5px 5px}
-#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:40;display:none;align-items:center;gap:8px;background:#fffdf4;color:#1c1c1c;border:2px solid #1c1c1c;border-radius:14px 5px;padding:8px 10px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 4px 14px #0005}#walk[style*="block"]~#upd{bottom:calc(178px + env(safe-area-inset-bottom))}#upd small{display:block;font-size:13px;opacity:.75;max-width:230px}#upd button{color:#1c1c1c;background:#fff;border:2px solid #1c1c1c;border-radius:8px 3px;padding:6px 10px;font:inherit}#upd button.on{background:var(--yel)}body.nomsg.infree #j3{display:none!important}body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:40;display:none;align-items:center;gap:8px;background:#fffdf4;color:#1c1c1c;border:2px solid #1c1c1c;border-radius:14px 5px;padding:8px 10px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 4px 14px #0005}#walk[style*="block"]~#upd{bottom:calc(178px + env(safe-area-inset-bottom))}#pff>div{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}#pff button{flex:none;padding:5px 10px;font-size:15px}#upd small{display:block;font-size:13px;opacity:.75;max-width:230px}#upd button{color:#1c1c1c;background:#fff;border:2px solid #1c1c1c;border-radius:8px 3px;padding:6px 10px;font:inherit}#upd button.on{background:var(--yel)}body.nomsg.infree #j3{display:none!important}body button.on,body #job #bTeach,body #toast{color:#1c1c1c}
 .lk{display:flex;align-items:center;gap:8px}.lk i{width:26px;height:26px;border:3px solid;border-radius:6px;display:block}
 #bWalk{color:#1c1c1c}#toast{position:fixed;top:calc(64px + env(safe-area-inset-top));z-index:12}
 #walk{--ink:#f3f1ea;--btn:#2b3138ee;--yel:#ffc04a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;background:#a9cbea;-webkit-touch-callout:none}
@@ -196,9 +196,10 @@ const T={
  servo:{n:"Servo (door)",t:two(),R:100,info:"A motor that swings to a set spot and holds it. A push rod joins it to a door."},
  lock:{n:"Magnet lock",t:two(),R:80,info:"An electromagnet. It holds tight when powered."},
  fuse:{n:"Fuse",t:two(),info:"A safety link. It melts if too much current tries to get through."},
- capacitor:{n:"Capacitor",t:two("+","-"),info:"A tiny energy tank. It fills up, then lets it back out."},
+ capacitor:{n:"Capacitor",t:two("+","-"),info:"An energy tank. It fills up fast, then lets it back out. A bigger one holds more and lasts longer."},
  diode:{n:"Diode",t:two(">",""),info:"A one-way door. Current passes from the left pin to the right."},
  transistor:{n:"Transistor",t:[[-50,0,"Base"],[50,-30,"C"],[50,30,"E"]],info:"A switch run by electricity. A little current into Base lets C flow to E."},
+ tc:{n:"Two-circuit timer",t:[[-55,-28,"start"],[55,-28,"start"],[-55,28,"out"],[55,28,"out"]],info:"Two circuits. The top one starts the countdown, and stopping it resets the clock. At zero the bottom circuit turns on for as long as you picked."},
  relay:{n:"Relay",t:[[-55,-28,"coil"],[-55,28,"coil"],[55,-28,"sw"],[55,28,"sw"]],info:"Power the coil side and a magnet closes the switch side."},
  light:{n:"Dark sensor",t:two(),info:"Connects when it gets dark. Tap to cover it.",tog:1},
  motion:{n:"Motion sensor",t:two(),info:"Connects when somebody moves anywhere in its room. Outside, it sees about 13 feet. Stand still and it lets go.",tog:1},
@@ -231,7 +232,7 @@ const T={
  firework:{n:"Firework",t:two(),R:50,only3:1,info:"Shoots a firework into the sky each time the power comes on. Outside only."},
  recharge:{n:"Rechargeable battery",t:two("-","+"),info:"Fills up when something charges it, like a solar panel or a turbine, then gives the power back later. Wire + to + and - to -."},
  wheel:{n:"Water wheel",t:two("-","+"),info:"Makes electricity when the creek turns it. Mount it right beside the creek."},
- rod:{n:"Lightning rod",t:two("-","+"),only3:1,info:"Catches lightning in a storm. Put it outside, then make it rain. It gives one giant jolt, so only a rechargeable battery or a heater can take it."},
+ rod:{n:"Lightning rod",t:two("-","+"),only3:1,info:"Catches lightning. Put it outside, then make a storm, or wait for a bolt in the rain. It gives one giant jolt, so only a rechargeable battery, a big capacitor or a heater can take it."},
  bigfan:{n:"Big fan",t:two(),R:60,info:"Blows a strong wind. It turns by itself to face a wind turbine, and the turbine makes electricity from the wind."},
  bomb:{n:"Glitter bomb",t:two(),R:60,only3:1,info:"A pretend cartoon bomb, full of glitter. Give it power and stand back. It fills itself up again."},
  traffic:{n:"Traffic light",t:[[-50,-24,"R"],[-50,0,"Y"],[-50,24,"G"],[50,0,"-"]],info:"Three lights in one: red, yellow and green. Cars on the road obey it."},
@@ -288,10 +289,12 @@ const RE=p=>3+5.6*(p.soc||0);
 /* parts that open and close a path */
 /* the battery library: volts, name, what it is for, body colour, label colour, shape */
 const BATS=[[1.5,"AA battery","For little things like a TV remote. On its own it is too weak for most parts.","#c98a2c","#fff","aa"],[3,"Coin battery","Flat like a coin. Runs a watch, or one small LED.","#c9ced4","#222","coin"],[4.5,"Three AA pack","Three AA batteries in a row, adding up.","#3f4650","#fff","pack"],[6,"Lantern battery","The big square one in a camping lantern.","#2f7d4a","#fff","big"],[9,"9 volt battery","The everyday one. Every part in the game is made for it.","#26292e","#f2c14a","nine"],[12,"Car battery","Starts a car. A little stronger than normal.","#22262c","#ff6a5a","car"],[18,"Drill battery","The pack from a cordless drill. Double power.","#e0a21e","#1b1d20","pack"],[24,"Truck battery","Two car batteries working as one. Starts big diesel trucks.","#2a4a7a","#fff","car"],[36,"E-bike battery","Four times the push of a 9 volt.","#30343b","#7dd3ff","pack"],[48,"Golf cart battery","Strong enough to pop lights and other small parts.","#8a2f2a","#fff","car"],[72,"Motorcycle battery","Like the pack in an electric motorcycle. Big motors only.","#5a3f8a","#fff","big"],[100,"Power station","The strongest one. Fans, heaters, sirens and floodlights go wild. Small parts pop.","#e06a1c","#fff","big"],[1000,"Thunder battery","A thousand volts. Only for big things like fans, heaters, sirens and smoke machines. Nearly everything small pops.","#4b2a86","#ffe14d","big"]];
-const BV=p=>p.type==="battery"?+p.val||9:9,batOf=p=>BATS.find(b=>b[0]===BV(p))||BATS[4],nameOf=p=>p.lb?p.lb:p.type==="battery"&&BV(p)!==9?batOf(p)[1]+" "+BV(p)+"V":T[p.type].n+(p.type==="timer"&&p.nm==="Count"?" "+(p.on?"done":(p.tt>0?Math.max(0,(p.val||1)-p.tt).toFixed(1):p.val)+"s"):"");
+const BV=p=>p.type==="battery"?+p.val||9:9,batOf=p=>BATS.find(b=>b[0]===BV(p))||BATS[4],nameOf=p=>p.lb?p.lb:p.type==="battery"&&BV(p)!==9?batOf(p)[1]+" "+BV(p)+"V":T[p.type].n+(p.type==="capacitor"&&capV(p)!==100?" "+CAPS.find(c=>c[0]===capV(p))[1].toLowerCase():"")+(p.type==="timer"&&p.nm==="Count"?" "+(p.on?"done":(p.tt>0?Math.max(0,(p.val||1)-p.tt).toFixed(1):p.val)+"s"):p.type==="tc"?(p.on?" ON":p.tt>0?" "+Math.max(0,p.val-p.tt).toFixed(1)+"s":""):"");
 /* how many volts the wind is worth: 9 outside, less or more from a fan */
 const WV=p=>p.wv>0?p.wv:9;
 /* a coin battery is weak inside, so it can run an LED without a resistor */
+/* capacitor sizes. 100 is the normal one */
+const CAPS=[[10,"Tiny"],[100,"Normal"],[1000,"Big"],[5000,"Super"]],capV=p=>CAPS.some(c=>c[0]===+p.val)?+p.val:100,capF=p=>.00004*capV(p);
 const BR=p=>BV(p)===3?40:.5;
 /* small parts that pop when they get more than 40 volts */
 const POPS=["bulb","strings","sign","rgb","traffic","buzzer","bell","speaker","counter","camera","keys","mcu"];
@@ -301,7 +304,7 @@ const LOADS=["tx","bigled","spot","lava","neon","strobe","lantern","beacon","las
 /* ===== state ===== */
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
-function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:type==="estop",val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:type==="dial"?10:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:type==="estop",val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:type==="tc"?5:type==="dial"?10:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){
@@ -343,8 +346,9 @@ function solve(ps,ws,dt,run){
    else if(t==="diode")D(q[0],q[1],s.d,.7,1);
    else if(t==="traffic")[0,1,2].forEach(k=>R(q[k],q[3],220));
    else if(t==="rgb"){[0,1,2].forEach(k=>D(q[k],q[3],s["d"+k],2,330))}
-   else if(t==="capacitor"){const C=.004;R(q[0],q[1],dt/C+1);const i=p.q/(dt/C+1);G[q[0]][n]+=i;G[q[1]][n]-=i}
+   else if(t==="capacitor"){const C=capF(p);R(q[0],q[1],dt/C+1);const i=p.q/(dt/C+1);G[q[0]][n]+=i;G[q[1]][n]-=i}
    else if(t==="transistor"){D(q[0],q[2],s.d,.7,1000);R(q[1],q[2],s.d?2:1e7)}
+   else if(t==="tc"){R(q[0],q[1],300);R(q[2],q[3],p.on?.05:1e11)}
    else if(t==="relay"){R(q[0],q[1],150);R(q[2],q[3],s.c?.05:1e11)}
    else if(t==="mcu"){R(q[0],q[1],2000);R(q[2],q[1],10000);R(q[3],q[1],10000);
     if(s.pw)[0,1,2,3].forEach(k=>{if((p.run||run)&&(p.run||run).out[k])S(q[4+k],q[1],5*(p.run||run).out[k],25);else R(q[4+k],q[1],(p.run||run)?50:1e7)})}
@@ -387,8 +391,8 @@ function solve(ps,ws,dt,run){
   else if(t==="diode")p.I=s.d?(V-.7):0;
   else if(t==="rgb")[0,1,2].forEach(k=>p.lit[k]=s["d"+k]?Math.min(1,(v[q[k]]-v[q[3]]-2)/330/.009):0);
   else if(t==="traffic")[0,1,2].forEach(k=>p.lit[k]=Math.min(1,Math.abs(v[q[k]]-v[q[3]])/4.4));
-  else if(t==="capacitor"){const C=.004,i=(V-p.q)/(dt/C+1);p.I=i;p.nq=p.q+i*dt/C}
-  else if(t==="relay")p.I=V/150;
+  else if(t==="capacitor"){const C=capF(p),i=(V-p.q)/(dt/C+1);p.I=i;p.nq=p.q+i*dt/C}
+  else if(t==="relay")p.I=V/150;else if(t==="tc"){p.I=V/300;p.I2=p.on?(v[q[2]]-v[q[3]])/.05:0}
   else if(t==="mcu"){p.pw=s.pw;p.an=[v[q[2]]-v[q[1]],v[q[3]]-v[q[1]]];p.in=[p.an[0]>2.5,p.an[1]>2.5]}
   if(SRC.includes(t)&&!(t==="wind"&&p.on)&&p.I>Math.max(1.5,BV(p)/6))events.push([p,"short"]);
   if(POPS.includes(t)){const top=t==="rgb"||t==="traffic"?Math.max(...[0,1,2].map(k=>Math.abs(v[q[k]]-v[q[3]])).filter((x,k)=>p.lit[k]>0),0):Math.abs(V);if(top>40)events.push([p,"pop"])}

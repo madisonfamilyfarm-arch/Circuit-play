@@ -1,5 +1,5 @@
 /* ===== ready-made setups: whole circuits that go into your own house, on empty bits of wall ===== */
-const SETR={bigfan:.33,motor:.2,siren:.2,battery:.18,smoke:.2,heater:.21,fogger:.21,switch:.17,mcu:.4,keypad:.17,lock:.17,motion:.17,timer:.17,bomb:.24};
+const SETR={bigfan:.33,motor:.2,siren:.2,battery:.18,smoke:.2,heater:.21,fogger:.21,switch:.17,mcu:.4,keypad:.17,lock:.17,motion:.17,timer:.17,bomb:.24,tc:.22};
 function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxes}=H;
  const inner=k=>{const[x0,z0,x1,z1]=boxes(k);return[[x0,x1,"x",z0,[0,0,1]],[x0,x1,"x",z1,[0,0,-1]],[z0,z1,"z",x0,[1,0,0]],[z0,z1,"z",x1,[-1,0,0]]]};
  const at=(w,u,y)=>w[2]==="x"?[u,y,w[3]]:[w[3],y,u];
@@ -19,7 +19,7 @@ function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxe
     if(k===0){const R=plan(["switch","fogger","heater"],inner(k));if(R){const r=R.map((q,i)=>place(q.type,q.pos,q.nrm,i===0?{lb:"Make smoke"}:{}));wire(m[0],1,r[0],0,2);wire(r[0],1,r[1],0,2);wire(r[1],0,r[2],0,2);wire(r[1],1,r[2],1,3);wire(r[2],1,m[0],0,3)}}
     done++;await rest()}return{done,skip,miss}},
   /* motion starts a two second countdown, and then the glitter bomb goes off */
-  async trap(){const P=plan(["battery","motion","timer","bomb"],inner(0));if(!P)return false;const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="timer"?{nm:"Count",val:2}:{}));wire(m[0],1,m[1],0,0);wire(m[1],1,m[2],0,0);wire(m[2],1,m[3],0,0);wire(m[3],1,m[0],0,1);return true},
+  async trap(){const P=plan(["motion","battery","tc","battery","bomb"],inner(0));if(!P)return false;const[e,b1,t,b2,g]=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="tc"?{nm:"3",val:2}:{}));/* top circuit */wire(b1,1,e,0,0);wire(e,1,t,0,0);wire(t,1,b1,0,1);/* bottom circuit */wire(b2,1,t,2,2);wire(t,3,g,0,2);wire(g,1,b2,0,3);return true},
   /* a chip that sets off a siren when somebody without the code tries a door */
   async door(){if(leaves(parts).some(p=>p.lb==="Door chip"))return"twice";const P=plan(["mcu","battery","siren"],inner(0)),K=find("keypad",[[-2.6,1.6,"x",-5.2,[0,0,-1]]],[],[-.2,1.4,-5.2],[1.4,1.6,1.2]);if(!P)return"room";
    const[c,b,s]=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="mcu"?{lb:"Door chip",prog:copyProg(SIREN)}:{}));if(K)place("keypad",K.pos,K.nrm,{lb:"Door code"});wire(b,1,c,0,0);wire(b,0,c,1,1);wire(c,4,s,0,2);wire(s,1,c,1,1);return"ok"}}}
