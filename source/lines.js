@@ -1,5 +1,6 @@
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
+ bomb:"This is a pretend bomb, and it is full of glitter. Give it power and stand back.",
  wind:"A wind turbine makes electricity when the wind turns its blades.",
  crank:"Hold down the hand crank and you become the battery.",
  timer:"A timer is a switch that flips itself, over and over.",

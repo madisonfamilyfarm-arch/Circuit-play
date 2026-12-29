@@ -1,7 +1,7 @@
 /* ===== parts you invent: a circuit packed into a box ===== */
 const AUTO=["plate","wind","keypad","smoke","motion","light","temp","water","solar"];
 let BOXES=[];try{BOXES=JSON.parse(localStorage.getItem("sc-boxes")||"[]")}catch(e){}
-const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","traffic","counter","wind","crank","timer","plate","clap"];
+const FACE=["bulb","led","rgb","motor","pump","buzzer","bell","speaker","heater","servo","lock","motion","light","temp","water","solar","switch","sw3","sw4","button","detonator","pot","meter","keypad","keys","smoke","siren","flood","strings","sign","disco","sprinkler","feeder","bubbles","firework","bomb","traffic","counter","wind","crank","timer","plate","clap"];
 const lidImg={};
 function regBox(b){const n=b.pins.length,L=Math.ceil(n/2),R=n-L,t=[];b.pins.forEach((q,i)=>{const left=i<L,c=left?L:R,j2=left?i:i-L;t.push([left?-50:50,(j2-(c-1)/2)*24,q[1]])});
  T["box"+b.id]={n:b.name,t,info:"You made this one. Inside: "+b.parts.map(p=>T[p[0]].n.toLowerCase()).join(", ")+".",box:b};
@@ -45,7 +45,7 @@ function makerSheet(){const[ps,ws]=flat(parts,wires);if(ps.length<2){modal('<h2>
 function saveBoxes(){try{localStorage.setItem("sc-boxes",JSON.stringify(BOXES))}catch(e){toast("This device would not save the part for next time.")}}
 const back2=()=>H3||H3away;
 /* list of parts for the trays: yours first */
-const FRONT=["battery","solar","switch","mcu","rover","camera","keypad","keys","smoke","fogger","siren","flood","strings","sprinkler","feeder","firework","disco","bubbles","traffic","sign","timer","plate","clap","wind","crank","counter"];
+const FRONT=["battery","solar","switch","mcu","rover","camera","keypad","keys","smoke","fogger","siren","flood","strings","sprinkler","feeder","firework","bomb","disco","bubbles","traffic","sign","timer","plate","clap","wind","crank","counter"];
 const trayKeys=()=>[...BOXES.map(b=>"box"+b.id).reverse(),...FRONT,...Object.keys(T).filter(k=>!T[k].box&&!FRONT.includes(k))];
 /* ---- pen for sketching on the whiteboard ---- */
 let notes=[],penOn=false,penCol="#1f5fbf",stroke=null;try{notes=JSON.parse(localStorage.getItem("sc-notes")||"[]")}catch(e){}

@@ -99,6 +99,7 @@ JG("The stage",[
 ["The big show","stage","Put on a show with a disco ball, a speaker and a bubble machine, all at once.",["battery","disco","speaker","bubbles"],["+ 1 -","+ 2 -","+ 3 -"],Q=>["disco","speaker","bubbles"].every(t=>Q.on(t,"stage").length),{time:"night"}],
 ["Flashing stage","stage","Make the stage lights flash by themselves.",["battery","timer","flood"],["+ 1 2 -"],Q=>Q.blink([...LAMP,"rgb","disco"],"stage",4),{val:{timer:.5},time:"night"}],
 ["Launch a firework","stage","Set off a firework from far away. Use the detonator and its remote.",["battery","detonator","firework@-10.5,-.1,26.9,0,1,0"],["+ 1 2 -"],Q=>Q.E.boom>0&&Q.ctl(["detonator","button","switch"],"firework"),{time:"night",at:[-10.5,23.4,0]}],
+["Glitter bomb","stage","Set off a pretend bomb full of glitter, from far away. Use the detonator and its remote.",["battery","detonator","bomb"],["+ 1 2 -"],Q=>Q.E.glit>0&&Q.ctl(["detonator","button","switch","keypad"],"bomb")],
 ["Grand finale","stage","Shoot three fireworks at the same time.",["battery","detonator","firework@-12,-.1,26.9,0,1,0","firework@-10.5,-.1,26.9,0,1,0","firework@-9,-.1,26.9,0,1,0"],["+ 1 2 -","1.1 3 -","1.1 4 -"],Q=>Q.L("firework").filter(p=>p.fz).length>2,{time:"night",at:[-10.5,22.8,0]}],
 ["Fireworks by themselves","stage","Make a firework show that keeps going by itself, with a timer.",["battery","timer","firework@-10.5,-.1,26.9,0,1,0"],["+ 1 2 -"],Q=>Q.E.boom>1&&Q.blink("firework",0,2,"timer"),{val:{timer:2},time:"night",at:[-10.5,23.4,0]}]]);
 JG("Airstrip and hangar",[
@@ -115,6 +116,7 @@ JG("Barn, yard and road",[
 ["Barn smoke alarm","barn","Hay burns easily. Give the barn a smoke detector and a siren.",["battery","smoke","siren"],["+ 1 2 -"],Q=>Q.ctl("smoke",NOISE,"barn")],
 ["Barn dance","barn","String up lights in the barn and turn on some music.",["battery","strings","speaker"],["+ 1 -","+ 2 -"],Q=>Q.on("strings","barn").length&&Q.on("speaker","barn").length,{time:"eve"}],
 ["Barn feeder","barn","Put a feeder in the barn with a button, so you can hand out treats.",["battery","button","feeder"],["+ 1 2 -"],Q=>Q.ctl("button","feeder","barn")],
+["Glitter trap","front","Hide a floor plate on the front path, so the next person who steps on it gets a glitter surprise.",["battery","plate@-.9,-.1,-10.6,0,1,0","bomb"],["+ 1 2 -"],Q=>Q.E.glit>0&&Q.ctl(["plate","motion"],"bomb")],
 ["Yard light that sees you","front","Make a floodlight in the front yard that comes on when you walk up.",["battery","motion","flood"],["+ 1 2 -"],Q=>Q.ctl("motion",["flood","bulb"],"front"),{time:"night"}],
 ["Driveway bell","front","Put a floor plate on the front path, so a bell rings when somebody comes.",["battery","plate@-.9,-.1,-10.6,0,1,0","bell"],["+ 1 2 -"],Q=>Q.ctl("plate",NOISE,0)&&Q.L("plate").some(p=>Q.at(p,"front"))],
 ["Rain bell","back","Make a bell ring in the back yard when it starts to rain.",["battery","water","bell"],["+ 1 2 -"],Q=>Q.ctl("water",NOISE,"back")],

@@ -1,6 +1,6 @@
 /* ===== the job watcher: it looks at what is really built and working, and knows which job that is =====
    In a job it decides when you are done. In Your house it checks every job at once, so nothing has to be opened first. */
-function makeDetect(X){let J=null,won=false,hold={},clock=0,D={},H=new Map(),inf=new Map(),todo=[],sig="",ps=[],now=0;const A=v=>Array.isArray(v)?v:[v],pos=p=>(p.host||p).pos;
+function makeDetect(X){let J=null,won=false,hold={},clock=0,D={},H=new Map(),inf=new Map(),todo=[],sig="",ps=[],now=0,mine=null;const A=v=>Array.isArray(v)?v:[v],pos=p=>(p.host||p).pos;
  const at=(p,k)=>!k||!!pos(p)&&inBox(pos(p),PLACES[k].b,.05),recent=(h,s)=>h.fl.filter(t=>now-t<s*1000).length,hist=p=>{let h=H.get(p.id);if(!h){h={fl:[],cs:[],sh:[],dm:[]};H.set(p.id,h)}return h};
  const ty=(p,t)=>A(t).includes(p.type);
  const Q={get E(){return X.farm().S},get Y(){return X.toys().S},get D(){return D},pw:power,at,L:t=>ps.filter(p=>ty(p,t)&&!p.dead),have:t=>ps.some(p=>ty(p,t)&&!p.dead),
@@ -23,10 +23,12 @@ function makeDetect(X){let J=null,won=false,hold={},clock=0,D={},H=new Map(),inf
    if(p.type==="mcu"&&p.pw){const r=runOf(p);if(r){if(r.show&&r.show!==h.sl){h.sl=r.show;h.sh.push(r.show);if(h.sh.length>12)h.sh.shift()}const o=r.out.find(v=>v>0&&v<1);if(o&&o!==h.dm[h.dm.length-1]){h.dm.push(o);if(h.dm.length>12)h.dm.shift()}}}
    if(p.type==="plate"&&p.on&&ps.some(q=>q.type==="rover"&&q.pos&&Math.hypot(q.pos[0]-pos(p)[0],q.pos[2]-pos(p)[2])<.4))p.rv=1});
   const S=X.T().S,sv=ps.some(p=>p.type==="servo"&&p.link);if(sv&&S.door>=1)D.open=1;if(D.open&&S.door<=0)D.shut=1;if(S.bridge<=.02)D.brUp=1;if(D.brUp&&S.bridge>=.98)D.brDn=1;const K=X.toys();if(K.RK.top>=98000)D.space=1;if(K.CN.cans.every(c=>c.v))D.cans=1;D.laps=K.laps;if(ps.some(p=>p.type==="rover"&&p.on&&p.pos[2]>5.6)&&!ps.some(p=>p.type==="rover"&&p.r0>0))D.behind=1;ps.forEach(p=>{if(p.type==="rover"&&p.r0===undefined)p.r0=p.pos[2]})}
+ /* these ones finish when the trouble is really gone, not just when the parts are up */
+ const EVT=["smoke","flood","dark","ice","bridge","coon","crate"];
  const FR=HJ.map(q=>q.test||FREE[q.k]||FREE[q.n]);
- function reset(q){J=q;won=false;hold={};D={};H.clear();sig="";inf.clear();todo=[]}
+ function reset(q){mine=null;J=q;won=false;hold={};D={};H.clear();sig="";inf.clear();todo=[]}
  function tick(dt,t,list,free){now=t;clock+=dt;ps=list;if(clock<.12)return;const el=clock;clock=0;watch();probe();if(todo.length>30)probe();
   const ck=(f,i)=>{let ok=false;try{ok=!!f(Q)}catch(e){}hold[i]=ok?(hold[i]||0)+el:0;return hold[i]>.5};
   if(J){if(J.j2&&!won&&ck(J.test,"j")){won=true;X.won()}return}
-  if(free&&ps.length>0){const got=[];FR.forEach((f,i)=>{if(f&&!hDone[i]&&ck(f,i))got.push(i)});if(got.length)X.did(got)}}
- return{tick,reset,get won(){return won},Q,get inf(){return inf}}}
+  if(free&&ps.length>0){const got=[];FR.forEach((f,i)=>{if(f&&i!==mine&&!hDone[i]&&ck(f,i))got.push(i)});if(got.length)X.did(got);if(mine!==null&&FR[mine]&&!EVT.includes(HJ[mine].k)&&ck(FR[mine],"m"))X.mineDone()}}
+ return{tick,reset,own(i){mine=i;hold.m=0;if(i!==null){D={};H.clear()}},get won(){return won},Q,get inf(){return inf}}}
