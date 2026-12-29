@@ -15,3 +15,10 @@ const UP={ver:null,skip:null,busy:false,
   location.reload()},
  start(){if(!window.GAMEVER)return;$("updGo").onclick=UP.go;$("updX").onclick=()=>{UP.skip=UP.ver;$("upd").style.display="none"};setInterval(UP.look,5000);UP.look();document.addEventListener("visibilitychange",UP.look)}};
 addEventListener("load",UP.start);
+
+/* on a computer, Backspace or Delete does what the Remove button does for whatever is selected */
+addEventListener("keydown",e=>{if(e.key!=="Backspace"&&e.key!=="Delete"||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&(/INPUT|SELECT|TEXTAREA/.test(a.tagName)||a.isContentEditable))return;
+ const seen=q=>q&&q.offsetParent!==null&&!q.disabled;if(seen($("sheet"))||seen($("cs3")))return;const b=H3?[...document.querySelectorAll('#walk [data-k="del"]')].find(seen):seen($("iDel"))?$("iDel"):null;if(b){e.preventDefault();b.click()}});
+
+/* Control Z undoes, Control Y or Control Shift Z does it again (Command on a Mac) */
+addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase(),back=k==="z"&&!e.shiftKey,fwd=k==="y"||k==="z"&&e.shiftKey;if(!back&&!fwd||!H3)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)||$("modal").style.display==="flex"||$("cs3").style.display==="flex")return;e.preventDefault();audio();if(back)H3.undo();else H3.redoU()});

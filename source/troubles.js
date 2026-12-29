@@ -132,6 +132,7 @@ function makeTroubles(X){
   tapDoor(sx,sy,sp2,o,d,far){const v=linkable();if(v){const z=sp2(brk());if(z&&V3.dist(brk(),o)<7&&Math.hypot(z[0]-sx,z[1]-sy)<46)return link(v)}
    const a=door.rotation.y,c=Math.cos(a),q=Math.sin(a),f=(x,z)=>[x*c-z*q,x*q+z*c],O=f(o[0]+1.5,o[2]+5.2),D=f(d[0],d[2]);if(Math.abs(D[1])<1e-6)return false;const t=-O[1]/D[1],x=O[0]+D[0]*t,y=o[1]+d[1]*t;if(t<=0||t>far||t>5||x<0||x>.95||y<0||y>2.07)return false;
    const w=near("servo",DS,.95);if(w&&w.link){toast("The push rod moves this door now. Use your switch.");return true}if(k==="door"||k==="latch"||k==="pin"){toast(v?"Tap the ring at the top of the door to hook up the push rod.":"No handle, and it will not budge. Put a servo above it.");return true}
+   if(!S.hand){const lp=X.lockPad&&X.lockPad();if(lp){X.askCode(lp,()=>{S.hand=1;ping(180,0,.08,"triangle",.08)});return true}}
    S.hand=S.hand?0:1;ping(180,0,.08,"triangle",.08);return true},has:x=>is(x),wet(){return is("flood")&&S.flood>0},drain(v){S.flood=Math.max(0,S.flood-v);pose(performance.now())},get k(){return k},get won(){return won},get S(){return S},pose,
   dim(){return S.dark&&cam3.position.x<0&&cam3.position.z>.02?S.dark:0},
   tapKey(sx,sy,sp2){if(k!=="dark"||S.got)return false;const s=sp2([-4.8,.89,.36]);if(!s||Math.hypot(s[0]-sx,s[1]-sy)>34)return false;if(S.dark>.4){toast("Something is there, but it is too dark to see.");return true}S.got=1;key.setEnabled(false);return true}}

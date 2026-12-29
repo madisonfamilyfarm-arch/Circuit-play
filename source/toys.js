@@ -125,7 +125,7 @@ function makeToys(X){
    h.ph=(h.ph+dt*1.5*g)%.55;if(see)h.tubes.forEach((t,ti)=>{const P=t.path;if(!t.L){t.L=[0];for(let i=1;i<P.length;i++)t.L.push(t.L[i-1]+B.Vector3.Distance(P[i],P[i-1]))}const tot=t.L[P.length-1];let i=1;for(let u=ti?h.ph:.55-h.ph;u<tot&&lu<lumps.length;u+=.55){const d=u;while(i<P.length-1&&t.L[i]<d)i++;const f=(d-t.L[i-1])/(t.L[i]-t.L[i-1]||1),b=lumps[lu],a=P[i-1],c=P[i],x=a.x+(c.x-a.x)*f,y=a.y+(c.y-a.y)*f,z=a.z+(c.z-a.z)*f;if(Math.hypot(x-me[0],z-me[2])>10)continue;b.setEnabled(true);b.position.set(x,y,z);lu++}})});
   for(;lu<lumps.length;lu++)lumps[lu].setEnabled(false);
   hoses.forEach((h,p)=>{if(!h.seen){h.kill();hoses.delete(p);mem.delete(p);sh=true}});drawDrops(dt);
-  if(rain&&!S.rn){S.rn=1;PU.forEach(u=>{if(u.i>2)u.on=Math.random()<.55})}if(!rain)S.rn=0;
+  if(rain&&!S.rn){S.rn=1;PU.forEach(u=>{if(u.i>2&&!u.sm)u.on=Math.random()<.55})}if(!rain)S.rn=0;
   PU.forEach((u,i)=>{if(rain&&u.on)u.lev=go(u.lev,1,dt*.06*(1+(i%3)*.35));else if(!rain&&i>2)u.lev=go(u.lev,0,dt/300);u.m.setEnabled(u.lev>.02);u.m.scaling.setAll(u.r*(.35+.65*u.lev))});if(k==="puddle"&&PU[0].lev<=.01)win=true;
   /* flowers */
   const gr=S.grow;flowers.forEach((f,i)=>{const w=Math.sin(now/900+i)*.03;f.st.rotation.x=(1-gr)*.75+w;f.h.rotation.x=(1-gr)*1.1;f.f.scaling.setAll(.72+.38*gr)});if(k==="garden"&&gr>=1)win=true;
@@ -159,7 +159,7 @@ function makeToys(X){
    if(dance&&now>(S.nt||0)){S.nt=now+560;const s=[523,587,659,784,659,587,523,392];ping(s[(S.ni=(S.ni||0)+1)%8],0,.16,"triangle",.07);ping(s[S.ni%8],.28,.12,"triangle",.05);ping(98,0,.12,"sine",.12)}
    if(k==="party"&&n>=3&&auto){S.t+=dt;if(S.t>2.5)win=true}}
   if(sh)redo();if(win&&!won){won=true;X.won()}}
- return{set,tick,spray,get laps(){return laps},RK,CN,RV,SM,get won(){return won},get S(){return S},PU,wetAt(p,m=0){return[...PU,X.T().melt].some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)+m&&p[1]<.2+m)||Math.abs(p[0]-9.8)<.6+m*.5&&p[1]<m*.6&&Math.abs(p[2])<47},refill(){PU.forEach(u=>{u.on=u.i<3||Math.random()<.5;if(u.on)u.lev=1})}}
+ return{set,tick,spray,get laps(){return laps},RK,CN,RV,SM,get won(){return won},get S(){return S},PU,wetAt(p,m=0){return[...PU,X.T().melt].some(u=>u.lev>.05&&Math.hypot(p[0]-u.x,p[2]-u.z)<u.r*(.35+.65*u.lev)+m&&p[1]<.2+m)||Math.abs(p[0]-9.8)<.6+m*.5&&p[1]<m*.6&&Math.abs(p[2])<47},refill(){PU.forEach(u=>{if(u.sm)return;u.on=u.i<3||Math.random()<.5;if(u.on)u.lev=1})}}
 }
 /* soft puffs for the rocket and the cannon */
 function makePuffs(B,sc){const t=new B.DynamicTexture("pf",64,sc,true),g=t.getContext(),c=g.createRadialGradient(32,32,2,32,32,31);c.addColorStop(0,"#ffffffcc");c.addColorStop(1,"#ffffff00");g.fillStyle=c;g.fillRect(0,0,64,64);t.update();t.hasAlpha=true;const L=[];for(let i=0;i<36;i++){const m=B.MeshBuilder.CreatePlane("pf",{size:1},sc),q=new B.StandardMaterial("pf",sc);q.disableLighting=true;q.diffuseColor=B.Color3.Black();q.emissiveColor=new B.Color3(.85,.84,.82);q.opacityTexture=t;q.alpha=0;q.disableDepthWrite=true;m.material=q;m.billboardMode=7;m.isPickable=false;m.setEnabled(false);L.push({m,q,l:0})}
