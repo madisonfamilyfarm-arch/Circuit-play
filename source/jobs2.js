@@ -131,7 +131,7 @@ J2.forEach(([g,n,pl,d,ps,ws,t,x={}],ji2)=>{const P=PLACES[pl],f=frameOf(P.nrm),a
 /* how the older jobs look when you build them in Your house without opening them */
 const FREE={
  door:Q=>Q.D.shut,latch:Q=>Q.L("servo").some(p=>p.link&&power(p)>.3)&&Q.near("lock",[-.18,1.55,-5.2],1.1),pin:Q=>Q.L("servo").some(p=>p.link)&&Q.ctl("keypad","servo"),
- smoke:Q=>Q.on("motor","kitchen").length,flood:Q=>Q.on("pump","shop").length,dark:Q=>Q.on(["bulb","led"],"bedroom").length,ice:Q=>Q.near("heater",[5,1.2,4.8],2.4),
+ smoke:Q=>Q.on("motor","kitchen").length||Q.near("motor",[2.2,1.5,-1.8],3.6),flood:Q=>Q.on("pump","shop").length||Q.near("pump",[.6,1.3,.2],2.2),dark:Q=>Q.on(["bulb","led"],"bedroom").length,ice:Q=>Q.near("heater",[5,1.2,4.8],2.4),
  bridge:Q=>Q.near("motor",[9,1.35,2.25],2.6),updown:Q=>Q.D.brUp&&Q.D.brDn,coon:Q=>Q.ctl("motion",NOISE,"front"),lock:Q=>Q.L("rgb").some(p=>p.lit&&p.lit[0]>.3&&p.lit[2]>.3&&p.lit[1]<.1&&V3.dist((p.host||p).pos,[11.6,1.4,2.2])<3),
  crate:Q=>Q.near("lock",[15,3.1,.8],1.9),chest:Q=>Q.blink("led","barn",5,"mcu"),porch:Q=>Q.ctl("light",LAMP,"porch"),hall:Q=>Q.ctl("motion",LAMP,"living"),puddle:Q=>Q.Y.sucked,
  chicks:Q=>Q.near("heater",[-3.1,1.2,9.9],1.9),garden:Q=>Q.on(["pump","sprinkler"],"back").length&&Q.src("solar"),train:Q=>Q.D.laps>=2,rocket:Q=>Q.D.space,cannon:Q=>Q.D.cans,
