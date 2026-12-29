@@ -1,5 +1,8 @@
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
+ fog:"A fog machine makes thick, low fog. It creeps along the ground.",
+ confetti:"A confetti cannon. Every time the power comes on, it fires.",
+ snow:"A snow machine. Now it can snow any day you want.",
  recharge:"A rechargeable battery starts out empty. Fill it up with sun, wind or water, and use the power later.",
  wheel:"A water wheel turns moving water into electricity.",
  rod:"A lightning rod catches lightning in a storm. In real life, stay far away from lightning.",

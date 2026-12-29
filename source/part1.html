@@ -207,7 +207,10 @@ const T={
  meter:{n:"Meter",t:two(),info:"Put it in the path, like a switch. It shows how much current flows."},
  keypad:{n:"Keypad",t:two(),info:"A switch with a secret code. Type the right numbers and it connects for 8 seconds.",tog:1},
  keys:{n:"Piano keys",t:two(),R:200,info:"Give it power, then tap Play. It can record a song too."},
- fogger:{n:"Smoke machine",t:two(),R:120,only3:1,info:"Makes smoke when it has power. It can fill a whole room, so have a fan ready."},
+ fogger:{n:"Smoke machine",t:two(),R:120,only3:1,info:"Makes smoke when it has power, inside or outside. Pick a color. It does not need a heater, but one close by makes it puff twice as hard."},
+ fog:{n:"Fog machine",t:two(),R:120,only3:1,info:"Makes thick, low fog that creeps along the ground. A fan will push it around."},
+ confetti:{n:"Confetti cannon",t:two(),R:60,only3:1,info:"Fires a big puff of confetti each time the power comes on. It shoots straight out from whatever it is mounted on."},
+ snow:{n:"Snow machine",t:two(),R:100,only3:1,info:"Makes it snow for as long as it has power, even in summer."},
  camera:{n:"Camera",t:two(),R:180,only3:1,info:"A security camera. Give it power, and watch it on the laptop or right here. It turns to look at whatever moves."},
  wind:{n:"Wind turbine",t:two("-","+"),info:"This is not a fan. Wind spins it, and it makes electricity, like a battery. Put it outside, or blow on it with a big fan."},
  crank:{n:"Hand crank",t:two("-","+"),info:"You are the battery. Hold it down to crank, and it makes electricity until you let go.",hold:1},
@@ -246,7 +249,7 @@ const BR=p=>BV(p)===3?40:.5;
 /* small parts that pop when they get more than 40 volts */
 const POPS=["bulb","strings","sign","rgb","traffic","buzzer","bell","speaker","counter","camera","keys","mcu"];
 const SWT=["switch","button","detonator","light","motion","temp","water","keypad","smoke","timer","plate","clap"];
-const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
+const LOADS=["bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
 
 /* ===== state ===== */
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
