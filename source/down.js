@@ -1,5 +1,5 @@
 /* ===== downstairs: four more rooms under the house ===== */
-const DN={x0:70,x1:84,z0:-6,z1:6},isDown=x=>x>DN.x0-1&&x<DN.x1+1;
+const DN={x0:70,x1:84,z0:-6,z1:6},isDown=x=>x>DN.x0-1&&x<DN.x1+1,/* the floors sit side by side in the game. This is where a spot really is in the house */realPos=p=>isDown(p[0])?[(p[0]-77)*.85,p[1]-2.8,p[2]*.85]:p;
 function buildDown(h){const{B,sc,M,bx,thing,cyl,solid,wall,room,N,ball}=h;
  /* screens that glow */
  const scr=(k,w,hh,f)=>{const t=new B.DynamicTexture(k,{width:w,height:hh},sc,true);f(t.getContext(),w,hh);t.update();const m=new B.PBRMaterial(k,sc);m.albedoColor=B.Color3.Black();m.metallic=0;m.roughness=.3;m.emissiveTexture=t;m.emissiveColor=new B.Color3(1,1,1);M[k]=m};

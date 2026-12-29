@@ -3,7 +3,7 @@ const DAYS={Day:"day",Evening:"eve",Night:"night"},POPCOL=[[1,.25,.2],[.25,.5,1]
 function makeMore(X){const pos=p=>(p.host||p).pos,nrm=p=>(p.host||p).nrm,go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v);let RG=null;
  function tick(dt,now,ps,cast,spray){const F=X.farm(),me=[X.cam3.position.x,X.cam3.position.y,X.cam3.position.z];if(!F)return;const T=X.T(),bg=F.burg,cn=T.coonAt&&T.coonAt(),dot=d=>F.dot(d);
   const who=[me,bg,cn,...ps.filter(q=>q.type==="rover").map(q=>q.pos)].filter(Boolean),send=new Set(ps.filter(p=>p.type==="tx"&&power(p)>.15).map(p=>p.nm||"1"));
-  ps.forEach(p=>{const q=pos(p),n=nrm(p),w=p.cov?1:0,pw=power(p);switch(p.type){
+  heard(ps,p=>{const q=pos(p),n=nrm(p),w=p.cov?1:0,pw=power(p);switch(p.type){
    case"beam":{if((p.bt0=(p.bt0||0)-dt)<=0){p.bt0=.5;const o=V3.add(q,n,.12),h=cast(o,n);p.bl=Math.min(9,h?h.t:9)}const o=V3.add(q,n,.1);let hit=false;who.forEach(m=>{const d=V3.sub(m,o),t=Math.max(0,Math.min(p.bl||0,V3.dot3(d,n))),c=V3.add(o,n,t);if(Math.hypot(m[0]-c[0],m[2]-c[2])<.34&&c[1]<1.9&&t>.05)hit=true});p.on=!!(w||hit);break}
    case"dial":{const on=(p.til||0)>performance.now();if(p.on&&!on)ping(1200,0,.5,"triangle",.1);p.on=on;if(on&&(p.tk=(p.tk||0)+dt)>.5){p.tk=0;ping(1900,0,.015,"square",.02)}break}
    case"doorsw":p.on=!!w||(V3.dist(q,[5,1.4,5.1])<1.7?T.S.bdoor:T.S.door)>.6;break;

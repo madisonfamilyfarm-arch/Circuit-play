@@ -109,11 +109,11 @@ function makeTroubles(X){
    if(k===null&&!S.dl&&X.free()){S.dl=1;try{const q=JSON.parse(localStorage.getItem("sc-doors")||"[1,1]");S.hand=S.door=q[0]?1:0;S.bhand=S.bdoor=q[1]?1:0}catch(e){}}
    if(L){const m=near("lock",LS,.9),mp=m?power(m):0;S.bolt=go(S.bolt,mp>need?0:1,dt*5);stuck=u&&S.bolt>.2&&S.door<=.02;if(stuck)nag("latch",now);else if(v&&v.link&&m&&!u&&(pw>.15||mp>.15))nag("weak",now)}
    if(dm&&v&&!v.link&&pw>.15)nag("rod",now);if(dm&&!v){const o=ps.find(p=>p.type==="servo"&&power(p)>.15);if(o)nag("far",now)}
-   if(!stuck){const t=v&&v.link?(u?1:0):dm?0:S.hand,d0=S.door;S.door=go(S.door,t,dt*.75);if(d0>0&&S.door<=0){ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16)}}
+   if(!stuck){const t=v&&v.link?(u?1:0):dm?0:S.hand,d0=S.door;S.door=go(S.door,t,dt*.75);if(d0>0&&S.door<=0){EAR=[-1,1.2,-5.2];ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16);EAR=null}}
    if(v&&v.link)v.ang=stuck?.07+.04*Math.sin(now/45):S.door*1.5;
    if(dm&&S.door>=1&&!S.was){S.was=1;msgT=0;if(k!=="pin")nag("shut",now)}if(dm&&S.was&&S.door<=0&&(k!=="pin"||ps.some(p=>p.type==="keypad")))win=k;
    bolt.position.x=-.07+(1-S.bolt)*.11;rodPose(v)}
-  {const v=near("servo",BS,.95),u=v&&v.link&&power(v)>.15&&!(S.bdoor<=.02&&X.chipLock(1)),d0=S.bdoor;S.bdoor=go(S.bdoor,k!==null||S.ice>.02?1:v&&v.link?(u?1:0):S.bhand,dt*.75);if(d0>0&&S.bdoor<=0){ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16)}if(v&&v.link)v.ang=S.bdoor*1.5;rodPose2(v)}
+  {const v=near("servo",BS,.95),u=v&&v.link&&power(v)>.15&&!(S.bdoor<=.02&&X.chipLock(1)),d0=S.bdoor;S.bdoor=go(S.bdoor,k!==null||S.ice>.02?1:v&&v.link?(u?1:0):S.bhand,dt*.75);if(d0>0&&S.bdoor<=0){EAR=[5,1.2,5.2];ping(95,0,.12,"square",.12);ping(70,.03,.16,"triangle",.16);EAR=null}if(v&&v.link)v.ang=S.bdoor*1.5;rodPose2(v)}
   if(is("smoke")){const v=near(["motor","bigfan"],[2.2,1.5,-1.8],3.6),u=v?power(v):0;S.fan=u>.2;if(u>.2)S.smoke=go(S.smoke,0,dt*.2*Math.min(1,u));if(S.smoke<=0)win="smoke";
    sm.forEach((o,i)=>{const w=now/1000+o.s;if(S.fan){o.dx=(o.dx||0)+dt*.9;}const g=(o.dx||0);o.m.position.set(o.q[0]+Math.sin(w*.5)*.2+Math.max(0,3.8-o.q[0])*Math.min(1,g*.5),o.q[1]+Math.sin(w*.37)*.15,o.q[2]+Math.cos(w*.43)*.2-g*1.2)})}
   if(is("flood")){if(S.flood<=0)win="flood";const t=now/1000;for(let i=0;i<flP.length;i+=3)flP[i+1]=flB[i+1]+.012*Math.sin(flB[i]*3+t*1.7)+.01*Math.sin(flB[i+2]*4.3-t*2.1);if(fl.isEnabled()){fl.updateVerticesData("position",flP);if((S.t=(S.t+1)%3)===0){const n=[];B.VertexData.ComputeNormals(flP,fl.getIndices(),n);fl.updateVerticesData("normal",n)}}duckG.position.x=1.1+Math.sin(t*.4)*.35;duckG.rotation.y=Math.sin(t*.3)*1.4;duckG.rotation.z=Math.sin(t*2)*.06}

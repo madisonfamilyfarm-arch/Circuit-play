@@ -24,3 +24,7 @@ addEventListener("keydown",e=>{if(e.key!=="Backspace"&&e.key!=="Delete"||e.repea
 
 /* Control Z undoes, Control Y or Control Shift Z does it again (Command on a Mac) */
 addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase(),back=k==="z"&&!e.shiftKey,fwd=k==="y"||k==="z"&&e.shiftKey;if(!back&&!fwd||!H3)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)||$("modal").style.display==="flex"||$("cs3").style.display==="flex")return;e.preventDefault();audio();if(back)H3.undo();else H3.redoU()});
+
+/* full screen. The keyboard lock lets Escape reach the game, so you hold it down to leave full screen */
+async function fullScreen(){try{if(document.fullscreenElement){await document.exitFullscreen();return}await document.documentElement.requestFullscreen({navigationUI:"hide"});if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(["Escape"]).catch(()=>{});toast("Full screen. Hold Escape to leave it.",3000)}catch(e){toast("This browser did not allow full screen.",2600,1)}}
+addEventListener("load",()=>{const B=[$("fullB"),$("full3")];if(!document.fullscreenEnabled)return;B.forEach(b=>{b.style.display="";b.onclick=fullScreen});document.addEventListener("fullscreenchange",()=>{B.forEach(b=>b.textContent=document.fullscreenElement?"Small screen":"Full screen");dispatchEvent(new Event("resize"))})});
