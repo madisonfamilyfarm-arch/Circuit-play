@@ -45,12 +45,16 @@ function drawHouse(now){
 let ac=null,voices={},bellWas={},tuneT=0;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume()}
 function ping(f,at,dur,type="sine",vol=.12){if(!ac||!soundOn)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}
-const HUM={buzzer:[420,"square",.035],speaker:[262,"triangle",.09],sprinkler:[210,"triangle",.012],fogger:[70,"triangle",.02],motor:[85,"sawtooth",.02],pump:[60,"sawtooth",.025]};
+const HUM={buzzer:[420,"square",.035],sprinkler:[210,"triangle",.012],fogger:[70,"triangle",.02],motor:[85,"sawtooth",.02],pump:[60,"sawtooth",.025]};
+/* old songs anybody can use. A note is a letter, an octave step (' is higher, , is lower) and how many beats */
+const SONGS=(()=>{const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},rd=(s,bt)=>{const L=s.trim().split(/\s+/).map(q=>{const m=/^([A-GR])([#b]?)([',]?)([\d.]*)$/.exec(q);return[m[1]==="R"?null:N[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)+(m[3]==="'"?12:m[3]===","?-12:0),+m[4]||1]});L.bt=bt;return L};
+ return{"Ode to Joy":rd("E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2 D D E C D E.5 F.5 E C D E.5 F.5 E D C D G,2 E E F G G F E D C C D E D1.5 C.5 C2",380),"Twinkle":rd("C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2",420),"Jingle Bells":rd("E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2 E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 G G F D C4",270),"Yankee Doodle":rd("C' C' D' E' C' E' D' G C' C' D' E' C'2 B G C' C' D' E' F' E' D' C' B G A B C'2 C'2",250),"Old MacDonald":rd("G G G D E E D2 B B A A G3 D G G G D E E D2 B B A A G3 R",310),"Dance party":rd("C.5 C.5 G,.5 C.5 Eb.5 C.5 G,.5 Bb,.5 C.5 C.5 G,.5 C.5 F.5 Eb.5 C.5 Bb,.5 Ab,.5 Ab,.5 C.5 Eb.5 G.5 Eb.5 C.5 Eb.5 Bb,.5 Bb,.5 D.5 F.5 G.5 F.5 D.5 Bb,.5",360)}})();
 const LOUD=["buzzer","bell","speaker","siren"];
 let shortAt=-1e9;
 function sounds(){
  if(!ac)return;const want={};
  leaves(parts).forEach(p=>{const pw=power(p);if(HUM[p.type]&&pw>.15)want[p.type]=Math.min(1,pw);
+  if(p.type==="speaker"){if(pw>.12){const t=performance.now(),S=SONGS[p.nm]||SONGS["Ode to Joy"];if(!p.wt||p.wt<t-900){p.wt=t;p.si=0}if(t>=p.wt){const[n,b]=S[p.si%S.length],L=b*S.bt;if(n!==null){const f=261.63*Math.pow(2,n/12),v=.09*Math.min(1,pw);ping(f,0,L/1000*.92,"triangle",v);ping(f/2,0,L/1000*.6,"sine",v*.5)}p.si=(p.si+1)%S.length;p.wt=t+L+(p.si?0:700)}}else p.wt=0}
   if(p.type==="siren"&&pw>.12){const t=performance.now();if(t>(p.wt||0)){p.wt=t+420;p.wu=!p.wu;ping(p.wu?980:720,0,.4,"square",.05)}}
   if(p.type==="bell"){const on=pw>.3;if(on&&!bellWas[p.id]){ping(660,0,.8);ping(523,.35,1)}bellWas[p.id]=on}});
  for(const k in HUM){const on=soundOn&&want[k];

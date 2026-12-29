@@ -1,5 +1,5 @@
 /* keeps the whole game on the device so it opens with no internet */
-const V="circuit-23101798e6",F=["./","index.html","babylon.js","icon.png","manifest.json"],VO=["voice-man.json","voice-woman.json","voice-boy.json","voice-girl.json"];
+const V="circuit-486da711c1",F=["./","index.html","babylon.js","icon.png","manifest.json"],VO=["voice-man.json","voice-woman.json","voice-boy.json","voice-girl.json"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))))});
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim();const c=await caches.open(V);for(const u of VO)try{await c.add(new Request(u,{cache:"reload"}))}catch(x){}for(const w of await self.clients.matchAll())w.postMessage("saved")})()));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
