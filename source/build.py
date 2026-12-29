@@ -1,6 +1,6 @@
 import base64,json,sys,os,re
 h="".join(open(f"part{i}.html").read() for i in range(1,5))
-js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","rover.js","cannon.js","rocket.js","toys.js","troubles.js","house3d.js"])
+js="".join(open(f).read() for f in ["lines.js","boxes.js","lesson.js","hjobs.js","rover.js","cannon.js","rocket.js","toys.js","troubles.js","farm.js","house3d.js"])
 h=h.replace("/*CODEJS*/",open("code.js").read(),1)
 h=h.replace("/* ===== parts ===== */","const SPRITES="+open("sprites.json").read()+";\n"+open("looks.js").read()+"\n/* ===== parts ===== */",1)
 h=h.replace("/* ===== ui ===== */",open("parts3d.js").read()+js+"\n/* ===== ui ===== */")

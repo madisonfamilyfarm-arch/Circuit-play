@@ -51,6 +51,22 @@ function paintPart(c,p,now,tray){
  case"smoke":leads(24);circ(c,0,0,24,INK,2.2,p.on?"#ffd9d0":"#fff");circ(c,0,0,9,INK,1.6);for(let i=0;i<8;i++){const a=i*.785;line(c,Math.cos(a)*13,Math.sin(a)*13,Math.cos(a)*19,Math.sin(a)*19,INK,1.6)}circ(c,0,0,3,RED,2,p.on?"#ff3a20":"#fff");if(p.on)waves(c,1,now);break;
  case"fogger":leads(24);rect(c,-24,-14,48,30,INK,2.2,"#8a929c");rect(c,-8,-24,16,10,INK,2,"#555");break;
  case"camera":leads(20);rect(c,-20,-12,32,24,INK,2.2,"#dfe6ee");poly(c,[[12,-8],[24,-14],[24,14],[12,8]],INK,2,true,"#88929c");circ(c,-10,-4,3,INK,1.5,pw>.1?"#ff5a44":"#666");break;
+ case"wind":leads(8);poly(c,[[-5,34],[-2,0],[2,0],[5,34]],INK,2,true,"#ddd");c.save();if(!p.on&&!tray)c.rotate(now/400);for(let i=0;i<3;i++){c.rotate(2.094);poly(c,[[0,0],[-5,-10],[0,-32],[4,-10]],INK,1.8,true,"#dff0ff")}c.restore();circ(c,0,0,4,INK,2,"#fff");break;
+ case"crank":leads(22);rect(c,-22,-16,44,32,INK,2.2,"#ffcf7a");c.save();if(p.on)c.rotate(now/90);line(c,0,0,0,-28,INK,4);circ(c,0,-30,5,INK,2,RED);c.restore();circ(c,0,0,5,INK,2,"#fff");break;
+ case"timer":leads(23);circ(c,0,0,23,INK,2.2,p.on?"#c9f2c9":"#fff");line(c,0,0,0,-15,INK,2.5);line(c,0,0,p.on?11:-9,6,RED,2.5);for(let i=0;i<4;i++){const a=i*1.571;line(c,Math.cos(a)*18,Math.sin(a)*18,Math.cos(a)*22,Math.sin(a)*22,INK,1.5)}txt(c,p.val+" sec",0,35,13);break;
+ case"plate":leads(28);rect(c,-28,p.on?-4:-10,56,14,INK,2.2,p.on?"#9fe0a5":"#c9ced6");rect(c,-32,10,64,7,INK,2,"#888");ell(c,-8,p.on?-9:-20,6,3,INK,1.6);ell(c,8,p.on?-9:-20,6,3,INK,1.6);break;
+ case"clap":leads(24);rect(c,-24,-22,48,44,INK,2.2,p.on?"#fff1a8":"#fff");for(const s of[-1,1])poly(c,[[s*2,-12],[s*11,-8],[s*12,8],[s*4,13]],INK,2,true,"#ffd9b8");for(const x of[-7,0,7])line(c,x,-14,x*1.4,-19,INK,1.6);break;
+ case"siren":{const b=pw>.1&&Math.sin(now/60)>0;if(b)glow(c,0,-10,60,"255,40,20",.9);leads(22);rect(c,-22,6,44,14,INK,2.2,"#444");poly(c,[[-15,6],[-13,-14],[-5,-22],[5,-22],[13,-14],[15,6]],INK,2.2,true,b?"#ff5a3a":"#c94a3c");waves(c,pw,now)}break;
+ case"flood":if(pw>.02)glow(c,0,0,90,"255,245,200",pw);leads(26);rect(c,-26,-17,52,34,INK,2.6,"#555");rect(c,-20,-12,40,24,INK,1.6,pw>.1?"#fffbe0":"#cdd4da");line(c,-12,17,-12,25,INK,3);line(c,12,17,12,25,INK,3);break;
+ case"strings":{const C2=["#ff5a4a","#ffd34d","#4fd06a","#4fa0ff","#d06aff"];let a=[-50,0];for(let i=1;i<=10;i++){const x=-50+i*10,y=Math.abs(Math.sin(i*.314*2))*14;line(c,a[0],a[1],x,y,INK,1.8);a=[x,i===10?0:y]}for(let i=0;i<5;i++){const x=-38+i*19,y=16+(i%2)*4;if(pw>.05)glow(c,x,y,20,"255,220,120",pw*.8);circ(c,x,y,6,INK,1.6,pw>.05?C2[i]:"#ddd")}}break;
+ case"sign":if(pw>.05)glow(c,0,0,56,"255,70,120",pw*.8);leads(30);rect(c,-32,-18,64,36,INK,2.4,"#26262e");txt(c,(p.nm||"OPEN").slice(0,8),0,1,Math.min(20,96/Math.max(3,(p.nm||"OPEN").length)),pw>.05?"#ff7aa8":"#7a6a72");break;
+ case"disco":{leads(19);line(c,0,-34,0,-19,INK,2);circ(c,0,0,19,INK,2.2,"#e6edf4");for(let i=-1;i<2;i++){line(c,-18,i*8,18,i*8,INK,1);line(c,i*8,-18,i*8,18,INK,1)}if(pw>.1)for(let i=0;i<6;i++){const a=now/500+i*1.047;circ(c,Math.cos(a)*38,Math.sin(a)*34,4,["#ff5a4a","#ffd34d","#4fd06a","#4fa0ff","#d06aff","#fff"][i],2,["#ff5a4a","#ffd34d","#4fd06a","#4fa0ff","#d06aff","#fff"][i])}}break;
+ case"sprinkler":leads(14);rect(c,-7,-4,14,24,INK,2.2,"#5b9ee8");rect(c,-14,-12,28,8,INK,2,"#777");if(pw>.1)for(let i=0;i<8;i++){const k=(now/700+i/8)%1,s=i%2?1:-1;circ(c,s*(10+k*34),-12-26*k+44*k*k,2.4,BLUE,1.3,"#8cc4ff")}break;
+ case"feeder":leads(18);poly(c,[[-20,-24],[20,-24],[9,4],[-9,4]],INK,2.2,true,"#7fc08a");rect(c,-7,4,14,9,INK,2,"#666");for(let i=0;i<4;i++){const k=pw>.1?(now/500+i/4)%1:.95;circ(c,-9+i*6,14+k*14,2.6,"#c98a00",1.4,"#ffd34d")}break;
+ case"bubbles":leads(20);rect(c,-20,-6,40,26,INK,2.2,"#8fd0ff");circ(c,0,-10,9,INK,2.4);if(pw>.1)for(let i=0;i<5;i++){const k=(now/1500+i/5)%1;circ(c,Math.sin(k*7+i)*14,-14-k*40,4+i%3*2,BLUE,1.4)}break;
+ case"firework":leads(12);poly(c,[[-12,22],[-9,-16],[9,-16],[12,22]],INK,2.2,true,"#c8372d");line(c,-10,-4,10,2,"#ffd34d",3);if(pw>.1)for(let i=0;i<9;i++){const a=i*.698,k=(now/600)%1;line(c,Math.cos(a)*10*k,-34+Math.sin(a)*10*k,Math.cos(a)*24*k,-34+Math.sin(a)*24*k,["#ff5a4a","#ffd34d","#4fa0ff"][i%3],2.4)}break;
+ case"traffic":{const l=p.lit||[0,0,0];[[-24,"#ff3a2a",0],[0,"#ffc21a",1],[24,"#2fd05a",2]].forEach(([y,h,i])=>line(c,-50,y,-14,(i-1)*16,h,2));lead(14,50);rect(c,-15,-29,30,58,INK,2.4,"#3a3f47");[["#ff3a2a","255,50,30"],["#ffc21a","255,190,30"],["#2fd05a","60,220,90"]].forEach(([h,g],i)=>{const v=tray?1:l[i];if(!tray&&v>.05)glow(c,0,(i-1)*17,28,g,v);circ(c,0,(i-1)*17,7,INK,1.6,v>.05?h:"#565b63")})}break;
+ case"counter":leads(26);rect(c,-26,-18,52,36,INK,2.4,"#333");rect(c,-21,-12,42,24,INK,1.4,"#e8eed8");txt(c,String(p.cnt||0).padStart(3,"0"),0,1,20,"#222");break;
  case"rover":rect(c,-26,-14,52,24,INK,2.4,"#ffb84d");for(const x of[-18,0,18])circ(c,x,14,8,INK,2.4,"#555");line(c,10,-14,10,-28);rect(c,3,-36,14,9,INK,2,"#dfe6ee");break;
  case"meter":leads(28);rect(c,-28,-24,56,48,INK,2.2,"#fff");{for(let i=0;i<=6;i++){const a=3.6+i*.37;line(c,Math.cos(a)*19,12+Math.sin(a)*19,Math.cos(a)*24,12+Math.sin(a)*24,INK,1)}const a=3.6+Math.min(1,Math.abs(p.I||0)/.4)*2.22;line(c,0,12,Math.cos(a)*22,12+Math.sin(a)*22,RED,2.5);txt(c,Math.round(Math.abs(p.I||0)*1000)+" mA",0,35,14)}break;
  case"mcu":rect(c,-58,-80,116,160,INK,2.6,"#bfe6c8");rect(c,-24,-24,48,48,INK,2,"#333");chipFace(c,p,24);rect(c,-14,-80,28,16,INK,2,"#ccc");
@@ -81,7 +97,7 @@ function wireFlow(){
 function flowIn(parts,wires){
  const net={};const add=(k,i)=>{net[k]=(net[k]||0)+i};
  parts.forEach(p=>{if(p.dead||p.type==="mcu")return;const t=p.type;
-  if(t==="transistor"){return}if(t==="rgb")return;if(t==="sw3"){add(p.id+":0",-p.I);add(p.id+":"+(p.on?2:1),p.I);return}if(t==="sw4"){add(p.id+":0",-p.I);add(p.id+":"+(p.on?3:2),p.I);add(p.id+":1",-p.I2);add(p.id+":"+(p.on?2:3),p.I2);return}
+  if(t==="transistor"){return}if(t==="rgb"||t==="traffic")return;if(t==="sw3"){add(p.id+":0",-p.I);add(p.id+":"+(p.on?2:1),p.I);return}if(t==="sw4"){add(p.id+":0",-p.I);add(p.id+":"+(p.on?3:2),p.I);add(p.id+":1",-p.I2);add(p.id+":"+(p.on?2:3),p.I2);return}
   let i=p.I;if(t==="relay"){return}
   const sgn=SRC.includes(t)?[-1,1]:[-1,1];add(p.id+":0",sgn[0]*i);add(p.id+":1",sgn[1]*i)});
  /* push each pin's surplus along a spanning tree of the wires */
