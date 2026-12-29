@@ -201,7 +201,7 @@ const T={
  transistor:{n:"Transistor",t:[[-50,0,"Base"],[50,-30,"C"],[50,30,"E"]],info:"A switch run by electricity. A little current into Base lets C flow to E."},
  relay:{n:"Relay",t:[[-55,-28,"coil"],[-55,28,"coil"],[55,-28,"sw"],[55,28,"sw"]],info:"Power the coil side and a magnet closes the switch side."},
  light:{n:"Dark sensor",t:two(),info:"Connects when it gets dark. Tap to cover it.",tog:1},
- motion:{n:"Motion sensor",t:two(),info:"Connects when something moves. Tap to wave at it.",tog:1},
+ motion:{n:"Motion sensor",t:two(),info:"Connects when somebody moves anywhere in its room. Outside, it sees about 13 feet. Stand still and it lets go.",tog:1},
  temp:{n:"Heat sensor",t:two(),info:"Connects when it gets hot. Tap to warm it up.",tog:1},
  cold:{n:"Cold sensor",t:two(),info:"Connects when it gets freezing cold, near ice or snow. Wire it to a heater, and ice melts by itself. Tap to chill it.",tog:1},
  odd:{n:"Hot or cold sensor",t:two(),info:"Connects when it is too hot or too cold. It stays quiet when the temperature is normal. Tap to test it.",tog:1},
@@ -217,7 +217,7 @@ const T={
  camera:{n:"Camera",t:two(),R:180,only3:1,info:"A security camera. Give it power, and watch it on the laptop or right here. It turns to look at whatever moves."},
  wind:{n:"Wind turbine",t:two("-","+"),info:"This is not a fan. Wind spins it, and it makes electricity, like a battery. Put it outside, or blow on it with a big fan."},
  crank:{n:"Hand crank",t:two("-","+"),info:"You are the battery. Hold it down to crank, and it makes electricity until you let go.",hold:1},
- timer:{n:"Timer",t:two(),info:"A switch that turns itself on and off, over and over. Pick how fast.",tog:1},
+ timer:{n:"Timer",t:two(),info:"Countdown: when power gets to it, it counts down, then connects. If the power stops, it starts over. Or make it blink on and off, over and over.",tog:1},
  plate:{n:"Floor plate",t:two(),info:"Connects when you stand on it. Put it on the floor or the ground. The rover can press it too.",tog:1},
  clap:{n:"Clap switch",t:two(),info:"Flips when it hears a loud sound. Tap it to clap. Horns, bells and sirens nearby work too.",tog:1},
  siren:{n:"Siren",t:two(),R:120,info:"Very loud, with a flashing red light. Raccoons and crows hate it."},
@@ -281,14 +281,14 @@ const T={
  panel:{n:"Display panel",t:two(),R:150,only3:1,info:"A screen of your own. Write on it, draw on it, make pages that take turns, or show what a computer says."},
  note:{n:"Sticky note",t:[],only3:1,info:"Write anything on it, so you remember what is what. It needs no power."},
  rover:{n:"Rover",t:[],only3:1,info:"A little robot car with its own battery and computer. Tap Code to tell it where to go, then Go."},
- mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then tap Code. Every one has its own program, a little screen, a speaker and a radio. The 5V pin also feeds sensors wired to IN1 and IN2."}
+ mcu:{n:"Microcontroller",t:[[-75,-60,"5V"],[-75,-20,"GND"],[-75,20,"IN1"],[-75,60,"IN2"],[75,-60,"D1"],[75,-20,"D2"],[75,20,"D3"],[75,60,"D4"]],info:"A tiny computer. Power 5V and GND from a battery, then tap Code. Every one has its own program, a little screen, a speaker and a radio. It hears keypads and motion sensors, and it can lock doors. The 5V pin also feeds sensors wired to IN1 and IN2."}
 };
 const SRC=["battery","solar","wind","crank","wheel","recharge"];
 const RE=p=>3+5.6*(p.soc||0);
 /* parts that open and close a path */
 /* the battery library: volts, name, what it is for, body colour, label colour, shape */
-const BATS=[[1.5,"AA battery","For little things like a TV remote. On its own it is too weak for most parts.","#c98a2c","#fff","aa"],[3,"Coin battery","Flat like a coin. Runs a watch, or one small LED.","#c9ced4","#222","coin"],[4.5,"Three AA pack","Three AA batteries in a row, adding up.","#3f4650","#fff","pack"],[6,"Lantern battery","The big square one in a camping lantern.","#2f7d4a","#fff","big"],[9,"9 volt battery","The everyday one. Every part in the game is made for it.","#26292e","#f2c14a","nine"],[12,"Car battery","Starts a car. A little stronger than normal.","#22262c","#ff6a5a","car"],[18,"Drill battery","The pack from a cordless drill. Double power.","#e0a21e","#1b1d20","pack"],[24,"Truck battery","Two car batteries working as one. Starts big diesel trucks.","#2a4a7a","#fff","car"],[36,"E-bike battery","Four times the push of a 9 volt.","#30343b","#7dd3ff","pack"],[48,"Golf cart battery","Strong enough to pop lights and other small parts.","#8a2f2a","#fff","car"],[72,"Motorcycle battery","Like the pack in an electric motorcycle. Big motors only.","#5a3f8a","#fff","big"],[100,"Power station","The strongest one. Fans, heaters, sirens and floodlights go wild. Small parts pop.","#e06a1c","#fff","big"]];
-const BV=p=>p.type==="battery"?+p.val||9:9,batOf=p=>BATS.find(b=>b[0]===BV(p))||BATS[4],nameOf=p=>p.lb?p.lb:p.type==="battery"&&BV(p)!==9?batOf(p)[1]+" "+BV(p)+"V":T[p.type].n;
+const BATS=[[1.5,"AA battery","For little things like a TV remote. On its own it is too weak for most parts.","#c98a2c","#fff","aa"],[3,"Coin battery","Flat like a coin. Runs a watch, or one small LED.","#c9ced4","#222","coin"],[4.5,"Three AA pack","Three AA batteries in a row, adding up.","#3f4650","#fff","pack"],[6,"Lantern battery","The big square one in a camping lantern.","#2f7d4a","#fff","big"],[9,"9 volt battery","The everyday one. Every part in the game is made for it.","#26292e","#f2c14a","nine"],[12,"Car battery","Starts a car. A little stronger than normal.","#22262c","#ff6a5a","car"],[18,"Drill battery","The pack from a cordless drill. Double power.","#e0a21e","#1b1d20","pack"],[24,"Truck battery","Two car batteries working as one. Starts big diesel trucks.","#2a4a7a","#fff","car"],[36,"E-bike battery","Four times the push of a 9 volt.","#30343b","#7dd3ff","pack"],[48,"Golf cart battery","Strong enough to pop lights and other small parts.","#8a2f2a","#fff","car"],[72,"Motorcycle battery","Like the pack in an electric motorcycle. Big motors only.","#5a3f8a","#fff","big"],[100,"Power station","The strongest one. Fans, heaters, sirens and floodlights go wild. Small parts pop.","#e06a1c","#fff","big"],[1000,"Thunder battery","A thousand volts. Only for big things like fans, heaters, sirens and smoke machines. Nearly everything small pops.","#4b2a86","#ffe14d","big"]];
+const BV=p=>p.type==="battery"?+p.val||9:9,batOf=p=>BATS.find(b=>b[0]===BV(p))||BATS[4],nameOf=p=>p.lb?p.lb:p.type==="battery"&&BV(p)!==9?batOf(p)[1]+" "+BV(p)+"V":T[p.type].n+(p.type==="timer"&&p.nm==="Count"?" "+(p.on?"done":(p.tt>0?Math.max(0,(p.val||1)-p.tt).toFixed(1):p.val)+"s"):"");
 /* how many volts the wind is worth: 9 outside, less or more from a fan */
 const WV=p=>p.wv>0?p.wv:9;
 /* a coin battery is weak inside, so it can run an LED without a resistor */
@@ -333,6 +333,7 @@ function solve(ps,ws,dt,run){
    else if(t==="recharge"){if((p.soc||0)>.004)S(q[1],q[0],RE(p),6);else D(q[1],q[0],s.d,3,6)}
    else if(t==="sw3"){R(q[0],q[p.on?2:1],.05);R(q[0],q[p.on?1:2],1e11)}
    else if(t==="sw4"){R(q[0],q[p.on?3:2],.05);R(q[1],q[p.on?2:3],.05);R(q[0],q[1],1e11)}
+   else if(t==="timer"&&p.nm==="Count")R(q[0],q[1],p.on?.05:1e6);/* it feels the power waiting on the other side */
    else if(SWT.includes(t)){R(q[0],q[1],p.on?.05:1e11)}
    else if(t==="resistor")R(q[0],q[1],p.val);
    else if(t==="pot")R(q[0],q[1],p.val+1);
@@ -402,5 +403,5 @@ function power(p){
  if(p.dead||p.off)return 0;if(p.type==="sprinkler"&&p.fw>0){const g=p.fw,r=Math.min(12,Math.abs(p.I)/(9/60));return Math.min(12,g*1.4+(r<.12?0:r))}const a=Math.abs(p.I);
  if(p.type==="led")return a>.001?Math.min(1,a/.015):0;
  if(p.type==="rgb"||p.type==="traffic")return Math.max(...(p.lit||[0]));
- const full=9/(T[p.type].R||90),r=Math.min(12,a/full);return r<.12?0:r;
+ const full=9/(T[p.type].R||90),r=a/full,q=r>12?Math.min(16,12+(r-12)*.045):r;return q<.12?0:q;
 }

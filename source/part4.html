@@ -202,7 +202,7 @@ function frame(now){
  const ev=solve(LV,FL[1],dt,run);
  parts.forEach(b=>{if(b.sub)b.sub.forEach(p=>{if(p.type==="mcu")p.prog=T[b.type].box.prog||[]})});LV.forEach(p=>{if(p.type==="smoke"&&p.on&&!p.dead&&now-(p.chp||0)>1300){p.chp=now;for(let i=0;i<3;i++)ping(3100,i*.17,.11,"square",.05)}if(p.type==="keypad"){if(p.nm==="Armed"||p.nm==="Off")p.on=p.nm==="Armed"&&now>(p.til||0);else if(p.on&&now>(p.til||0))p.on=false}});
  /* timers tick, counters count, and clap switches listen */
- LV.forEach(p=>{if(p.type==="timer"){p.tt=(p.tt||0)+dt;if(p.tt>=(p.val||1)){p.tt=0;p.on=!p.on}}
+ LV.forEach(p=>{if(p.type==="timer"&&p.nm==="Count")countTick(p,dt);else if(p.type==="timer"){p.tt=(p.tt||0)+dt;if(p.tt>=(p.val||1)){p.tt=0;p.on=!p.on}}
   if(p.type==="counter"){const u=power(p)>.3;if(u&&!p.up){p.cnt=((p.cnt||0)+1)%1000;ping(1500,0,.03,"square",.05)}p.up=u}
   if(p.type==="clap"){const u=LV.some(q=>LOUD.includes(q.type)&&power(q)>.15&&(!H3||V3.dist((q.host||q).pos,(p.host||p).pos)<7));if(u&&!p.up)p.on=!p.on;p.up=u}});
  LV.forEach(p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq;if(p.type==="recharge")p.soc=Math.max(0,Math.min(1,(p.soc||0)-p.I*dt/4))});

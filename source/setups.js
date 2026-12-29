@@ -1,0 +1,25 @@
+/* ===== ready-made setups: whole circuits that go into your own house, on empty bits of wall ===== */
+const SETR={bigfan:.33,motor:.2,siren:.2,battery:.18,smoke:.2,heater:.21,fogger:.21,switch:.17,mcu:.4,keypad:.17,lock:.17,motion:.17,timer:.17,bomb:.24};
+function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxes}=H;
+ const inner=k=>{const[x0,z0,x1,z1]=boxes(k);return[[x0,x1,"x",z0,[0,0,1]],[x0,x1,"x",z1,[0,0,-1]],[z0,z1,"z",x0,[1,0,0]],[z0,z1,"z",x1,[-1,0,0]]]};
+ const at=(w,u,y)=>w[2]==="x"?[u,y,w[3]]:[w[3],y,u];
+ /* flat wall behind the whole part, nothing in front of it, and room around it */
+ function ok(t,w,u,y,mine){const r=SETR[t],p=at(w,u,y),n=w[4];for(const a of[-1,0,1])for(const b of[-1,0,1]){const q=at(w,u+a*r,y+b*r*.8),s=q.map((v,i)=>v+n[i]*.45),h=cast(s,n.map(v=>-v),solids());if(!h||!h.s.surf||h.s.tag!=="wall"||Math.abs(h.t-.45)>.015)return false}
+  return![...parts,...mine].some(o=>o.pos&&V3.dist(o.pos,p)<r+(SETR[o.type]||.24)+(o.sub?.12:.02))}
+ function find(t,walls,mine,near,ys){let b=null,bs=1e9;for(const w of walls)for(const y of ys)for(let u=w[0]+.35;u<w[1]-.3;u+=.12){const p=at(w,u,y),s=near?V3.dist(p,near)+(p[1]<1?.4:0):Math.abs(y-1.6);if(s>=bs)continue;if(ok(t,w,u,y,mine)){b={type:t,pos:p.map(v=>+v.toFixed(3)),nrm:w[4]};bs=s}}return b&&{...b,s:bs}}
+ function plan(L,walls){const YS=[2.2,1.7,1.25,.85],run=W=>{const mine=[];let tot=0;for(const t of L){const q=find(t,W,mine,mine.length?mine[Math.max(0,mine.length-1)].pos:null,YS);if(!q)return null;tot+=mine.length?q.s:0;mine.push(q)}return{mine,tot}};
+  const one=walls.map(w=>run([w])).filter(Boolean).sort((a,b)=>a.tot-b.tot)[0];return(one||run(walls)||{}).mine||null}
+ const wire=(p,i,q,j,c)=>{const a=p.id+":"+i,b=q.id+":"+j,w=putWire(a,b,routeTo(pinOf(a),pinOf(b),1));if(w)w.col=c};
+ const rest=()=>new Promise(r=>setTimeout(r,30));
+ return{
+  /* every room gets its own battery, smoke detector, siren, big fans and one small fan */
+  async smoke(rooms){let done=0,skip=0,miss=[];for(const k of rooms){const nm=["Living room","Kitchen","Bedroom","Workshop","Game room","Music room","Laundry","Bunk room"][k],tag=nm+" smoke";if(leaves(parts).some(p=>p.lb===tag)){skip++;continue}
+    const L=["battery","smoke","siren","bigfan","bigfan",...(k===0?["bigfan"]:[]),"motor"],P=plan(L,inner(k));if(!P){miss.push(nm.toLowerCase());continue}
+    const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="battery"?{val:1000}:q.type==="smoke"?{lb:tag}:{}));wire(m[0],1,m[1],0,0);for(let i=2;i<m.length;i++){wire(i===2?m[1]:m[i-1],i===2?1:0,m[i],0,0);wire(i===2?m[0]:m[i-1],i===2?0:1,m[i],1,1)}
+    if(k===0){const R=plan(["switch","fogger","heater"],inner(k));if(R){const r=R.map((q,i)=>place(q.type,q.pos,q.nrm,i===0?{lb:"Make smoke"}:{}));wire(m[0],1,r[0],0,2);wire(r[0],1,r[1],0,2);wire(r[1],0,r[2],0,2);wire(r[1],1,r[2],1,3);wire(r[2],1,m[0],0,3)}}
+    done++;await rest()}return{done,skip,miss}},
+  /* motion starts a two second countdown, and then the glitter bomb goes off */
+  async trap(){const P=plan(["battery","motion","timer","bomb"],inner(0));if(!P)return false;const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="timer"?{nm:"Count",val:2}:{}));wire(m[0],1,m[1],0,0);wire(m[1],1,m[2],0,0);wire(m[2],1,m[3],0,0);wire(m[3],1,m[0],0,1);return true},
+  /* a chip that sets off a siren when somebody without the code tries a door */
+  async door(){if(leaves(parts).some(p=>p.lb==="Door chip"))return"twice";const P=plan(["mcu","battery","siren"],inner(0)),K=find("keypad",[[-2.6,1.6,"x",-5.2,[0,0,-1]]],[],[-.2,1.4,-5.2],[1.4,1.6,1.2]);if(!P)return"room";
+   const[c,b,s]=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="mcu"?{lb:"Door chip",prog:copyProg(SIREN)}:{}));if(K)place("keypad",K.pos,K.nrm,{lb:"Door code"});wire(b,1,c,0,0);wire(b,0,c,1,1);wire(c,4,s,0,2);wire(s,1,c,1,1);return"ok"}}}
