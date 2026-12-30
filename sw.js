@@ -1,5 +1,5 @@
 /* keeps the whole game on the device so it opens with no internet */
-const V="circuit-f16eff12e3",K="circuit-big-fe8600303a",F=["./","index.html","icon.png","manifest.json"],VO=["people.json","maps.json","voice-man.json","voice-woman.json","voice-boy.json","voice-girl.json"];
+const V="circuit-3399f5eabe",K="circuit-big-fe8600303a",F=["./","index.html","icon.png","manifest.json"],VO=["people.json","maps.json","voice-man.json","voice-woman.json","voice-boy.json","voice-girl.json"];
 /* the big files that rarely change live in their own box, so an update does not download them again */
 const big=async u=>{const c=await caches.open(K);if(await c.match(u))return;await c.add(new Request(u,{cache:"no-cache"}))};
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))),big("babylon.js")]))});
