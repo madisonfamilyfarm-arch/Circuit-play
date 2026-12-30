@@ -24,7 +24,7 @@ button.on{background:var(--yel)}
 #main{flex:1;position:relative;min-height:0}
 canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #tray{display:flex;gap:6px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:2px solid var(--ink)}
-.part{display:flex;flex-direction:column;align-items:center;padding:2px 4px;min-width:74px;font-size:13px}
+.part{display:flex;flex-direction:column;align-items:center;padding:2px 4px;min-width:74px;flex:none;white-space:nowrap;font-size:13px}
 .part canvas{width:64px;height:44px}
 #info{position:absolute;left:8px;right:8px;bottom:8px;max-width:430px;background:var(--btn);border:2px solid var(--ink);border-radius:14px 4px 16px 5px;padding:9px 11px;box-shadow:3px 4px 0 #0002;display:none}
 #info .row{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap;align-items:center}
