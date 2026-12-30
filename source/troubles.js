@@ -41,7 +41,7 @@ function makeTroubles(X){
  const grp=(x,y,z)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);return g};
  const put=(m,mat,par,cast=1)=>{m.material=M[mat];m.parent=par;m.isPickable=false;m.receiveShadows=true;m.mg=cast?2:1;if(cast)sg.addShadowCaster(m);return m};
  const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
- const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:14},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
+ const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:SEG(Math.max(a,b,c))},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
  const rod=(par,x,y,z,d,l,mat,ax="y",d2)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:18},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
  /* front door */
  const door=grp(-1.5,0,-5.2);box(door,.475,1.04,0,.93,2.05,.045,"barnred",.006);for(const y of[.55,1.4])for(const z of[-.026,.026])box(door,.475,y,z,.6,.65,.012,"barnred",.005);for(const y of[.3,1.75])rod(door,0,y,-.03,.03,.14,"steel");

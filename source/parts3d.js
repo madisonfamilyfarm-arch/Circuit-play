@@ -53,11 +53,13 @@ function makeMats(B,sc,simple){
  P("bead","#ffb300",0,.4,{em:"#ffb300"});P("hole","#0a0a0a",0,1);
  M.P=P;M.lin=lin;return M}
 /* box with real rounded edges */
+/* how many slices a ball needs: little ones look round with few */
+const SEG=d=>d<.05?5:d<.11?7:d<.22?9:12;
 function rbox(B,sc,w,h,d,r=.006){
- r=Math.min(r,w/2.01,h/2.01,d/2.01);const H=[w/2,h/2,d/2],pos=[],nor=[],uv=[],idx=[];const ax=k=>[-H[k],-H[k]+r*.586,-H[k]+r,H[k]-r,H[k]-r*.586,H[k]];
+ r=Math.min(r,w/2.01,h/2.01,d/2.01);const H=[w/2,h/2,d/2],pos=[],nor=[],uv=[],idx=[];const N=r>.022?6:4,ax=N===6?k=>[-H[k],-H[k]+r*.586,-H[k]+r,H[k]-r,H[k]-r*.586,H[k]]:k=>[-H[k],-H[k]+r,H[k]-r,H[k]];
  for(let a=0;a<3;a++)for(const s of[-1,1]){const u=(a+1)%3,v=(a+2)%3,U=ax(u),V=ax(v),b0=pos.length/3;
-  for(let i=0;i<6;i++)for(let k=0;k<6;k++){const p=[0,0,0];p[a]=s*H[a];p[u]=U[i];p[v]=V[k];const q=p.map((c,m)=>Math.max(-H[m]+r,Math.min(H[m]-r,c))),n=p.map((c,m)=>c-q[m]),l=Math.hypot(...n)||1;for(let m=0;m<3;m++){pos.push(q[m]+n[m]/l*r);nor.push(n[m]/l)}uv.push(0,0)}
-  for(let i=0;i<5;i++)for(let k=0;k<5;k++){const A=b0+i*6+k,C=A+6;s>0?idx.push(A,A+1,C,C,A+1,C+1):idx.push(A,C,A+1,C,C+1,A+1)}}
+  for(let i=0;i<N;i++)for(let k=0;k<N;k++){const p=[0,0,0];p[a]=s*H[a];p[u]=U[i];p[v]=V[k];const q=p.map((c,m)=>Math.max(-H[m]+r,Math.min(H[m]-r,c))),n=p.map((c,m)=>c-q[m]),l=Math.hypot(...n)||1;for(let m=0;m<3;m++){pos.push(q[m]+n[m]/l*r);nor.push(n[m]/l)}uv.push(0,0)}
+  for(let i=0;i<N-1;i++)for(let k=0;k<N-1;k++){const A=b0+i*N+k,C=A+N;s>0?idx.push(A,A+1,C,C,A+1,C+1):idx.push(A,C,A+1,C,C+1,A+1)}}
  const m=new B.Mesh("rb",sc),vd=new B.VertexData();vd.positions=pos;vd.normals=nor;vd.uvs=uv;vd.indices=idx;vd.applyToMesh(m);return m}
 /* texture coordinates from world position, so grain and boards keep true size */
 function worldUV(B,m){m.computeWorldMatrix(true);m.bakeCurrentTransformIntoVertices();const p=m.getVerticesData("position"),n=m.getVerticesData("normal"),uv=[];

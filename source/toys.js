@@ -41,7 +41,7 @@ function makeToys(X){
  const grp=(x,y,z,par)=>{const g=new B.TransformNode("t",sc);g.position.set(x,y,z);if(par)g.parent=par;return g};
  const put=(m,mat,par,cast=1)=>{m.material=typeof mat==="string"?M[mat]:mat;m.parent=par;m.isPickable=false;m.receiveShadows=true;m.mg=cast?2:1;if(cast)sg.addShadowCaster(m);return m};
  const box=(par,x,y,z,w,h,d,mat,r=.01)=>{const m=rbox(B,sc,w,h,d,r);worldUV(B,m);m.position.set(x,y,z);return put(m,mat,par)};
- const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:12},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
+ const ball=(par,x,y,z,a,b,c,mat)=>{const m=B.MeshBuilder.CreateSphere("s",{diameter:1,segments:SEG(Math.max(a,b,c))},sc);m.scaling.set(a,b,c);m.position.set(x,y,z);return put(m,mat,par)};
  const rod=(par,x,y,z,d,l,mat,ax="y",d2,t=16)=>{const m=B.MeshBuilder.CreateCylinder("c",{diameterBottom:d,diameterTop:d2??d,height:l,tessellation:t},sc);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);return put(m,mat,par)};
  const go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v);
  M.P("puddle","#46606a",0,.3,{al:.7});M.P("drop","#cfe8f5",0,.05,{al:.75});M.P("chick","#ffd84a",0,.9);M.P("hen","#f4efe4",0,.9);M.P("hen2","#a8562c",0,.9);M.P("comb","#d8281e",0,.6);M.P("beak","#f09a24",0,.5);M.P("petal","#ffc21a",0,.7,{two:1});M.P("stem","#4f8a36",0,.8);M.P("pumpkin","#ea7a1c",0,.5);M.P("shirt1","#d94b3f",0,.95,{two:1});M.P("shirt2","#3f79c9",0,.95,{two:1});M.P("shirt3","#f3f0e6",0,.95,{two:1});M.P("shirt4","#3f9a58",0,.95,{two:1});
