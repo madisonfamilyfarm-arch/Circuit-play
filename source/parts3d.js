@@ -189,7 +189,9 @@ function roomLight(B,sc){const w=128,h=64,d=new Uint8Array(w*h*4);
   const win=(c,s,a)=>{const e=Math.abs(((u-c+1.5)%1)-.5);if(e<s&&v>.24&&v<.46){r+=a;g+=a;b+=a*1.02}};win(.12,.045,7);win(.4,.05,5);win(.66,.035,8);win(.88,.04,4);
   const m=Math.max(r,g,b),e=Math.ceil(Math.log2(m)),f=256/Math.pow(2,e),i=(y*w+x)*4;d[i]=Math.min(255,r*f);d[i+1]=Math.min(255,g*f);d[i+2]=Math.min(255,b*f);d[i+3]=e+128}
  const head="#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 64 +X 128\n";let s=head;for(let i=0;i<d.length;i++)s+=String.fromCharCode(d[i]);
- return new B.HDRCubeTexture("data:application/octet-stream;base64,"+btoa(s),sc,64,false,true,false,true)}
+ /* the soft light from this room never changes, so it is written down here instead of measured again each time */
+ const SP={x:[-0.04121,-0.04121,-0.04204],y:[0.48047,0.52129,0.60108],z:[-0.00152,-0.00152,-0.00148],xx:[1.25936,1.26301,1.32585],yy:[1.19027,1.1934,1.25534],zz:[1.25558,1.25923,1.32199],xy:[-0.01106,-0.01106,-0.01127],yz:[-0.00122,-0.00122,-0.00121],zx:[0.03628,0.03628,0.03705]},P=new B.SphericalPolynomial();for(const k in SP)P[k].set(...SP[k]);
+ const t=new B.HDRCubeTexture("data:application/octet-stream;base64,"+btoa(s),sc,64,false,true,false,true);const own=()=>{const i=t.getInternalTexture();if(i){i._sphericalPolynomial=P;i._sphericalPolynomialPromise=null;i._sphericalPolynomialComputed=true}};own();t.onLoadObservable.add(own);return t}
 
 /* props are built from lots of little pieces. Pieces that move together and look alike become one, so there is far less to draw */
 function squash(B,sc,sg){const G=new Map();sc.meshes.forEach(m=>{if(!m.mg||!m.parent||m.getChildren().length||!m.isEnabled(false))return;const k=m.parent.uniqueId+"|"+m.material.uniqueId+"|"+m.mg;if(!G.has(k))G.set(k,[]);G.get(k).push(m)});
