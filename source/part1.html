@@ -387,7 +387,7 @@ function solve(ps,ws,dt,run){
   });
   if(!changed)break;
  }
- const events=[];
+ const events=[];/* a capacitor that is filling up takes a big gulp for a moment. That is not a short circuit */let chg=0;ps.forEach(p=>{if(p.type!=="capacitor"||p.dead)return;const V=v[p.n[0]]-v[p.n[1]],q=p.q||0;if(Math.abs(V)>Math.abs(q)&&V*q>=0)chg+=Math.abs((V-q)/(dt/capF(p)+1))});
  ps.forEach(p=>{const q=p.n,s=p.st,t=p.type,V=q.length>1?v[q[0]]-v[q[1]]:0;p.V=V;p.I=0;p.lit=[0,0,0];
   if(p.dead)return;
   if(T[t].R)p.I=V/T[t].R;
@@ -410,7 +410,7 @@ function solve(ps,ws,dt,run){
   else if(t==="capacitor"){const C=capF(p),i=(V-p.q)/(dt/C+1);p.I=i;p.nq=p.q+i*dt/C}
   else if(t==="relay"){p.I=V/150;/* press on, press off: every time the coil gets power, it flips and stays */if(p.val===2){const up=Math.abs(V)>4,n=performance.now();if(up&&!p.up&&!(p.skip>n)&&n-(p.fl||0)>150){p.on=!p.on;p.fl=n}p.up=up}}else if(t==="tc"){p.I=V/300;p.I2=p.on?(v[q[2]]-v[q[3]])/.05:0}
   else if(t==="mcu"){p.pw=s.pw;p.an=[v[q[2]]-v[q[1]],v[q[3]]-v[q[1]]];p.in=[p.an[0]>2.5,p.an[1]>2.5]}
-  if(SRC.includes(t)&&!(t==="wind"&&p.on)&&p.I>Math.max(1.5,BV(p)/6))events.push([p,"short"]);
+  if(SRC.includes(t)&&!(t==="wind"&&p.on)&&p.I-chg>Math.max(1.5,BV(p)/6))events.push([p,"short"]);
   if(POPS.includes(t)){const top=t==="rgb"||t==="traffic"?Math.max(...[0,1,2].map(k=>Math.abs(v[q[k]]-v[q[3]])).filter((x,k)=>p.lit[k]>0),0):Math.abs(V);if(top>40)events.push([p,"pop"])}
   if(t==="led"&&p.I>.06)events.push([p,"burn"]);
   if(t==="fuse"&&Math.abs(p.I)>.6)events.push([p,"blow"]);
