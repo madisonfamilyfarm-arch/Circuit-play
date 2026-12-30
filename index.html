@@ -4005,7 +4005,7 @@ function start3D(job){
  const zoned=[];ZG.forEach((L,k)=>mergeByMat(B,L).forEach(m=>{m._z=k;zoned.push(m)}));const fixed=[...zoned,...solo];fixed.forEach(m=>{m.receiveShadows=true;m.isPickable=false;m.freezeWorldMatrix();if(m.material!==M.glass)sg.addShadowCaster(m);m.doNotSyncBoundingInfo=true});{const L=mergeByMat(B,glassM.splice(0));glassM.push(...L)}glassM.forEach(m=>{m.isPickable=false;m.freezeWorldMatrix()});
  const away=(L,S,f)=>{const A=[...mergeByMat(B,L),...S],o=offOf(f);A.forEach(m=>{const v=m.material===M.view||m.dark;m.receiveShadows=!v;m.isPickable=false;m.position.addInPlaceFromFloats(...o);m.computeWorldMatrix(true);m.freezeWorldMatrix();if(!v)sg.addShadowCaster(m);m.doNotSyncBoundingInfo=true;m._rl=1;m.setEnabled(false)});return A},FLOORS={"-1":away(dStat,dSolo,-1),1:away(u1,v1,1),2:away(u2,v2,2)},SHELL=mergeByMat(B,shellS);SHELL.forEach(m=>{m.receiveShadows=true;m.isPickable=false;m._rl=1;m.freezeWorldMatrix();sg.addShadowCaster(m)});
  /* real is on when you can walk the stairs and see the other floors. The fast settings turn it off: then the stairs carry you, and only your own floor is drawn */
- const real=()=>spd>2,eyeAt=()=>{const p=[cam3.position.x,cam3.position.y,cam3.position.z];return real()?realPos(p):p};let shown=new Set([0]);
+ const real=()=>true,eyeAt=()=>{const p=[cam3.position.x,cam3.position.y,cam3.position.z];return real()?realPos(p):p};let shown=new Set([0]);
 let floorOn="0";
  const washers=[70.51,71.31].map((x,i)=>{const g=new B.TransformNode("ws",sc);for(let k=0;k<3;k++){const m=B.MeshBuilder.CreateBox("w",{width:.05,height:.28,depth:.02},sc);m.material=M[["blue","red","cream"][k]];m.rotation.z=k*1.047;m.parent=g;m.isPickable=false}g.position.set(x,.46,5.183);g.setEnabled(false);return g});
  /* only things close enough to throw a shadow you can see get drawn into the shadow picture, and not again and again */
@@ -4653,6 +4653,6 @@ hot&&hot.ready?hot.ready(start):start((hot&&hot.data)||{});
 <script>
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").then(r=>{navigator.serviceWorker.addEventListener("message",e=>{if(e.data!=="saved")return;try{if(localStorage.getItem("sc-saved"))return;localStorage.setItem("sc-saved","1")}catch(x){}toast("Saved on this device. It works without internet now.",5000)});navigator.serviceWorker.ready.then(g=>g.active&&g.active.postMessage("voices"))}).catch(()=>{})}
 </script>
-<script>window.GAMEVER="7daa08af5d"</script>
+<script>window.GAMEVER="f60e119258"</script>
 </body>
 </html>

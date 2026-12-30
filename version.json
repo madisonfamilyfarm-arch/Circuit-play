@@ -1,1 +1,1 @@
-{"v": "7daa08af5d", "n": "Fixed: tapping a part upstairs closed its panel right away. When the rover or the House check-up finds a problem, an orange ring shows exactly where it is."}
+{"v": "f60e119258", "n": "Fixed: at the two fastest speed settings, the walls and floors upstairs were missing."}
