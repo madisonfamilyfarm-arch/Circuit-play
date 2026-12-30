@@ -6,18 +6,21 @@ function makeSnow(X){const{B,sc,M}=X,boxes=new Map();let pool=null,fr=[],hot=[];
  return{
   /* the room a spot is in, shared by everything in that room */
   box(q,edges){const e=edges(q);if(!e)return null;const k=e.map(v=>v.toFixed(2)).join();let b=boxes.get(k);if(!b){b=e.slice();b.f=Math.abs(e[0])<6.3&&Math.abs(e[1])<5.3||X.toys().SM.room(q[0],q[2])>=0?0:-.085;b.h=new Map();b.t=0;boxes.set(k,b)}return b},
-  frame(ps,fans,now,cast){this.cast=cast;boxes.forEach(b=>{b.w=0;b.hot=0;if(now-b.t>12000){b.t=now;b.h.clear()}for(const f of fans)if(f.a[0]>b[0]-.3&&f.a[0]<b[2]+.3&&f.a[2]>b[1]-.3&&f.a[2]<b[3]+.3)b.w+=f.w});hot=ps.filter(p=>p.type==="heater"&&power(p)>.3).map(p=>{const q=(p.host||p).pos,w=Math.min(8,power(p));boxes.forEach(b=>{if(q[0]>b[0]-.3&&q[0]<b[2]+.3&&q[2]>b[1]-.3&&q[2]<b[3]+.3)b.hot+=w});return{q,w}})},
+  frame(ps,fans,now,cast,A,door){this.cast=cast;this.A=A;this.door=door;this.fans=fans;boxes.forEach(b=>{b.w=0;b.own=0;b.hot=0;if(now-b.t>12000){b.t=now;b.h.clear()}for(const f of fans)if(f.a[0]>b[0]-.3&&f.a[0]<b[2]+.3&&f.a[2]>b[1]-.3&&f.a[2]<b[3]+.3){b.w+=f.w;b.own=1}else if(f.j){/* wind that comes in through the doorway */let n=0;for(const r of f.j.pts)if(r.P.some(p=>p[0]>b[0]&&p[0]<b[2]&&p[2]>b[1]&&p[2]<b[3]))n++;if(n)b.w+=f.w*Math.min(.7,n/f.j.pts.length*1.6)}});hot=ps.filter(p=>p.type==="heater"&&power(p)>.3).map(p=>{const q=(p.host||p).pos,w=Math.min(8,power(p));boxes.forEach(b=>{if(q[0]>b[0]-.3&&q[0]<b[2]+.3&&q[2]>b[1]-.3&&q[2]<b[3]+.3)b.hot+=w});return{q,w}})},
   /* true when the flake has melted away */
   melt(d,dt){if(!hot.length)return false;let m=d.bx?d.bx.hot*.035:0;for(const h of hot){const L=Math.hypot(d.p[0]-h.q[0],d.p[2]-h.q[2]),R=1.5+.12*h.w;if(L<R&&Math.abs(d.p[1]-h.q[1])<2.3)m+=(1-L/R)*(.35+.25*h.w)}if(!m)return false;d.mt=(d.mt||0)+m*dt;const lim=.6+(d.a%1)*.9;if(d.mt>lim*.6)d.sz=Math.max(.25,1-(d.mt-lim*.6)/(lim*.4));if(d.mt<lim)return false;water(d);return true},
   top(b,x,z){const i=Math.round(x/.28),j=Math.round(z/.28),k=i*1000+j;let v=b.h.get(k);if(v===undefined){const h=this.cast&&this.cast([i*.28,2.15,j*.28],[0,-1,0]);v=h&&h.p?Math.max(b.f,h.p[1]):b.f;b.h.set(k,v)}return v},
   step(d,dt,now){const b=d.bx,W=b.w||0,p=d.p,v=d.v,h1=(d.a*7.13)%1,h2=(d.a*3.71)%1;
-   if(W>.2){if(d.rest){if(Math.random()>dt*(.5+W*.8))return;d.rest=false;v[0]=v[2]=0;v[1]=.8+Math.min(2,W*.3)}
-    const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,hx=(b[2]-b[0])/2-.2,hz=(b[3]-b[1])/2-.2,u=(p[0]-cx)/hx,w=(p[2]-cz)/hz,r=Math.hypot(u,w)||.01,vt=Math.min(5.5,1+W*.62)*(.75+.5*h1);let tx=-w*hx,tz=u*hz;const tl=Math.hypot(tx,tz)||1;const rd=.22+.72*h1+.07*Math.sin(now/900+d.a*5),pull=(rd-r)*2.2;
-    const hd=b.f+.2+h2*Math.min(2.05,.75+W*.36)+.22*Math.sin(now/620+d.a*3),k=Math.min(1,dt*2.6);
+   if(W>.2){if(d.rest){if(Math.random()>dt*(.5+W*.8)*(b.own?1:.15))return;d.rest=false;v[0]=v[2]=0;v[1]=.8+Math.min(2,W*.3)}
+    let jt=0;for(const f of this.fans||[])jt=Math.max(jt,this.A.at(f,p));const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,hx=(b[2]-b[0])/2-.2,hz=(b[3]-b[1])/2-.2,u=(p[0]-cx)/hx,w=(p[2]-cz)/hz,r=Math.hypot(u,w)||.01,vt=Math.min(5.5,1+W*.62)*(.75+.5*h1);let tx=-w*hx,tz=u*hz;const tl=Math.hypot(tx,tz)||1;const rd=.22+.72*h1+.07*Math.sin(now/900+d.a*5),pull=(rd-r)*2.2;
+    const hd=b.f+.2+h2*Math.min(2.05,.75+W*.36)+.22*Math.sin(now/620+d.a*3),k=Math.min(1,dt*2.6)*(1-Math.min(.85,jt*1.6));
     v[0]+=(tx/tl*vt+u/r*pull*hx*.5-v[0])*k+(Math.random()-.5)*dt*5;v[2]+=(tz/tl*vt+w/r*pull*hz*.5-v[2])*k+(Math.random()-.5)*dt*5;v[1]+=((hd-p[1])*1.8-v[1])*k+(Math.random()-.5)*dt*4}
    else{if(d.rest)return;v[1]-=3.2*dt;v[0]*=1-Math.min(1,dt*1.3);v[2]*=1-Math.min(1,dt*1.3);if(v[1]<-.7)v[1]=-.7;p[0]+=Math.sin(now/260+d.a)*.3*dt;p[2]+=Math.cos(now/310+d.a)*.3*dt}
+   /* in the wind of a fan it goes where the fan points */for(const f of this.fans||[]){const a=this.A.at(f,p);if(a){const k=Math.min(1,dt*(1.6+f.w*.22)*(.35+a)),s=Math.min(8,2+f.w*.45);v[0]+=(f.d[0]*s-v[0])*k;v[2]+=(f.d[2]*s-v[2])*k;v[1]+=f.d[1]*s*k*.5}}
    for(let k=0;k<3;k++)p[k]+=v[k]*dt;
+   /* through an open doorway into the next room, or out into the yard */
+   if(W>.2){const x=p[0]<b[0]+.05?-1:p[0]>b[2]-.05?1:0,z=x?0:p[2]<b[1]+.05?-1:p[2]>b[3]-.05?1:0;if(x||z){const g=this.door(p,x,z);if(g){p[0]=g.at[0];p[2]=g.at[2];if(g.b)d.bx=this.box(g.at,()=>g.b);else{d.bx=null;d.fy=null;d.g=3.2;d.l=Math.min(d.l,d.sn?40:9);v[0]+=x*1.2;v[2]+=z*1.2}return}}}
    if(p[0]<b[0]+.05){p[0]=b[0]+.05;v[0]=Math.abs(v[0])*.4}if(p[0]>b[2]-.05){p[0]=b[2]-.05;v[0]=-Math.abs(v[0])*.4}if(p[2]<b[1]+.05){p[2]=b[1]+.05;v[2]=Math.abs(v[2])*.4}if(p[2]>b[3]-.05){p[2]=b[3]-.05;v[2]=-Math.abs(v[2])*.4}if(p[1]>2.6){p[1]=2.6;v[1]=-.2}
-   if(v[1]<=0){let g=this.top(b,p[0],p[2]);if(p[1]<g-.22)g=b.f;if(p[1]<=g+.012){p[1]=g+.012+h2*.012;if(W<=.2){v[0]=v[1]=v[2]=0;d.rest=true}else v[1]=.6}}},
+   if(v[1]<=0){let g=this.top(b,p[0],p[2]);if(p[1]<g-.22)g=b.f;if(p[1]<=g+.012){p[1]=g+.012+h2*.012;if(W<=.2||!b.own&&h1>.35&&!this.fans.some(f=>this.A.at(f,p)>.35)){v[0]=v[1]=v[2]=0;d.rest=true}else v[1]=.6}}},
   wet(q,e){water({p:q,bx:e?this.box(q,()=>e):null})},
   get pool(){return pool||[]}}}
