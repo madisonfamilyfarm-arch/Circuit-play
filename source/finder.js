@@ -7,7 +7,7 @@ function batRow(b,on,pick){const r=document.createElement("button");r.className=
 function batLib(done,cur){modal('<h2>Battery library</h2><p>More volts means a harder push. A 9 volt battery is normal.</p><div id="pfl"></div><p style="text-align:right"><button id="pfx">Close</button></p>');BATS.forEach(b=>$("pfl").append(batRow(b,b[0]===cur,v=>{close_();done(v)})));$("pfx").onclick=close_;$("sheet").scrollTop=0}
 /* say what a wind turbine is up to, right now */
 /* what is wrong with the way this part is wired, in plain words */
-function loopNote(p){if(!H3||!p.n||p.dead||p.host)return"";const W=wires.some(w=>w.a.startsWith(p.id+":")||w.b.startsWith(p.id+":")),two=T[p.type].t.length===2;if(!W||!two)return"";
+function loopNote(p){if(!H3||!p.n||p.dead||p.host||p.pz)return"";const W=wires.some(w=>w.a.startsWith(p.id+":")||w.b.startsWith(p.id+":")),two=T[p.type].t.length===2;if(!W||!two)return"";
  if(LOADS.includes(p.type)&&p.n[0]===p.n[1])return"Wires go straight from one of its screws to the other, so all the power goes around it. Take that wire out.";
  const same=(a,b)=>a.n&&b.n&&(a.n[0]===b.n[0]&&a.n[1]===b.n[1]||a.n[0]===b.n[1]&&a.n[1]===b.n[0]),L=leaves(parts);
  if(p.type==="capacitor"){const V=Math.abs(p.q||0),r=L.some(q=>q.type==="rod"&&wires.some(w=>w.a.startsWith(q.id+":")||w.b.startsWith(q.id+":"))),beside=L.filter(q=>q!==p&&LOADS.includes(q.type)&&same(p,q));

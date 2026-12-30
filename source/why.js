@@ -1,9 +1,10 @@
 /* ===== why is this not working? It follows the wires and says the first thing that is wrong ===== */
 const WSRC=["battery","solar","recharge","wind","wheel","rod","crank"];
 function whyNot(p,all){
+ if(p&&p.pz&&!all)return power(p)>.5?"":"Something is wrong in this circuit. Find it yourself, or drive the rover up to it and press Check wiring.";
  if(!p||!LOADS.includes(p.type)||T[p.type].t.length!==2||p.host)return"";
  if(p.dead)return"It is broken. Press Replace it.";if(p.off)return"It is switched off.";
- if(!p.n)return"";const now=performance.now();if(power(p)>.15){p.wOk=now;return""}if(now-(p.wOk||-9e9)<1600)return"";
+ if(!p.n)return"";const now=performance.now();if(power(p)>(p.pz?.5:.15)){p.wOk=now;return""}if(now-(p.wOk||-9e9)<1600)return"";
  const pol=["led"].includes(p.type),sc=t=>pol?["the + screw","the - screw"][t]:["the left screw","the right screw"][t],Sc=t=>sc(t)[0].toUpperCase()+sc(t).slice(1),its=t=>"Its "+sc(t).slice(4);
  const hung=t=>p.ls&&p.ls.length||wires.some(w=>w.a===p.id+":"+t||w.b===p.id+":"+t)||parts.some(q=>q.ls&&q.ls.includes(p.id)),a=hung(0),b=hung(1);
  if(!a&&!b)return all?"It has no wires yet.":"";
@@ -25,7 +26,7 @@ function whyNot(p,all){
   else if(t==="rgb"||t==="traffic")[0,1,2].forEach(k=>add(q,k,3,D,1));
   else if(q.n.length===2)add(q,0,1,D||q.off&&"offed")}
  /* the way out of one screw and back into the other, through a source, past as few stops as possible */
- const trip=(from,to)=>{const best=new Map(),Q=[{n:from,s:0,c:0,k:0,p:null,e:null}];best.set(from+"|0",0);let end=null;while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i].c+Q[i].k*.001<Q[m].c+Q[m].k*.001)m=i;const u=Q.splice(m,1)[0];if(u.n===to&&u.s){end=u;break}for(const e of E){if(e.a!==u.n)continue;const s=u.s||(e.src&&e.stop!=="back")?1:0,c=u.c+(e.stop==="back"?1.5:e.stop?1:0),k=u.k+1,key=e.b+"|"+s,w=c+k*.001;if(best.has(key)&&best.get(key)<=w)continue;best.set(key,w);Q.push({n:e.b,s,c,k,p:u,e})}}
+ const trip=(from,to)=>{const best=new Map(),Q=[{n:from,s:0,c:0,k:0,p:null,e:null}];best.set(from+"|0",0);let end=null;while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i].c+Q[i].k*.001<Q[m].c+Q[m].k*.001)m=i;const u=Q.splice(m,1)[0];if(u.n===to&&u.s){end=u;break}for(const e of E){if(e.a!==u.n||u.e&&u.e.q===e.q)continue;const s=u.s||(e.src&&e.stop!=="back")?1:0,c=u.c+(e.stop==="back"?1.5:e.stop?1:0),k=u.k+1,key=e.b+"|"+s,w=c+k*.001;if(best.has(key)&&best.get(key)<=w)continue;best.set(key,w);Q.push({n:e.b,s,c,k,p:u,e})}}
   if(!end)return null;const P=[];for(let u=end;u.e;u=u.p)P.unshift(u.e);return{c:end.c,P}};
  let r=trip(p.n[1],p.n[0]);const r2=trip(p.n[0],p.n[1]);
  if(pol&&r2&&(!r||r2.c<r.c))return"It is in backwards. An LED only lets power through one way, so swap its two wires.";
