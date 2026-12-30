@@ -181,6 +181,7 @@ case"detonator":{rb(0,0,.032,.2,.17,.03,"yellow",.008);for(let i=-3;i<4;i++){con
  mergeByMat(B,st).forEach(m=>{m.parent=root});
  const scorch=type!=="fuse"?(()=>{const m=B.MeshBuilder.CreateSphere("x",{diameter:.1,segments:8},sc);m.material=M.black;m.scaling.z=.25;m.position.z=-.09;m.parent=root;m.setEnabled(false);return m})():null;
  root.getChildMeshes().forEach(m=>{m.isPickable=false;m.receiveShadows=true});
+ if(["bigfan","rover","strings"].includes(type))root.getChildTransformNodes(false,n=>n.getClassName()==="TransformNode").forEach(n=>{const G=new Map();n.getChildMeshes(true).forEach(m=>{if(m.getChildren().length||m.isShadow===0||m===root.eye)return;if(!G.has(m.material))G.set(m.material,[]);G.get(m.material).push(m)});G.forEach((L,mat)=>{if(L.length<2)return;const keep=L[0].receiveShadows;L.forEach(m=>{m.parent=null;m.computeWorldMatrix(true)});const q=B.Mesh.MergeMeshes(L,true,true);if(!q)return;q.parent=n;q.material=mat;q.isPickable=false;q.receiveShadows=keep})});
  return{root,update(pw){upd(pw);if(scorch)scorch.setEnabled(!!p.dead)},dispose(){(root.own||[]).forEach(o=>o.dispose());root.dispose()}}}
 /* soft room light used for reflections, made here so it needs no download */
 function roomLight(B,sc){const w=128,h=64,d=new Uint8Array(w*h*4);
