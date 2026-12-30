@@ -1,7 +1,7 @@
 /* ===== Copy my work: puts everything you have made in one text, to paste into a chat with Claude, and puts one back in ===== */
 window.BUILT="BUILDDATE";
 /* never copied: the GitHub key, your name, and things that only matter on this device */
-const NOCOPY=new Set(["sc-ghk","sc-ghs","sc-name","sc-place","sc-before","sc-hw"]),CPMARK="GAME DATA, KEEP ALL OF THIS:";
+const NOCOPY=new Set(["sc-ghk","sc-ghs","sc-name","sc-place","sc-before","sc-hw","sc-want"]),CPMARK="GAME DATA, KEEP ALL OF THIS:";
 const copyKeys=()=>{const L=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("sc-")&&!NOCOPY.has(k))L.push(k)}}catch(e){}return L.sort()};
 function copyText(){let now=null;const joined=typeof TG!=="undefined"&&TG.guest;now=keepPlace();const data={v:1,keep:{}},say2=[],trim=v=>typeof v==="number"&&!Number.isInteger(v)?+v.toFixed(3):v;
  for(const k of copyKeys()){const s=localStorage.getItem(k);let v=s;try{const j=JSON.parse(s);if(j&&typeof j==="object")v=j}catch(e){}data.keep[k]=v}
@@ -22,4 +22,4 @@ function copySheet(t,ok){const n=Math.max(1,Math.round(t.length/1024)),old=(()=>
  $("cpC").onclick=async()=>{const k=await toClip(t);$("cpC").textContent=k?"Copied":"Select the text and copy it";};$("cpX").onclick=close_;if($("cpU"))$("cpU").onclick=()=>{try{const w=JSON.parse(old);putCopy(w)}catch(e){toast("I could not read it.",2600,1)}};
  $("cpP").onclick=()=>{A.readOnly=false;A.onfocus=null;A.value="";A.placeholder="Paste the whole thing here";A.focus();$("cpT").textContent="Paste a copy here, then tap Use this one. It replaces what is in your game. You can bring yours back afterward.";$("cpC").textContent="Use this one";{const f=document.createElement("input");f.type="file";f.accept=".txt,text/plain";f.style.display="none";const b=$("cpP");b.textContent="Open a file";b.after(f);b.onclick=()=>f.click();f.onchange=async()=>{const q=f.files[0];if(!q)return;const t=await q.text(),K=readCopy(t);if(!K){$("cpT").textContent="That file is not a copy from this game. Nothing was changed.";return}A.value=t;$("cpT").textContent="Got it. Tap Use this one to load it. You can bring yours back afterward."}}$("cpC").onclick=()=>{const K=readCopy(A.value);if(!K){$("cpT").textContent="That does not look like a whole copy from this game. Nothing was changed. Make sure you paste all of it.";return}putCopy(K)}}}
 async function copyWork(){audio();if(typeof TG!=="undefined"&&TG.guest)toast("This is your friend's house, so the copy has both theirs and your own.",3600);let t;try{t=copyText()}catch(e){console.warn("copy",e);toast("Something went wrong making the copy. Your work is still here.",4000,1);return}copySheet(t,await toClip(t))}
-addEventListener("load",()=>{const b=$("bCopy");if(b)b.onclick=copyWork});
+addEventListener("load",()=>{const b=$("bCopy");if(b)b.onclick=copyWork;if($("bUpd"))$("bUpd").onclick=()=>{audio();UP.sheet()}});

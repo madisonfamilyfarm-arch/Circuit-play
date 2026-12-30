@@ -6,14 +6,35 @@ async function backInPlace(o){try{const q=o.board;load(q.level);if(q.level!==nul
   if(o.in3){muteOnce=1;try{await open3D(o.house.ji);if(H3){H3.restore(o.house);H3.saveH();if(o.away)H3.pullBoard()}}finally{muteOnce=0}}return true}catch(e){console.warn("place",e);return false}}
 const PLACE="sc-place";
 function takePlace(){try{const o=JSON.parse(localStorage.getItem(PLACE)||"null");localStorage.removeItem(PLACE);return o&&Date.now()-o.t<3e5?o:null}catch(e){return null}}
-/* looks every 5 seconds, only while the game is on screen. The Claude copy swaps itself, so this is for the web page */
-const UP={ver:null,skip:null,busy:false,
- async look(){if(UP.busy||document.hidden||!window.GAMEVER||navigator.onLine===false)return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j.v||UP.busy)return;UP.ver=j.v;if(j.v===window.GAMEVER||j.v===UP.skip){$("upd").style.display="none";return}$("updN").textContent=j.n||"";$("upd").style.display="flex"}catch(e){}},
- async go(){if(UP.busy)return;const o=keepPlace();try{if(!o)throw 0;localStorage.setItem(PLACE,JSON.stringify(o))}catch(e){toast("I could not save your place, so I did not update. Your game is still open.",5000,1);return}
-  UP.busy=true;$("updT").textContent="Saved. Opening the new version...";$("updGo").style.display=$("updX").style.display="none";
+/* looks for a newer version while the game is on screen. The website can lag up to ten minutes behind, so it also asks GitHub itself, and one tap goes straight to the newest version, however many came out in between. The Claude copy swaps itself */
+const UP={ver:null,skip:null,busy:false,sha:null,apiT:0,said:"",
+ repo:()=>window.UPREPO||(typeof GH!=="undefined"&&GH?GH.o+"/"+GH.r:null),
+ /* everything that is new since the version you have */
+ news(j){const h=j.h||[],i=h.findIndex(q=>q[0]===window.GAMEVER),L=(i<0?h.slice(-1):h.slice(i+1)).map(q=>q[1]).filter(Boolean);return[...new Set(L.length?L:[j.n||""])].reverse()},
+ show(j){UP.ver=j.v;UP.last=j;if(j.v===window.GAMEVER||j.v===UP.skip){if(!UP.busy)$("upd").style.display="none";return}const L=UP.news(j);$("updN").textContent=(L.length>1?L.length+" updates in one: ":"")+L.slice(0,4).join(". ")+(L.length>4?", and more":"");$("upd").style.display=$("modal").style.display==="flex"?"none":"flex"},
+ /* the newest version there is, straight from the repo */
+ async direct(){const r=UP.repo();if(!r)return null;const a=await fetch("https://api.github.com/repos/"+r+"/commits/main",{headers:{Accept:"application/vnd.github.sha"},cache:"no-store"});if(!a.ok)return null;const sha=(await a.text()).trim();if(!/^[0-9a-f]{40}$/.test(sha))return null;if(sha===UP.sha&&UP.dj)return UP.dj;const q=await fetch("https://raw.githubusercontent.com/"+r+"/"+sha+"/version.json");if(!q.ok)return null;const j=await q.json();if(!j.v)return null;UP.sha=sha;UP.dj=j;return j},
+ async site(){const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const j=await r.json();return j.v?j:null},
+ async look(force){if(!force&&(UP.busy||document.hidden)||!window.GAMEVER||navigator.onLine===false)return null;let j=null;if(force||performance.now()-UP.apiT>100000||!UP.apiT){UP.apiT=performance.now()||1;try{j=await UP.direct()}catch(e){}}if(!j&&!UP.dj)try{j=await UP.site()}catch(e){}if(j&&!UP.busy)UP.show(j);return j||UP.last||null},
+ /* the page of the newest version: from the repo if it can, or else from the website once it has it */
+ async page(say){const has=(t,v)=>t.includes('window.GAMEVER="'+v+'"');for(let n=0;n<40;n++){let j=null;try{j=await UP.direct()}catch(e){}if(j)try{const r=await fetch("https://raw.githubusercontent.com/"+UP.repo()+"/"+UP.sha+"/index.html"),t=r.ok?await r.text():"";if(has(t,j.v))return{t,v:j.v}}catch(e){}
+   try{j=await UP.site()||j;const r=await fetch("index.html?u="+Date.now(),{cache:"reload"}),t=r.ok?await r.text():"";if(j&&has(t,j.v))return{t,v:j.v}}catch(e){}say("The newest version is on its way. Hold on...");await new Promise(r=>setTimeout(r,4000))}return null},
+ async go(){if(UP.busy)return;UP.busy=true;const say=t=>{$("updT").textContent=t;$("upd").style.display="flex"},back=t=>{UP.busy=false;$("updT").textContent="There is a new version.";$("updGo").style.display=$("updX").style.display="";toast(t,5000,1)};$("updGo").style.display=$("updX").style.display="none";say("Getting the newest version...");
+  const P=await UP.page(say);if(!P){back("The new version did not come through. Your game is still here. Try again in a minute.");return}
+  if(P.v===window.GAMEVER){UP.busy=false;$("updGo").style.display=$("updX").style.display="";$("upd").style.display="none";toast("You already have the newest version.",3000,1);return}
+  const o=keepPlace();try{if(!o)throw 0;localStorage.setItem(PLACE,JSON.stringify(o));localStorage.setItem("sc-want",P.v)}catch(e){back("I could not save your place, so I did not update. Your game is still open.");return}
+  say("Saved. Opening the new version...");
   try{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(g){await Promise.race([g.update(),new Promise(r=>setTimeout(r,8000))]);const w=g.installing||g.waiting;if(w&&w.state!=="activated")await Promise.race([new Promise(r=>w.addEventListener("statechange",()=>(w.state==="activated"||w.state==="redundant")&&r())),new Promise(r=>setTimeout(r,20000))])}}catch(e){}
+  /* hand the new page to the part that opens the game, so the slow website copy cannot sneak back in */
+  try{const c=await caches.open("circuit-fresh");await c.put("fresh.html",new Response(P.t,{headers:{"content-type":"text/html; charset=utf-8","x-at":String(Date.now())}}))}catch(e){}
   location.reload()},
- start(){if(!window.GAMEVER)return;$("updGo").onclick=UP.go;$("updX").onclick=()=>{UP.skip=UP.ver;$("upd").style.display="none"};setInterval(UP.look,5000);UP.look();document.addEventListener("visibilitychange",UP.look)}};
+ /* the Update page under More */
+ async sheet(){const e=t=>{const d=document.createElement("i");d.textContent=t;return d.innerHTML},X='<button id="upx2">Close</button>',wire=()=>{$("upx2").onclick=close_;if($("upg2"))$("upg2").onclick=()=>{close_();if(window.GAMEVER){UP.skip=null;UP.go()}else{try{const o=keepPlace();if(o)localStorage.setItem(PLACE,JSON.stringify(o))}catch(q){}location.reload()}}};
+  if(!window.GAMEVER){modal(`<h2>Update</h2><p>You have the version from <b>${e(window.BUILT)}</b>.</p><p>This copy gets the newest version every time you open it. Tap below to open it again now. Your place is saved.</p><p><button id="upg2" class="on">Open it again</button> ${X}</p>`);wire();return}
+  modal(`<h2>Update</h2><p>You have the version from <b>${e(window.BUILT)}</b>.</p><p id="ups2">Looking for a newer one...</p><p>${X}</p>`);wire();const j=await UP.look(1);if(!$("ups2"))return;if(!j){$("ups2").textContent="I could not check. Make sure you are online, then try again.";return}
+  if(j.v===window.GAMEVER){$("ups2").textContent="That is the newest version.";return}const L=UP.news(j);modal(`<h2>Update</h2><p>You have the version from <b>${e(window.BUILT)}</b>. ${L.length>1?"There are "+L.length+" updates since then, and you get them all at once:":"There is a newer one:"}</p><ul style="padding-left:20px;line-height:1.45">${L.slice(0,12).map(t=>`<li>${e(t||"Small fixes")}</li>`).join("")}</ul><p><button id="upg2" class="on">Update now</button> ${X}</p>`);wire()},
+ start(){if(!window.GAMEVER)return;$("updGo").onclick=UP.go;$("updX").onclick=()=>{UP.skip=UP.ver;$("upd").style.display="none"};/* did the update really land? */try{const w=localStorage.getItem("sc-want");if(w){localStorage.removeItem("sc-want");if(w===window.GAMEVER)setTimeout(()=>toast("Updated. This is the version from "+window.BUILT+".",4200,1),1200)}}catch(e){}
+  setInterval(()=>UP.look(),15000);setTimeout(()=>UP.look(),1500);document.addEventListener("visibilitychange",()=>UP.look())}};
 addEventListener("load",UP.start);
 
 /* on a computer, Backspace or Delete does what the Remove button does for whatever is selected */

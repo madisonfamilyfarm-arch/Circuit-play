@@ -131,7 +131,7 @@ hv.addEventListener("pointerdown",e=>{audio();const [x,y]=local(e),h=houseHit.fi
 addEventListener("pointerup",()=>{if(held){held.on=false;held=null}});addEventListener("pointercancel",()=>{if(held){held.on=false;held=null}});
 
 function freeSpot(k){const big=k==="mcu";const c=world(W/2,H/2);for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=Math.round(c[0]+Math.cos(a*.785)*r*70),y=Math.round(c[1]+Math.sin(a*.785)*r*70);if(!parts.some(p=>{const b=big||p.type==="mcu";return Math.abs(p.x-x)<(b?160:125)&&Math.abs(p.y-y)<(b?135:85)}))return[x,y]}return c}
-function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().filter(k=>!T[k].only3).forEach((k,i)=>{const b=document.createElement("button");b.className="part";b.dataset.t=k;const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
+function buildTray(){booted=true;const tr=$("tray");tr.innerHTML="";trayKeys().forEach((k,i)=>{const b=document.createElement("button");b.className="part";b.dataset.t=k;const c=document.createElement("canvas");c.width=192;c.height=132;b.append(c,T[k].n);tr.append(b);
  const g=c.getContext("2d");const s=k==="mcu"?.72:1.55;if(look2==="real"){const z=k==="mcu"?.76:k==="relay"||k==="tc"||k==="rgb"||k==="transistor"?1.35:1.6;g.translate(96,66);g.scale(z,z)}else{g.translate(96,k==="bulb"?80:70);g.scale(s,s)}const was=boil;boil=0;drawPart(g,{id:200+i,type:k,x:0,y:0,val:k==="resistor"?330:k==="battery"?9:100,on:false,st:{},born:0,ang:0,q:0,I:0},0,true);boil=was;
  b.onclick=()=>{audio();setView("board");const [x,y]=freeSpot(k);parts.push(mk(k,x,y,k==="battery"&&pickV?{val:pickV}:{}));sel=null;showInfo();ping(520,0,.07,"triangle",.06)}});dotsBtn(tr)}
 
@@ -215,7 +215,7 @@ function frame(now){
   if(p.type==="counter"){const u=power(p)>.3;if(u&&!p.up){p.cnt=((p.cnt||0)+1)%1000;ping(1500,0,.03,"square",.05)}p.up=u}
   if(p.type==="clap"){const u=LV.some(q=>LOUD.includes(q.type)&&power(q)>.15&&(!H3||V3.dist((q.host||q).pos,(p.host||p).pos)<7));if(u&&!p.up)p.on=!p.on;p.up=u}});
  heard(LV,p=>{if(p.type==="capacitor"&&p.nq!==undefined)p.q=p.nq;if(p.type==="recharge")p.soc=Math.max(0,Math.min(1,(p.soc||0)-p.I*dt/4))});
- runChips(LV,dt);
+ BRD.tick(LV,dt);runChips(LV,dt);
  ev.forEach(([p,why])=>{
   if(why==="short"){shortAt=now;if(H3&&H3.blast){const BL=ev.filter(q=>q[1]==="short"),V0=BL.reduce((a,q)=>a+BV(q[0]),0),W0=BL.reduce((a,q)=>a+BV(q[0])*Math.abs(q[0].I),0);if(H3.blast.short(p,V0,W0,now))return}if(!p.warned||now-p.warned>3000){p.warned=now;toast("Short circuit! Follow the glowing red wires. They go from + straight back to - without passing through a part that does work. Take one out.",4600);ping(90,0,.4,"sawtooth",.15)}}
   else{if(p.dead)return;p.dead=true;toast(why==="pop"?"Pop! That was too many volts for the "+T[p.type].n.toLowerCase()+". Use a smaller battery, then replace it.":why==="burn"?"Pop! The LED got too much current. Give it a resistor, then replace it.":"The fuse melted and protected the circuit.",3600);ping(140,0,.3,"square",.14);if(sel===p)showInfo()}});

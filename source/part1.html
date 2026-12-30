@@ -131,7 +131,7 @@ body.gd #walk[style*="block"]~#toast{top:calc(46px + env(safe-area-inset-top))}#
   <canvas id="house" class="full" style="display:none"></canvas>
   <div id="code"></div>
   <button id="bWalk">Build in the 3D house</button>
-  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button><button id="bCopy">Copy my work</button><button id="fullB" style="display:none">Full screen</button></div><div id="penbar"></div>
+  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button><button id="bCopy">Copy my work</button><button id="bUpd">Update</button><button id="fullB" style="display:none">Full screen</button></div><div id="penbar"></div>
   <div id="info"></div>
   
  </div>
@@ -223,7 +223,7 @@ const T={
  fogger:{n:"Smoke machine",t:two(),R:120,only3:1,info:"Makes smoke when it has power, inside or outside. Pick a color. It does not need a heater, but one close by makes it puff twice as hard."},
  fog:{n:"Fog machine",t:two(),R:120,only3:1,info:"Makes thick, low fog that creeps along the ground. A fan will push it around."},
  confetti:{n:"Confetti cannon",t:two(),R:60,only3:1,info:"Fires a big puff of confetti each time the power comes on. It shoots straight out from whatever it is mounted on."},
- snow:{n:"Snow machine",t:two(),R:100,only3:1,info:"Makes it snow for as long as it has power, even in summer."},
+ snow:{n:"Snow machine",t:two(),R:100,only3:1,info:"Pushes out a big white cloud. It spreads, comes down, and turns everything under it white. Outside it can cover the whole farm. In a room it covers the floor."},
  camera:{n:"Camera",t:two(),R:180,only3:1,info:"A security camera. Give it power, and watch it on the laptop or right here. It turns to look at whatever moves."},
  wind:{n:"Wind turbine",t:two("-","+"),info:"This is not a fan. Wind spins it, and it makes electricity, like a battery. Put it outside, or blow on it with a big fan."},
  crank:{n:"Hand crank",t:two("-","+"),info:"You are the battery. Hold it down to crank, and it makes electricity until you let go.",hold:1},
