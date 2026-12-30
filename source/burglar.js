@@ -23,7 +23,7 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
   {n:"living room side window",c:[-6.1,1.5,-2.9],app:[RD[0],NW,[-6.75,-2.9]],hop:[NW,[-6.75,-2.9]],inn:[[-4.7,-2.6],[-4.5,-1.7],[-3,-1.6],HB]},
   {n:"bedroom side window",c:[-6.1,1.5,2.65],app:[RD[0],NW,[-6.75,2.65]],hop:[[-6.75,2.65]],inn:[[-5.3,2.65],...BD]},
   {n:"bedroom window",c:[-3.2,1.5,5.1],app:[RD[0],NW,SW,[-3.2,5.75]],hop:[SW,[-3.2,5.75]],inn:[[-3.2,4.3],...BD]}];
- let R=IN[0].app,way=0,inside=false,up=false,knock=false,calls=0;try{calls=+localStorage.getItem("sc-burgn")||0}catch(e){}
+ let R=IN[0].app,way=0,hotw=0,inside=false,up=false,knock=false,calls=0;try{calls=+localStorage.getItem("sc-burgn")||0}catch(e){}
  let TOP=null;const held=e=>{const q=IN[e];return q.c?X.winHeld(q.c):X.held(q.d)},open=e=>!IN[e].c&&X.T().S[IN[e].d?"bdoor":"door"]>=.6;
  let st="off",i=0,x=0,z=0,yw=0,w=0,wait=240+Math.random()*180,T0=0,got=false,home=1e9,seen=0,step=0,panic=0;
  /* the crown on the top floor */
@@ -32,7 +32,7 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
  const topHome=()=>{if(TOP)TOP.home()},loot=()=>up?TOP.item:cup;
  function start(){if(st!=="off")return;if(home<1e9){home=1e9;cupHome();topHome()}const J=X.job();if(!J){calls++;try{localStorage.setItem("sc-burgn",calls)}catch(e){}}
   /* after a few visits he finds out what is kept on the top floor */
-  const was=up;up=!!TOP&&!J&&calls>=3&&(calls===3||Math.random()<.65);if(up&&!was&&calls===3)toast("The burglar found out about the trophies on the top floor.",4600);way=0;R=IN[0].app;inside=false;knock=false;st="in";i=1;[x,z]=R[0];got=false;seen=0;panic=0;g.setEnabled(true)}
+  const was=up;up=!!TOP&&!J&&calls>=3&&(calls===3||Math.random()<.65);if(up&&!was&&calls===3)toast("The burglar found out about the trophies on the top floor.",4600);way=0;hotw=0;R=IN[0].app;inside=false;knock=false;st="in";i=1;[x,z]=R[0];got=false;seen=0;panic=0;g.setEnabled(true)}
  function reset(){st="off";wait=240+Math.random()*180;g.setEnabled(false);home=1e9;got=false;cupHome();topHome()}
  /* he got in: from here he knows the way to the treasure, and the same way back out */
  const enter=()=>{const q=IN[way];inside=true;R=[...q.app,...q.inn,...(up?TOP.way:[[TP[0]+.45,TP[1]-.35]])];i=q.app.length;st="in"};
@@ -54,12 +54,17 @@ function makeBurglar(X,make,S0){const{B,sc,M}=X,pos=p=>(p.host||p).pos,go=(a,b,v
    if(knock){if(open(way))enter();else if(T0<-4){knock=false;T0=0}}
    else if(T0<=0){panic=0;if(!free){S.shut=(S.shut||0)+1;goOut();toast("The burglar found the door shut, so he gave up.",3600)}
     else if(!held(way)){if(q.c){ping(300,0,.12,"sawtooth",.05);ping(360,.12,.14,"sawtooth",.05);toast("The "+q.n+" was not locked. He is climbing in.",3800);enter()}else{knock=true;S[q.d?"xb":"xf"]=1;X.T().S[q.d?"bhand":"hand"]=1;ping(180,0,.08,"triangle",.08);toast("The "+q.n+" was shut, but not locked. He opened it.",3800)}}
+    else if(!q.c&&!hotw&&Math.random()<.35){hotw=1;st="wire";T0=6.5;toast("The burglar is hot-wiring the "+q.n+"! An alarm would stop him.",4200)}
     else{if(!way)S.shut=(S.shut||0)+1;else if(way===1)S.bshut=(S.bshut||0)+1;if(way===IN.length-1){goOut();S.kept=(S.kept||0)+1;toast("Every door and every window is locked. He gave up and went home.",4600);[659,784,988].forEach((f,k)=>ping(f,k*.09,.2,"triangle",.09))}
      else{toast("The "+q.n+" is locked. He is trying the "+IN[way+1].n+".",3600);way++;R=IN[way].hop;i=0;st="in"}}}}
+  /* he pulls the lock's wires out and rubs them together. A chip that holds the lock beats him, and sometimes he gets a shock */
+  else if(st==="wire"){const q=IN[way],c=q.d?[5,1.15,5.12]:[-1.02,1.15,-5.12];T0-=dt;yw=Math.atan2(c[0]-x,c[2]-z);A1.rotation.x=-1.25+Math.sin(now/70)*.14;A2.rotation.x=-1.3+Math.cos(now/60)*.14;if(Math.random()<dt*5){X.spark([c[0]+(Math.random()-.5)*.3,c[1],c[2]]);ping(1400+Math.random()*2400,0,.03,"square",.05)}
+   if(T0<=0){const chip=X.chipLock(q.d)||X.T().srv(q.d);if(!chip&&Math.random()<.6){X.unlockDoor(q.d);X.T().S[q.d?"bhand":"hand"]=1;st="knob";knock=true;T0=0;toast("He got the lock open! A chip on the door would have stopped him.",4400);ping(420,0,.1,"square",.08);ping(640,.1,.12,"square",.08)}
+    else{for(let i=0;i<9;i++)ping(90+Math.random()*1800,i*.035,.05,"sawtooth",.09);for(let i=0;i<4;i++)X.spark([c[0],c[1]+i*.08,c[2]]);toast(chip?"The lock would not give in. Your chip beat the hot-wiring.":"Zap! The burglar gave himself a shock.",3800);st="knob";T0=.2}}}
   else if(st==="grab"){const t=up?TOP.at:TP;T0-=dt;yw+=(Math.atan2(t[0]-x,t[1]-z)-yw)*Math.min(1,dt*8);if(T0<=.5&&!got){got=true;const c=loot();c.parent=g;c.position.set(.0,.98,.34);c.rotation.set(0,0,0)}if(T0<=0){st="out";i=R.length-2;panic=0}}
   if(st!=="off"&&!seen&&dm<14&&z>-13&&free&&!live.some(p=>SCARE.includes(p.type))){seen=1;toast("Shh. Somebody is sneaking around your house.",3200)}
   const wc=inside&&IN[way].c,hp=wc?Math.max(0,1-Math.hypot(wc[0]-x,wc[2]-z)/1.1)*.95:0;const sn=st==="in"&&i>1,s=Math.sin(w*1.7);g.position.set(x,hp+stairH(x,z)+(isDown(x)||Math.abs(x)<6.2&&z>-5.2&&z<5.2?0:z>-7.2&&z<=-5.2&&x>-3&&x<4?0:-.1)+(sn?Math.abs(s)*.03:0),z);g.rotation.y=yw;const am=st==="out"?.95:st==="in"?.6:0;L1.rotation.x=-s*am;L2.rotation.x=s*am;torso.rotation.x=sn?.22:st==="out"?.12:0;head.position.set(0,sn?1.34:1.38,sn?.26:.12*+(st==="out"));head.rotation.y=sn?Math.sin(now/420)*.55:0;
-  if(got||st==="grab"){A1.rotation.x=A2.rotation.x=-1.15}else if(st==="out"){A1.rotation.x=-2.7+s*.3;A2.rotation.x=-2.7-s*.3}else if(st!=="knob"){A1.rotation.x=sn?-1.15+s*.25:s*.5;A2.rotation.x=sn?-1.15-s*.25:-s*.5}[A1,A2].forEach(a=>{a.position.z=sn?.2:0});
+  if(got||st==="grab"){A1.rotation.x=A2.rotation.x=-1.15}else if(st==="out"){A1.rotation.x=-2.7+s*.3;A2.rotation.x=-2.7-s*.3}else if(st!=="knob"&&st!=="wire"){A1.rotation.x=sn?-1.15+s*.25:s*.5;A2.rotation.x=sn?-1.15-s*.25:-s*.5}[A1,A2].forEach(a=>{a.position.z=sn?.2:0});
   sack.position.z=sn?-.08:-.24;return((now/200|0)!==((now-dt*1000)/200|0))||sh}
  return{tick,reset,start,scare(t){if(st==="off"||st==="out")return;flee();toast(t,4600)},wins:IN.filter(q=>q.c).map(q=>q.c),get at(){return st==="off"?null:[x,1,z]},get face(){return yw},get st(){return st},get got(){return got}}}
 /* ===== you, the way the cameras see you ===== */

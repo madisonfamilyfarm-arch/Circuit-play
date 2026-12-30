@@ -137,7 +137,7 @@ function makeRocket(X,{grp,box,rod,put,pad,rk,chute}){
    /* close */const bx=x+V0-19,by=y+20;oc.fillStyle="#22262bdd";oc.beginPath();oc.arc(bx,by,14,0,7);oc.fill();oc.lineWidth=2.6;oc.strokeStyle="#fff";oc.beginPath();oc.moveTo(bx-5,by-5);oc.lineTo(bx+5,by+5);oc.moveTo(bx+5,by-5);oc.lineTo(bx-5,by+5);oc.stroke();oc.lineCap="butt"}
   const pill=(s,px,py,on,mid)=>{oc.font="600 12.5px system-ui,sans-serif";const m=oc.measureText(s).width+18;if(mid)px-=m/2;oc.fillStyle=on?"#ffc53d":"#22262bdd";oc.beginPath();oc.roundRect(px,py-13,m,26,8);oc.fill();oc.fillStyle=on?"#1b1d20":"#fff";oc.fillText(s,px+9,py+.5);return m};
   if(Math.floor(now/600)%2){oc.fillStyle="#ff3b30";oc.beginPath();oc.arc(x+15,y+20,5,0,7);oc.fill()}
-  const nm=f?f.zn||"Camera":feedOf()?"Rover":"Rocket camera";pill(nm,x+26,y+20,f&&f.man);
+  const nm=f?f.zn||"Camera":feedOf()?feedOf().zn||"Rover":"Rocket camera";pill(nm,x+26,y+20,f&&f.man);
   if(rs!=="pad")pill(big?"Tap to make it small":"Tap to make it big",x+V0/2,y+Hh-18,0,1);else if(f&&power(f)>.1&&W>=230)pill(f.man?(f.mv?"You are turning it":"Swipe here to turn it"):W<330?"Tap its name to turn it":"Drag to move. Tap its name to turn it",x+V0/2,y+Hh-18,0,1)}
  /* fingers on the picture: a corner makes it bigger or smaller, a swipe turns the camera */
  function grab(sx,sy){if(!R||rs!=="pad")return null;const[x,y,W,Hh]=R,V0=W*.72;if(sx<x-22||sx>x+W+22||sy<y-22||sy>y+Hh+22)return null;for(const[cx,cy,a,b]of[[x,y,-1,-1],[x+W,y,1,-1],[x,y+Hh,-1,1],[x+W,y+Hh,1,1]])if(Math.abs(sx-cx)<26&&Math.abs(sy-cy)<26&&!(b<0&&a<0&&sx>x+22&&sy>y+8))return{k:"size",a,b,x,y,W,Hh};if(sx<x||sx>x+W||sy<y||sy>y+Hh)return null;const st=steerable();return st&&st.man&&sx<x+V0&&sy>y+38?{k:"turn",f:st}:{k:"move",x,y,W}}

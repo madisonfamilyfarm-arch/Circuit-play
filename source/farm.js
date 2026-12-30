@@ -42,7 +42,7 @@ function zoneOf(p){const q=p.pos?[p.pos[0]+p.nrm[0]*.3,0,p.pos[2]+p.nrm[2]*.3]:p
  if(IN.length&&!yard(IN[0].k)){const o=near[0];return IN[0].e<1&&o&&o.d<1.2&&!room(o.k)?IN[0].n+" / "+o.n:IN[0].n}
  const[a,b]=near;if(a&&b&&a.d<9&&b.d<9&&b.d-a.d<Math.max(1,a.d*.4))return a.n+" / "+b.n;if(a&&a.d<3.5)return"By the "+a.n.toLowerCase();return IN.length?IN[0].n:a?"By the "+a.n.toLowerCase():"Yard"}
 /* every camera gets the name of its place. Two in one place get numbers */
-function camNames(L){const c={},n={};L.forEach(p=>{const z=p.chase?"Behind the burglar":p.type==="rover"?"Rover":zoneOf(p);p.zn=z;c[z]=(c[z]||0)+1});L.forEach(p=>{const z=p.zn;n[z]=(n[z]||0)+1;p.zn=c[z]>1?z+" "+n[z]:z});return L}
+function camNames(L){const c={},n={};L.forEach(p=>{const z=p.chase?p.zn||"Behind the burglar":p.type==="rover"?"Rover":zoneOf(p);p.zn=z;c[z]=(c[z]||0)+1});L.forEach(p=>{const z=p.zn;n[z]=(n[z]||0)+1;p.zn=c[z]>1?z+" "+n[z]:z});return L}
 function camSheet(){const L=camNames(parts.flatMap(p=>p.sub?p.sub:[p]).filter(p=>p.type==="camera"||p.type==="rover")),e=s=>s;
  modal(`<h2>My cameras</h2>${L.length?`<div class="cams">${L.map((p,i)=>`<button data-c="${i}"><b>${e(p.zn)}</b><span>${p.type==="rover"?(p.on||p.hand?"Driving":"Parked"):power(p)<=.1?"No power":p.see?"Sees a "+p.see[3].toLowerCase():"All quiet"}</span></button>`).join("")}<button data-c="r"><b>Rocket</b><span>The camera on its side</span></button></div>`:"<p>You have no cameras yet. Get one from the three dots, put it up, and give it a battery. Its name comes from where you put it.</p>"}<p><button id="cmx">Close</button></p>`);
  $("sheet").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{close_();const v=b.dataset.c;H3.TY.RK.watch(v==="r"?null:L[+v])});$("cmx").onclick=close_}
