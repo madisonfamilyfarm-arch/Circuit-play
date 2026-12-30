@@ -17,7 +17,7 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
  {const t=new B.DynamicTexture("dn",{width:256,height:64},sc,true),m=new B.StandardMaterial("dn",sc),g=t.getContext();g.fillStyle="#f3ead2";g.fillRect(0,0,256,64);g.fillStyle="#3a2716";g.font="bold 44px sans-serif";g.textAlign="center";g.fillText(N.toUpperCase(),128,48);t.update();m.diffuseTexture=t;m.emissiveColor=new B.Color3(.35,.35,.35);m.specularColor=B.Color3.Black();const p=B.MeshBuilder.CreatePlane("dn",{width:.5,height:.125},sc);p.material=m;p.parent=hs;p.position.set(0,.74,-.562);p.isPickable=false}
  /* his ball */
  const bl=make((b,s,q)=>s(0,0,0,.075,.075,.075,"leaf"));if(!M.tennis){M.P("tennis","#c8e03a",0,.8)}bl.getChildMeshes().forEach(m=>m.material=M.tennis);bl.setEnabled(false);let ball=null;
- let sel=null,path=null,pT=0,bk=0,seen=0,told=0,hap=0,sit=0,lie=0,spk=0,chase=0,stuck=0,ST={};
+ let sel=null,path=null,pT=0,bk=0,seen=0,told=0,hap=0,sit=0,lie=0,spk=0,chase=0,stuck=0,ST={},bug=null;
  const me=()=>[cam3.position.x,cam3.position.y,cam3.position.z],dist=(x,z)=>Math.hypot(c.x-x,c.z-z),R=()=>X.toys().RV;
  const bark=(n=1)=>{for(let i=0;i<n;i++){const q=[c.x,.6,c.z,2.4];pingAt(q,410,i*.26,.05,"sawtooth",.13);pingAt(q,250,i*.26+.04,.09,"sawtooth",.13);pingAt(q,150,i*.26+.05,.08,"square",.05)}spk=.5;
   /* a bark is loud, so clap switches near him hear it */
@@ -52,6 +52,7 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
     else{const a=c.g.rotation.y;bl.position.set(c.x+Math.sin(a)*.5,c.g.position.y+.62,c.z+Math.cos(a)*.5);if(go(m[0],m[2],dt,now,3.6,1.15)||up){ball=null;bl.setEnabled(false);sit=1;hap=4;like(.25);toast(told?"Good boy.":N+" brought it back. Good boy! Tap him to throw it again.",2600);told=1;sel=c;X.redraw()}else if(stuck){ball=null;bl.setEnabled(false)}}}
    else if(c.come>0){c.come-=dt;if(go(m[0],m[2],dt,now,4.4,1.5)){c.come=0;sit=1;hap=3;bark(1)}}
    else if(sel===c&&dm<4){c.v*=.8;turn(m[0],m[2],dt);sit=1}
+   else if((bug=X.parts().find(p=>p.type==="rover"&&(p.hand||p.man&&p.on)&&!floorOf(p.pos[0])&&dist(p.pos[0],p.pos[2])<(p===bug?11:6)))){/* what is that thing? Chase it! */hap=3;go(bug.pos[0]-Math.sin(bug.hd||0)*.9,bug.pos[2]-Math.cos(bug.hd||0)*.9,dt,now,3.4,.5);if(c.v<.2)turn(bug.pos[0],bug.pos[2],dt);if(now>bk){bk=now+1800+Math.random()*3500;bark(1)}}
    else if(c.fo&&!up){if(dm>2.3)go(m[0],m[2],dt,now,dm>5?5:dm>3.4?3:1.7,1.7);else{c.v*=.7;path=null;if(c.v<.1){sit=1;turn(m[0],m[2],dt)}}}
    else if(night){/* bed time */if(go(HOME[0],HOME[1]+.68,dt,now,1.4,.3)||c.bed){c.bed=1;c.v=0;c.x+=(HOME[0]-c.x)*Math.min(1,dt*2);c.z+=(HOME[1]+.4-c.z)*Math.min(1,dt*2);turn(HOME[0],HOME[1]+4,dt);lie=1}}
    else{/* sniff around the front yard */c.tk-=dt;if(c.tk<0){c.tk=5+Math.random()*9;c.wx=HOME[0]+(Math.random()-.6)*9;c.wz=HOME[1]+.4+Math.random()*5;c.nap=Math.random()<.3}if(c.wx!==undefined&&X.free3(c.wx,c.wz)&&!go(c.wx,c.wz,dt,now,0,.4)){}else{c.v*=.8;if(c.nap)lie=1;else c.gz=Math.sin(now/2600)>.1?1:0}}

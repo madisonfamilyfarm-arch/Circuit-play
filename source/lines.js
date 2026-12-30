@@ -1,3 +1,5 @@
+/* older iPhones have no rounded boxes on a canvas, so make them out of curves */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r=0){const[a,b,c,d]=Array.isArray(r)?r.length===1?[r[0],r[0],r[0],r[0]]:r.length===2?[r[0],r[1],r[0],r[1]]:[r[0],r[1],r[2],r[3]??r[1]]:[r,r,r,r];this.moveTo(x+a,y);this.lineTo(x+w-b,y);this.arcTo(x+w,y,x+w,y+b,b);this.lineTo(x+w,y+h-c);this.arcTo(x+w,y+h,x+w-c,y+h,c);this.lineTo(x+d,y+h);this.arcTo(x,y+h,x,y+h-d,d);this.lineTo(x,y+a);this.arcTo(x,y,x+a,y,a);this.closePath()};
 /* ===== lesson words (also used to record the voices) ===== */
 const PARTSAY={
  bigled:"A super LED. It is very bright, and it never pops.",
