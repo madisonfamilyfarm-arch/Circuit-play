@@ -56,6 +56,7 @@ const PARTSAY={
  wheel:"A water wheel turns moving water into electricity.",
  rod:"A lightning rod catches lightning in a storm. In real life, stay far away from lightning.",
  bigfan:"A big fan makes its own wind. Point it at a wind turbine, and the turbine makes electricity.",
+ megafan:"A giant fan. Slide it from big to enormous, and hold on to your hat.",
  bomb:"This is a pretend bomb, and it is full of glitter. Give it power and stand back.",
  wind:"A wind turbine makes electricity when the wind turns its blades.",
  crank:"Hold down the hand crank and you become the battery.",

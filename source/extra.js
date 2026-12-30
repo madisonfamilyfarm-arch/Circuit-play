@@ -9,7 +9,7 @@ function makeMore(X){const pos=p=>(p.host||p).pos,nrm=p=>(p.host||p).nrm,go=(a,b
    case"doorsw":p.on=!!w||(V3.dist(q,[5,1.4,5.1])<1.7?T.S.bdoor:T.S.door)>.6;break;
    case"clock":p.on=!!w||X.time()===(DAYS[p.nm]||"night");break;
    case"rx":p.on=!!w||send.has(p.nm||"1");break;
-   case"windsw":p.on=!!w||X.rain()&&X.outdoors(q)||ps.some(f=>(f.type==="bigfan"||f.type==="motor")&&power(f)>.2&&V3.dist(pos(f),q)<(f.type==="bigfan"?4:1.6));break;
+   case"windsw":p.on=!!w||X.rain()&&X.outdoors(q)||ps.some(f=>isFan(f)&&power(f)>.2&&V3.dist(pos(f),q)<(f.type==="megafan"?4+fanGeo(f.host||f).s*1.6:f.type==="bigfan"?4:1.6));break;
    case"animal":p.on=!!w||!!cn&&V3.dist(cn,q)<4||F.beasts.some(a=>Math.hypot(a[0]-q[0],a[1]-q[2])<4);break;
    case"carsw":p.on=!!w||Math.abs(F.S.cx-q[0])<7&&Math.abs(q[2]+17.9)<9;break;
    case"lucky":if((p.lt=(p.lt||0)+dt)>1.4){p.lt=0;const v=Math.random()<.5;p.lk=(p.lk||0)+1;p.on=v}if(w)p.on=true;break;

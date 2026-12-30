@@ -34,7 +34,7 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
   c.tail.rotation.x=-.2-.5*Math.min(1,hap);c.tail.rotation.y=Math.sin(now/(hap>.2?62:150))*(hap>.2?.75:c.pl>.5?0:.3);c.tail.rotation.z=0;if(spk>0){spk-=dt;c.head.rotation.x-=.35*Math.abs(Math.sin(now/75))}
   c.g.position.set(c.x,(R()?R().gy(c.x,c.z):-.1)+(c.jp>0?Math.sin(Math.min(1,c.jp/.45)*Math.PI)*.35:0),c.z);if(c.jp>0)c.jp-=dt}
  function like(n){const w=c.love;c.love=Math.min(10,c.love+n);hap=4;keep();if(w<5&&c.love>=5)toast(N+" trusts you now. If a burglar comes, he will chase him.",4200)}
- return{c,name:N,get ball(){return!!ball},get sel(){return sel},set sel(v){sel=v},get love(){return c.love},near:()=>dist(cam3.position.x,cam3.position.z),bark,
+ return{c,name:N,get at(){return[c.x,0,c.z]},get ball(){return!!ball},get sel(){return sel},set sel(v){sel=v},get love(){return c.love},near:()=>dist(cam3.position.x,cam3.position.z),bark,
   hit(o,d,t){const v=[c.x-o[0],.35-o[1],c.z-o[2]],k=V3.dot3(v,d);return c.g.isEnabled(false)&&!floorOf(o[0])&&k>0&&k<Math.min(t+.6,5.5)&&V3.len(V3.sub(v,d.map(e=>e*k)))<.5?c:null},
   come(){if(dist(cam3.position.x,cam3.position.z)<60&&!floorOf(cam3.position.x)){c.come=9;hap=3;return true}return false},
   act(k){const m=me();if(k==="d_pet"){like(.5);c.jp=0;sit=1;whine();toast(c.love>=5?N+" leans on you.":N+" likes that.",1900)}

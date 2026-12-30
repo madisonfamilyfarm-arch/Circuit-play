@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text()));
 const part1=fs.readFileSync('part1.html','utf8');const js=part1.slice(part1.indexOf('/* ===== parts ===== */'),part1.indexOf('/* ===== state ===== */'));
-fs.writeFileSync('spr_run.html',fs.readFileSync('spr.html','utf8').replace('/*SRC*/',()=>'const RED="#c8372d",GREEN="#22804a",BLUE="#1f5fbf";let run=null;'+js+fs.readFileSync('more3d.js','utf8')+'\n'+fs.readFileSync('parts3d.js','utf8')));
+fs.writeFileSync('spr_run.html',fs.readFileSync('spr.html','utf8').replace('/*SRC*/',()=>'const RED="#c8372d",GREEN="#22804a",BLUE="#1f5fbf";let run=null;'+js+fs.readFileSync('cover.js','utf8')+fs.readFileSync('more3d.js','utf8')+'\n'+fs.readFileSync('parts3d.js','utf8')));
 await p.goto('file://'+__dirname+'/spr_run.html');
 const out=await p.evaluate(async()=>{const B=BABYLON,e=new B.Engine(c,true,{preserveDrawingBuffer:true,alpha:true,premultipliedAlpha:false}),sc=new B.Scene(e);sc.clearColor=new B.Color4(0,0,0,0);
  sc.environmentTexture=roomLight(B,sc);sc.environmentIntensity=.9;sc.imageProcessingConfiguration.toneMappingEnabled=true;sc.imageProcessingConfiguration.toneMappingType=1;sc.imageProcessingConfiguration.exposure=1.15;

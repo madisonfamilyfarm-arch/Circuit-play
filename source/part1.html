@@ -243,6 +243,7 @@ const T={
  wheel:{n:"Water wheel",t:two("-","+"),info:"Makes electricity when the creek turns it. Mount it right beside the creek."},
  rod:{n:"Lightning rod",t:two("-","+"),only3:1,info:"Catches lightning. Put it outside, then make a storm, or wait for a bolt in the rain. It gives one giant jolt, so put a rechargeable battery or a big capacitor beside whatever you run from it, screw to screw, and it keeps going after the jolt."},
  bigfan:{n:"Big fan",t:two(),R:60,info:"Blows a strong wind. It turns by itself to face a wind turbine, and the turbine makes electricity from the wind."},
+ megafan:{n:"Giant fan",t:two(),R:60,only3:1,info:"Up to ten times as big as the big fan. Slide it to any size. Stand it on the ground and turn it, or hang it on a wall. It drives turbines, blows snow into drifts, and can even push you."},
  bomb:{n:"Glitter bomb",t:two(),R:60,only3:1,info:"A pretend cartoon bomb, full of glitter. Give it power and stand back. It fills itself up again."},
  traffic:{n:"Traffic light",t:[[-50,-24,"R"],[-50,0,"Y"],[-50,24,"G"],[50,0,"-"]],info:"Three lights in one: red, yellow and green. Cars on the road obey it."},
  counter:{n:"Counter",t:two(),R:900,info:"Adds one every time the power comes on. Good for counting visitors."},
@@ -312,12 +313,12 @@ const BR=p=>BV(p)===3?40:.5;
 /* small parts that pop when they get more than 40 volts */
 const POPS=["bulb","strings","sign","rgb","traffic","buzzer","bell","speaker","counter","camera","keys","mcu"];
 const SWT=["switch","button","detonator","light","motion","face","temp","cold","odd","water","keypad","smoke","timer","plate","clap","beam","knife","pull","estop","dial","doorsw","clock","rx","windsw","animal","carsw","lucky"];
-const LOADS=["tx","bigled","spot","lava","neon","strobe","lantern","beacon","lasers","candle","chand","horn","drum","chime","firebell","radio","cuckoo","wave","flag","ferris","drone","robot","launch","popcorn","fountain","toaster","icer","aircon","balloon","panel","bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","bubbles","feeder","traffic","counter"];
+const LOADS=["tx","bigled","spot","lava","neon","strobe","lantern","beacon","lasers","candle","chand","horn","drum","chime","firebell","radio","cuckoo","wave","flag","ferris","drone","robot","launch","popcorn","fountain","toaster","icer","aircon","balloon","panel","bulb","led","rgb","motor","buzzer","bell","speaker","heater","pump","servo","lock","siren","flood","sprinkler","strings","sign","disco","fogger","fog","confetti","snow","firework","bomb","bigfan","megafan","bubbles","feeder","traffic","counter"];
 
 /* ===== state ===== */
 let parts=[],wires=[],nid=1,level=null,sel=null,pend=null,view="board",soundOn=true;
 let done={};try{done=JSON.parse(localStorage.getItem("sc-done")||"{}")}catch(e){}
-function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:type==="estop",val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:type==="tc"?5:type==="dial"?10:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
+function mk(type,x,y,extra){const o=Object.assign({id:nid++,type,x,y,on:type==="estop",val:type==="resistor"?330:type==="pot"?100:type==="keypad"?1234:type==="timer"?1:type==="tc"?5:type==="dial"||type==="megafan"?10:0,born:performance.now(),dead:false,I:0,V:0,q:0,ang:0},extra||{});if(T[type].box)fillBox(o);return o}
 
 /* ===== solver (node voltages) ===== */
 function solve(ps,ws,dt,run){

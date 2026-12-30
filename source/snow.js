@@ -19,4 +19,5 @@ function makeSnow(X){const{B,sc,M}=X,boxes=new Map();let pool=null,fr=[],hot=[];
    for(let k=0;k<3;k++)p[k]+=v[k]*dt;
    if(p[0]<b[0]+.05){p[0]=b[0]+.05;v[0]=Math.abs(v[0])*.4}if(p[0]>b[2]-.05){p[0]=b[2]-.05;v[0]=-Math.abs(v[0])*.4}if(p[2]<b[1]+.05){p[2]=b[1]+.05;v[2]=Math.abs(v[2])*.4}if(p[2]>b[3]-.05){p[2]=b[3]-.05;v[2]=-Math.abs(v[2])*.4}if(p[1]>2.6){p[1]=2.6;v[1]=-.2}
    if(v[1]<=0){let g=this.top(b,p[0],p[2]);if(p[1]<g-.22)g=b.f;if(p[1]<=g+.012){p[1]=g+.012+h2*.012;if(W<=.2){v[0]=v[1]=v[2]=0;d.rest=true}else v[1]=.6}}},
+  wet(q,e){water({p:q,bx:e?this.box(q,()=>e):null})},
   get pool(){return pool||[]}}}

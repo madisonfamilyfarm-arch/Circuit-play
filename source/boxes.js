@@ -45,7 +45,7 @@ function makerSheet(){const[ps,ws]=flat(parts,wires);if(ps.length<2){modal('<h2>
 function saveBoxes(){try{localStorage.setItem("sc-boxes",JSON.stringify(BOXES))}catch(e){toast("This device would not save the part for next time.")}}
 const back2=()=>H3||H3away;
 /* list of parts for the trays: yours first */
-const FRONT=["battery","solar","switch","mcu","rover","panel","wind","bigfan","recharge","wheel","rod","camera","keypad","keys","smoke","fogger","fog","confetti","snow","siren","flood","strings","sprinkler","feeder","firework","bomb","disco","bubbles","traffic","sign","timer","plate","clap","crank","counter"];
+const FRONT=["battery","solar","switch","mcu","rover","panel","wind","bigfan","megafan","recharge","wheel","rod","camera","keypad","keys","smoke","fogger","fog","confetti","snow","siren","flood","strings","sprinkler","feeder","firework","bomb","disco","bubbles","traffic","sign","timer","plate","clap","crank","counter"];
 const trayKeys=()=>[...BOXES.map(b=>"box"+b.id).reverse(),...FRONT,...Object.keys(T).filter(k=>!T[k].box&&!FRONT.includes(k))];
 /* ---- pen for sketching on the whiteboard ---- */
 let notes=[],penOn=false,penCol="#1f5fbf",stroke=null;try{notes=JSON.parse(localStorage.getItem("sc-notes")||"[]")}catch(e){}
