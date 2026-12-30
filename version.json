@@ -1,1 +1,1 @@
-{"v": "ea51e517c4", "n": "Fix a broken circuit has more kinds of circuits, and two new things that can be wrong."}
+{"v": "36c6945e4c", "n": "Smoother: the game gets rooms ready in the background, so walking to a new place does not hitch."}
