@@ -131,7 +131,7 @@ body.gd #walk[style*="block"]~#toast{top:calc(46px + env(safe-area-inset-top))}#
   <canvas id="house" class="full" style="display:none"></canvas>
   <div id="code"></div>
   <button id="bWalk">Build in the 3D house</button>
-  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button><button id="fullB" style="display:none">Full screen</button></div><div id="penbar"></div>
+  <div id="boardtools"><button id="bBack" class="on" style="display:none">Back to the house</button><button id="bBuild" class="on">Build in 3D</button><button id="bMake">Make a part</button><button id="bPen">Pen</button><button id="bCopy">Copy my work</button><button id="fullB" style="display:none">Full screen</button></div><div id="penbar"></div>
   <div id="info"></div>
   
  </div>
@@ -243,7 +243,7 @@ const T={
  wheel:{n:"Water wheel",t:two("-","+"),info:"Makes electricity when the creek turns it. Mount it right beside the creek."},
  rod:{n:"Lightning rod",t:two("-","+"),only3:1,info:"Catches lightning. Put it outside, then make a storm, or wait for a bolt in the rain. It gives one giant jolt, so put a rechargeable battery or a big capacitor beside whatever you run from it, screw to screw, and it keeps going after the jolt."},
  bigfan:{n:"Big fan",t:two(),R:60,info:"Blows a strong wind. It turns by itself to face a wind turbine, and the turbine makes electricity from the wind."},
- megafan:{n:"Giant fan",t:two(),R:60,only3:1,info:"Up to ten times as big as the big fan. Slide it to any size. Stand it on the ground and turn it, or hang it on a wall. It drives turbines, blows snow into drifts, and can even push you."},
+ megafan:{n:"Giant fan",t:two(),R:60,info:"Up to ten times as big as the big fan. Slide it to any size. Stand it on the ground and turn it, or hang it on a wall. It drives turbines, blows snow into drifts, and can even push you."},
  bomb:{n:"Glitter bomb",t:two(),R:60,only3:1,info:"A pretend cartoon bomb, full of glitter. Give it power and stand back. It fills itself up again."},
  traffic:{n:"Traffic light",t:[[-50,-24,"R"],[-50,0,"Y"],[-50,24,"G"],[50,0,"-"]],info:"Three lights in one: red, yellow and green. Cars on the road obey it."},
  counter:{n:"Counter",t:two(),R:900,info:"Adds one every time the power comes on. Good for counting visitors."},

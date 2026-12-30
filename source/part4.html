@@ -160,7 +160,7 @@ function drawCode(){const e=$("code"),L=chips(),m=curChip(),P=m?progOf(m):prog,r
  e.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{audio();const k=btn.dataset.add,D=OPD[k],b={op:k};D[3].forEach((v,q)=>b["abc"[q]]=v);if(CLANG!=="blk"&&k!=="end"){const X=$("ctx"),js=CLANG==="js",v=X.value,at=v.indexOf("\n",X.selectionStart),p=at<0?v.length:at,ln=v.slice(0,p).split("\n").pop(),ind=/^ */.exec(ln)[0].length+(/[:{]\s*$/.test(ln)?4:0),T2=k==="else"?(js?"} else {":"else:"):codeText(opens(k)?[b,{op:"end"}]:[b],js).trimEnd().split("\n").slice(1,js?-1:undefined).map(l=>l.slice(4)).join("\n")+(opens(k)&&!js?"\n    pass":"");X.focus();X.setSelectionRange(p,p);X.setRangeText("\n"+T2.split("\n").map(l=>" ".repeat(ind)+l).join("\n"),p,p,"end");X.oninput();return}const at=cur<0?P.length:cur+1,add=opens(k)?[b,{op:"end"}]:[b];P.splice(at,0,...add);cur=cur<0?(add.length>1?P.length-2:-1):at;changed()});
 }
 function changed(){run=newRun();const cc=curChip();if(cc&&cc.run)cc.run=newRun();drawCode();save()}
-function save(){try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot,prog,nm})=>({id,type,x,y,val,on,rot,prog,nm})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
+function save(){if(window.ghMoving)return;try{if(!H3&&!les&&!level&&level!==0)localStorage.setItem("sc-free",JSON.stringify({parts:parts.map(({id,type,x,y,val,on,rot,prog,nm})=>({id,type,x,y,val,on,rot,prog,nm})),wires:wires.map(({a,b,col})=>({a,b,col})),prog}))}catch(e){}}
 
 /* jobs */
 function load(i){
