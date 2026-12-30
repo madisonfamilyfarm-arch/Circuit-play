@@ -5,6 +5,9 @@ try{voice=localStorage.getItem("sc-voice")||"man";muted=localStorage.getItem("sc
 if(!VOICES[voice])voice="man";
 function getPack(v){if(window.VOICEDATA&&window.VOICEDATA[v])return Promise.resolve(window.VOICEDATA[v]);
  return packs[v]||(packs[v]=fetch("voice-"+v+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete packs[v];return {}}))}
+/* other big files: people and map pieces. They are inside the single-file version, and fetched the first time anywhere else */
+const PACKS={},FILES1={};function getFile(n){if(window.FILEDATA&&window.FILEDATA[n])return Promise.resolve(FILES1[n]=window.FILEDATA[n]);return PACKS[n]||(PACKS[n]=fetch(n+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>FILES1[n]=d).catch(e=>{delete PACKS[n];throw e}))}
+async function unGlb(b64,n){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()],n+".glb")}
 const player=new Audio();
 function hush(){player.onended=null;player.pause()}
 /* say a line; done() runs when it ends, or after reading time if there is no sound */

@@ -25,7 +25,7 @@ const SURF={
  hay(x,y){const a=nz(200,7)[y*512+((x>>3)+y*3)%512],b=nz(200,8)[((y+(x>>1))%512)*512+x],c=nz(16,2)[y*512+x];const k=.55+.4*a+.3*b*a+.15*(c-.5);return[255*k,235*k,190*k,a,0]},
  path(x,y){const a=nz(128)[y*512+x],b=nz(32)[y*512+x];const k=.75+.3*a+.15*(b-.5);return[176*k,170*k,160*k,a,0]}
 };
-function makeMats(B,sc,simple){
+function makeMats(B,sc,simple,skin,tex){
  const M={},tx={};
  function surf(name,bump){if(tx[name])return tx[name];const n=512,mk=()=>{const c=document.createElement("canvas");c.width=c.height=n;return c},ca=mk(),cb=mk(),a=ca.getContext("2d"),b=cb.getContext("2d"),ia=a.createImageData(n,n),ib=b.createImageData(n,n),h=new Float32Array(n*n),f=SURF[name];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=f(x,n-1-y),i=(y*n+x);ia.data.set([p[0],p[1],p[2],255],i*4);h[i]=p[3]}
@@ -34,7 +34,8 @@ function makeMats(B,sc,simple){
   const T2=(c,g)=>{const t=new B.DynamicTexture(name+g,c,sc,true);t.update(true);t.anisotropicFilteringLevel=8;return t};
   return tx[name]={a:T2(ca,"a"),b:T2(cb,"b")}}
  const lin=h=>B.Color3.FromHexString(h).toLinearSpace();
- function P(k,hex,me,ro,o={}){let m;Object.defineProperty(M,k,{configurable:true,enumerable:true,get(){if(m)return m;m=new B.PBRMaterial(k,sc);m.albedoColor=lin(hex);m.metallic=me;m.roughness=ro;m.maxSimultaneousLights=6;
+ function P(k,hex,me,ro,o={}){let m;Object.defineProperty(M,k,{configurable:true,enumerable:true,get(){if(m)return m;const z=skin&&skin[k];if(z){hex=z.hex;ro=z.ro;me=z.me||0;o={em:z.em,two:z.two||o.two};}m=new B.PBRMaterial(k,sc);m.albedoColor=lin(hex);m.metallic=me;m.roughness=ro;m.maxSimultaneousLights=6;
+  if(z&&z.t&&tex){const T2=n=>{const q=new B.Texture(tex[n],sc,false,true);q.uScale=q.vScale=1/z.s;q.anisotropicFilteringLevel=8;return q};m.albedoTexture=T2(z.t);if(tex[z.t+"_n"])m.bumpTexture=T2(z.t+"_n")}
   if(o.t){const s=surf(o.t,o.b||2);const w=(t)=>{const c=t.clone();c.uScale=c.vScale=1/(o.s||1);return c};const a=o.s===1?s.a:new B.DynamicTexture(k+"a",s.a.getContext().canvas,sc,true),b=o.s===1?s.b:new B.DynamicTexture(k+"b",s.b.getContext().canvas,sc,true);if(o.s!==1){a.update(true);b.update(true);a.anisotropicFilteringLevel=b.anisotropicFilteringLevel=8}
    a.uScale=a.vScale=b.uScale=b.vScale=1/(o.s||1);a.wrapU=a.wrapV=b.wrapU=b.wrapV=1;m.albedoTexture=a;m.bumpTexture=b}
   if(o.al){m.alpha=o.al;m.backFaceCulling=o.two?false:true}if(o.two)m.backFaceCulling=false;

@@ -4,7 +4,7 @@ const MOVES={p:["Punch_Right","Punch right","Hits what is in front of you. The b
  r:["Roll","Roll","Rolls forward, fast and low. Roll into the burglar and he runs.",.75,"hit"],t:["Punch_Right","Throw tomato","Splat. It works on the burglar, on switches and on doors.",.8,"hit"],
  y:["Cheer","Yell","Yell HEY! The burglar runs, and the chickens do too.",1.2,"say"],c:["Clap","Clap","Clap switches near you flip.",2,"say"],u:["Wave","Whistle","Calls the dog, the horses, the rovers and the chickens.",1.4,"say"],
  v:["Wave","Wave","Be polite. The burglar might even wave back.",2.4,"fun"],g:["Cheer","Cheer","Hooray!",2.4,"fun"],b:["Dance","Dance","Nobody can watch it without dancing too. Not even the burglar.",6,"fun"],x:["Sit_Ground_Idle","Sit down","Sits on the ground until you walk.",1e9,"fun"],z:["Death","Flop over","Plays dead until you walk.",1e9,"fun"]},
- OTHERK={w:["Walk forward","go"],a:["Walk left","go"],s:["Walk backward","go"],d:["Walk right","go"],e:["Use whatever you are looking at","use"],h:["Hide or show the wires","use"],f:["Flashlight on or off","use"],n:["Next time of day: day, evening, night","use"],m:["Sound on or off","use"],q:["Turn the rover's camera left while you drive it","use"],l:["Rover lights while you drive it","use"]," ":["Jump","go"],shift:["Run while you hold it","go"],"/":["Open this key list","use"]};
+ OTHERK={w:["Walk forward","go"],a:["Walk left","go"],s:["Walk backward","go"],d:["Walk right","go"],e:["Use whatever you are looking at","use"],h:["Hide or show the wires","use"],f:["Flashlight on or off","use"],n:["Next time of day: day, evening, night","use"],m:["Sound on or off","use"],q:["Turn the rover's camera left while you drive it","use"],l:["Rover lights while you drive it","use"]," ":["Jump","go"],shift:["Run while you hold it","go"],i:["Change the view: your eyes, behind you, and more","use"],"/":["Open this key list","use"]};
 function makeMoves(X){const{B,sc,M,cam3}=X;let roll=0,low=0,cool=0,sw=null,ball=null,toms=[],hey=0;
  const fwd=()=>[Math.sin(X.yaw()),0,Math.cos(X.yaw())],me=()=>[cam3.position.x,cam3.position.y,cam3.position.z],BU=()=>X.farm().BU,rnd=a=>a[Math.random()*a.length|0];
  /* your own fists, sleeves and boots, that only you see */
@@ -40,7 +40,7 @@ function makeMoves(X){const{B,sc,M,cam3}=X;let roll=0,low=0,cool=0,sw=null,ball=
   return true}
  return{go,get roll(){return roll>0},get low(){return low},stand(){low=0},ball,
   /* 0 to 1: how far down your eyes are */
-  eye:()=>roll>0?.95*Math.sin(Math.min(1,(.7-roll)/.7)*Math.PI):low===2?1.32:low===1?.85:0,tilt:()=>low===2?.9:0,
+  eye:()=>roll>0?.95*Math.sin(Math.min(1,(.7-roll)/.7)*Math.PI):low===2?1.32:low===1?.85:0,tilt:()=>0,/* the view always stays level */
   tick(dt,now,moving){if(moving&&low)low=0;if(roll>0){roll-=dt;if(!this.rh&&smack("roll",1.2))this.rh=1}else this.rh=0;
    if(sw){sw.t+=dt;const u=sw.t/sw.T,g=hands[sw.k];if(u>=1){g.setEnabled(false);sw=null}else{const e=u<.4?u/.4:1-(u-.4)/.6,s=e*e*(3-2*e),q=sw.q;if(sw.k[0]==="p"){g.position.set(q*(.3-.21*s),-.3+.21*s,.2+.46*s);g.rotation.set(-.12*s,-q*(.12+.2*s),q*.5*s)}else{g.position.set(q*(.2-.1*s),-.85+.55*s,.35+.6*s);g.rotation.set(-.15-.35*s,-q*.08,0)}}}
    /* the ball: it rolls, bounces off walls, and knocks the burglar over */
