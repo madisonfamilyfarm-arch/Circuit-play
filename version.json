@@ -1,1 +1,1 @@
-{"v": "c508ec7ce9", "n": "New: Fix a broken circuit, under Jobs. Something is secretly wrong, and you find it. Drive the rover over and it can check the wiring."}
+{"v": "7253fa51ac", "n": "Runs smoother with a lot of parts, because it skips whatever is hidden behind walls."}
