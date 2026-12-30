@@ -1,5 +1,5 @@
 /* ===== ready-made setups: whole circuits that go into your own house, on empty bits of wall ===== */
-const SETR={rod:.2,capacitor:.2,bigfan:.33,motor:.2,siren:.2,battery:.18,smoke:.2,heater:.21,fogger:.21,switch:.17,mcu:.4,keypad:.17,lock:.17,motion:.17,timer:.17,bomb:.24,tc:.22,bulb:.2,resistor:.18,led:.18,fuse:.18,diode:.18};
+const SETR={rod:.2,capacitor:.2,bigfan:.33,motor:.2,siren:.2,battery:.18,smoke:.2,heater:.21,fogger:.21,switch:.17,mcu:.4,keypad:.17,lock:.17,motion:.17,timer:.17,bomb:.24,tc:.22,bulb:.2,resistor:.18,led:.18,fuse:.18,diode:.18,neon:.24,lava:.22,lantern:.22};
 function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxes}=H;let PAD=0;
  const inner=k=>{const[x0,z0,x1,z1]=boxes(k);return[[x0,x1,"x",z0,[0,0,1]],[x0,x1,"x",z1,[0,0,-1]],[z0,z1,"z",x0,[1,0,0]],[z0,z1,"z",x1,[-1,0,0]]]};
  const at=(w,u,y)=>w[2]==="x"?[u,y,w[3]]:[w[3],y,u];

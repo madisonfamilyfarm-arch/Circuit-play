@@ -7,7 +7,9 @@ function makePuzzle(X){
   {n:"LED",v:"will not light up",L:["battery","resistor","led"],W:[[0,1,1,0],[1,1,2,0],[2,1,0,0]],R:[2]},
   {n:"light with a fuse",v:"will not light up",L:["battery","fuse","switch","bulb"],W:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,0]],R:[3]},
   {n:"light with a diode",v:"will not light up",L:["battery","diode","bulb"],W:[[0,1,1,0],[1,1,2,0],[2,1,0,0]],R:[2]},
-  {n:"light and fan",v:"will not both run",L:["battery","switch","bulb","motor"],W:[[0,1,1,0],[1,1,2,0],[2,1,0,0],[1,1,3,0],[3,1,0,0]],R:[2,3]}];
+  {n:"light and fan",v:"will not both run",L:["battery","switch","bulb","motor"],W:[[0,1,1,0],[1,1,2,0],[2,1,0,0],[1,1,3,0],[3,1,0,0]],R:[2,3]},
+  {n:"heater with a fuse",v:"will not get warm",L:["battery","fuse","switch","heater"],W:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,0]],R:[3]},
+  {n:"set of three lights",v:"will not all light up",L:["battery","switch","bulb","bulb","bulb"],W:[[0,1,1,0],[1,1,2,0],[2,1,0,0],[2,0,3,0],[3,1,2,1],[3,0,4,0],[4,1,3,1]],R:[2,3,4]}];
  const R=n=>Math.random()*n|0,low=k=>k==="battery"?"battery":k==="led"?"LED":T[k].n.toLowerCase();
  /* one way to break it: x changes a part, w changes the wires, s is what was wrong */
  const BREAK={off:c=>{const i=c.L.map((t,i)=>t==="switch"?i:-1).filter(i=>i>0);if(!i.length)return null;const k=i[R(i.length)];return{x:[k,{on:false}],s:i.length>1?"one of the switches was off":"the switch was off"}},
@@ -15,12 +17,12 @@ function makePuzzle(X){
   same:c=>{const i=c.W.findIndex(w=>w[2]===0&&w[3]===0);return{w:W=>{if(W[i])W[i]=[W[i][0],W[i][1],0,1]},s:"the wire back to the battery was on + instead of -",i}},
   offed:c=>{const k=c.R[R(c.R.length)];return{x:[k,{off:1}],s:`the ${low(c.L[k])} was switched off on its own panel`}},
   back:c=>{const k=c.L.findIndex(t=>t==="led"||t==="diode");if(k<0)return null;return{w:W=>W.forEach((w,i)=>{if(w)W[i]=[w[0],w[0]===k?1-w[1]:w[1],w[2],w[2]===k?1-w[3]:w[3]]}),s:`the ${low(c.L[k])} was in backwards`}},
-  dead:c=>{const L=c.L.map((t,i)=>["bulb","fuse","motor"].includes(t)?i:-1).filter(i=>i>0);if(!L.length)return null;const k=L[R(L.length)];return{x:[k,{dead:true}],s:c.L[k]==="fuse"?"the fuse was blown":`the ${low(c.L[k])} was broken`}},
+  dead:c=>{const L=c.L.map((t,i)=>["fuse",...c.R.map(k=>c.L[k])].includes(t)?i:-1).filter(i=>i>0);if(!L.length)return null;const k=L[R(L.length)];return{x:[k,{dead:true}],s:c.L[k]==="fuse"?"the fuse was blown":`the ${low(c.L[k])} was broken`}},
   big:c=>{const k=c.L.indexOf("resistor");return k<0?null:{x:[k,{val:4700}],s:"the resistor was so big that almost no power got through"}}};
  let P=null,box=null,said="",okT=0,n=0,busy=0,last="";try{n=+localStorage.getItem("sc-fix")||0}catch(e){}
  const names=k=>X.room(k),up=()=>P&&P.m.filter(p=>X.parts().includes(p));
  async function start(again=0){if(busy)return;busy=1;if(P)down();const kinds=n<2?["off","miss"]:n<4?["off","miss","same","offed"]:Object.keys(BREAK),count=n>=9?2:1;
-  let c,F;for(let t=0;t<60;t++){c=C[n<2?0:R(n<4?3:C.length)];F=[];const K=kinds.slice();while(F.length<count&&K.length){const k=K.splice(R(K.length),1)[0],f=BREAK[k](c);if(f&&!(f.i!==undefined&&F.some(g=>g.i===f.i))&&!(f.x&&F.some(g=>g.x&&g.x[0]===f.x[0]))){f.k=k;F.push(f)}}if(F.length===count&&F[0].k+c.n!==last)break}
+  let c,F;const LM=["bulb","bulb","neon","lava","lantern"];for(let t=0;t<60;t++){c=C[n<2?0:R(n<4?3:C.length)];if(n>2)c={...c,L:c.L.map(t=>t==="bulb"?LM[R(LM.length)]:t)};F=[];const K=kinds.slice();while(F.length<count&&K.length){const k=K.splice(R(K.length),1)[0],f=BREAK[k](c);if(f&&!(f.i!==undefined&&F.some(g=>g.i===f.i))&&!(f.x&&F.some(g=>g.x&&g.x[0]===f.x[0]))){f.k=k;F.push(f)}}if(F.length===count&&F[0].k+c.n!==last)break}
   last=F[0].k+c.n;const W=c.W.slice(),ex=c.L.map(t=>({pz:1,...(t==="switch"?{on:true}:{})}));F.forEach(f=>{if(f.x)Object.assign(ex[f.x[0]],f.x[1]);if(f.w)f.w(W)});
   const f=X.floor(),K=X.rooms().filter(k=>X.floorOf(k)===f).sort(()=>Math.random()-.5);let m=null,k=0;for(k of K){m=await X.build(c.L,k,ex,W.filter(Boolean));if(m)break}busy=0;
   if(!m){toast("There is not enough empty wall on this floor. Take something down first, or walk to another floor.",6000);return}
