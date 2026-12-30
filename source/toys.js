@@ -51,7 +51,7 @@ function makeToys(X){
  /* ---- water drops, used for every spray ---- */
  const dropM=B.MeshBuilder.CreateSphere("dr",{diameter:.045,segments:5},sc);dropM.material=M.drop;dropM.isPickable=false;const drops=[];const dbuf=new Float32Array(16*460);dropM.thinInstanceSetBuffer("matrix",dbuf,16,false);dropM.alwaysSelectAsActiveMesh=true;
  const spray=(x,y,z,vx,vy,vz,g=6)=>{if(drops.length<460)drops.push([x,y,z,vx,vy,vz,g])};
- function drawDrops(dt){for(let i=drops.length-1;i>=0;i--){const d=drops[i];d[4]-=d[6]*dt;d[0]+=d[3]*dt;d[1]+=d[4]*dt;d[2]+=d[5]*dt;if(d[1]<-.12)drops.splice(i,1)}dropM.setEnabled(drops.length>0);dbuf.fill(0);drops.forEach((d,i)=>{const o=i*16;dbuf[o]=dbuf[o+5]=dbuf[o+10]=1;dbuf[o+12]=d[0];dbuf[o+13]=d[1];dbuf[o+14]=d[2];dbuf[o+15]=1});dropM.thinInstanceBufferUpdated("matrix")}
+ function drawDrops(dt){for(let i=drops.length-1;i>=0;i--){const d=drops[i];d[4]-=d[6]*dt;d[0]+=d[3]*dt;d[1]+=d[4]*dt;d[2]+=d[5]*dt;if(d[1]<-.12)drops.splice(i,1)}dropM.setEnabled(drops.length>0);dbuf.fill(0);drops.forEach((d,i)=>{const o=i*16;dbuf[o]=dbuf[o+5]=dbuf[o+10]=1;const q=X.RP(d);dbuf[o+12]=q[0];dbuf[o+13]=q[1];dbuf[o+14]=q[2];dbuf[o+15]=1});dropM.thinInstanceBufferUpdated("matrix")}
  /* ---- a hose for every running pump ---- */
  /* one end drinks from the nearest water, the other end empties into the pond */
  const hoses=new Map(),mem=new Map(),PC=[2.6,9.6],HG=.3;let hg=null;

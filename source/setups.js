@@ -13,7 +13,7 @@ function makeSetups(H){const{cast,solids,place,remove,routeTo,putWire,pinOf,boxe
  const rest=()=>new Promise(r=>setTimeout(r,30));
  return{
   /* every room gets its own battery, smoke detector, siren, big fans and one small fan */
-  async smoke(rooms){let done=0,skip=0,miss=[];for(const k of rooms){const nm=["Living room","Kitchen","Bedroom","Workshop","Game room","Music room","Laundry","Bunk room","Upstairs hall","Blue bedroom","Bathroom","Green bedroom","Upstairs workshop","Big bedroom","Top landing","Trophy room","Vault"][k],tag=nm+" smoke";if(leaves(parts).some(p=>p.lb===tag)){skip++;continue}
+  async smoke(rooms){let done=0,skip=0,miss=[];for(const k of rooms){const nm=["Living room","Kitchen","Bedroom","Workshop","Game room","Music room","Laundry","Bunk room","Upstairs hall","Blue bedroom","Bathroom","Green bedroom","Upstairs workshop","Big bedroom","Top landing","Trophy room","Vault","Stair landing","Control room"][k],tag=nm+" smoke";if(leaves(parts).some(p=>p.lb===tag)){skip++;continue}
     const L=["battery","smoke","siren","bigfan","bigfan",...(k===0||k===15?["bigfan"]:[]),"motor"],P=plan(L,inner(k));if(!P){miss.push(nm.toLowerCase());continue}
     const m=P.map(q=>place(q.type,q.pos,q.nrm,q.type==="battery"?{val:1000}:q.type==="smoke"?{lb:tag}:{}));wire(m[0],1,m[1],0,0);for(let i=2;i<m.length;i++){wire(i===2?m[1]:m[i-1],i===2?1:0,m[i],0,0);wire(i===2?m[0]:m[i-1],i===2?0:1,m[i],1,1)}
     done++;await rest()}return{done,skip,miss}},

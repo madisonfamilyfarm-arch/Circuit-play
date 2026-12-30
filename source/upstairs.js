@@ -1,19 +1,31 @@
 /* ===== upstairs: the second floor and the top floor. In the game they sit off to the side, like the basement does ===== */
 const U1=106,U2=136,floorOf=x=>x<69?0:x<90?-1:x<121?1:2;
-/* ways up and down: where you step in (x0,x1,z0,z1), where you come out (x,z,which way you look), and if it goes down */
-const STAIRS=[[[-5.9,-4.7,3.72,5],[71.7,-4.15,.95],1],[[70,71.4,-6,-4.56],[-5.3,2.9,3.14],0],
- [[-2.22,-1.4,4,5],[U1-4.1,0,1.57],0],[[U1-6,U1-4.82,-.83,.83],[-2.95,4.3,3.3],1],
- [[U1+4.82,U1+6,-.83,.83],[U2+4.05,0,-1.3],0],[[U2+4.82,U2+6,-.83,.83],[U1+4.1,0,-1.57],1]];
+/* where each floor really is, compared to where the game keeps it */
+const FOFF={"-1":[-81.2,-2.8,-1],1:[-U1,2.8,0],2:[-U2,5.6,0]},offOf=f=>FOFF[f]||[0,0,0];
+/* one stairwell, straight up through the house: it starts at SX0 on every floor and comes out at SX1 on the next one. You change floors halfway, where nobody can tell */
+const SX0=-2.3,SX1=1.2,SZ0=3.99,SZ1=5,SXM=(SX0+SX1)/2,SRISE=2.8,HOLE=[-1.4,SZ0,SX1,SZ1],holeAt=f=>{const o=offOf(f);return[HOLE[0]-o[0],HOLE[1]-o[2],HOLE[2]-o[0],HOLE[3]-o[2]]};
+/* how high above (or below) the floor you are standing: only on the stairs is it not 0 */
+function stairH(x,z){const f=floorOf(x),o=offOf(f),a=x+o[0],b=z+o[2];if(b<SZ0||b>SZ1||a<SX0||a>SX1)return 0;const h=(a-SX0)/(SX1-SX0)*SRISE;return a<SXM?(f<2?h:0):(f>-1?h-SRISE:0)}
+/* past the middle: which floor you belong to now */
+function stairSwap(x,z,was){const f=floorOf(x),o=offOf(f),a=x+o[0],b=z+o[2],a0=was+o[0];if(b<SZ0||b>SZ1||a<SX0||a>SX1)return 0;if(a0<SXM&&a>=SXM&&f<2)return 1;if(a0>=SXM&&a<SXM&&f>-1)return-1;return 0}
+/* cut a hole out of a rectangle */
+const cutRect=([a,b,c,d],H)=>{if(!H)return[[a,b,c,d]];const[x0,z0,x1,z1]=[Math.max(a,H[0]),Math.max(b,H[1]),Math.min(c,H[2]),Math.min(d,H[3])];if(x1<=x0||z1<=z0)return[[a,b,c,d]];return[[a,b,c,z0],[a,z1,c,d],[a,z0,x0,z1],[x1,z0,c,z1]].filter(r=>r[2]-r[0]>.005&&r[3]-r[1]>.005)};
 /* the crown the burglar finds out about: where it stands, and his way there from the living room */
-const CROWN={at:[U2-2.6,0],way:[[-1.75,-.9],[-2.12,-.3],[-2.12,.6],[-3,1.5],[-2.95,4.45],[-2.1,4.45],[U1-4.4,0],[U1+4.9,0],[U2+4.2,0],[U2+3.2,1.95],[U2+1,1.95],[U2-1.4,1],[U2-2.05,.12]]};
-/* a flight of stairs along x. It starts at xe and runs toward s (1 or -1). Going down you see the first steps drop into the dark */
-function flight(h,xe,s,z0,z1,up,wallM){const{bx,solid}=h,X=(a,b)=>[Math.min(xe+s*a,xe+s*b),Math.max(xe+s*a,xe+s*b)],b3=(a,b,y0,y1,q0,q1,m,r)=>{const[x0,x1]=X(a,b);bx([x0,y0,q0,x1,y1,q1],m,r)},L=1.3;
- b3(0,.1,2.12,2.7,z0,z1,wallM);b3(-.03,.03,2.05,2.16,z0+.02,z1-.02,"trim",.006);for(const z of[z0+.02,z1-.1])b3(-.03,.03,0,2.12,z,z+.08,"trim",.006);
- if(up){for(let i=0;i<8;i++)b3(.1+i*.15,.27+i*.15,i*.2,.2+i*.2,z0,z1,"walnut",.008);for(let i=0;i<8;i++){b3(.094+i*.15,.1+i*.15,i*.2,.165+i*.2,z0+.02,z1-.02,"cream");b3(.075+i*.15,.27+i*.15,.17+i*.2,.203+i*.2,z0,z1,"walnut",.006)}b3(.1,L,2.62,2.7,z0,z1,wallM);b3(L-.03,L,1.4,2.7,z0,z1,"iron");for(const z of[z0+.03,z1-.06])for(let i=0;i<7;i++)b3(.14+i*.15,.17+i*.15,.2+i*.2,1.05+i*.2,z,z+.03,"trim",.004)}
- else{for(let i=0;i<4;i++)b3(.12+i*.24,.34+i*.24,.004,.05-i*.012,z0+.03,z1-.03,i<1?"walnut":i<2?"iron":"black",.004);b3(L-.04,L,0,2.7,z0,z1,"black");for(const z of[z0,z1-.02])b3(.45,L,0,2.7,z,z+.02,"black");b3(.4,L,2.0,2.7,z0,z1,"black")}
- const[x0,x1]=X(.5,L);solid([x0,0,z0,x1,2.7,z1],"stairs")}
-/* the way up, in the bedroom, next to the window */
-function buildStairUp(h){const{bx,solid}=h;flight(h,-2.3,1,3.99,4.98,true,"bedwall");bx([-2.3,0,3.92,-.94,2.7,3.99],"bedwall");bx([-1.0,0,3.92,-.93,2.7,5],"bedwall");bx([-2.3,0,3.906,-.93,.1,3.92],"trim",.004);solid([-2.3,0,3.92,-.93,2.7,3.99],"wall",{surf:true,faces:[[0,0,-1]]});solid([-1.0,0,3.99,-.93,2.7,5],"wall",{surf:true,faces:[[1,0,0]]})}
+const CROWN={at:[U2-2.6,0],way:[[-1.75,-.9],[-2.12,-.3],[-2.12,.6],[-3,1.5],[-2.95,4.48],[SXM-.02,4.48],[U1+SXM+.02,4.48],[U1+1.8,4.48],[U1+1.7,3.35],[U1-2.95,3.35],[U1-2.95,4.48],[U1+SXM-.02,4.48],[U2+SXM+.02,4.48],[U2+1.8,4.48],[U2+1.6,3.3],[U2+.1,3.2],[U2+.08,1.9],[U2-2.05,.12]]};
+/* the stairs of one floor: the flight that goes up from it, and the one that goes down */
+function stairSet(h,f){const o=offOf(f),{B}=h,m=b=>[b[0]-o[0],b[1],b[2]-o[2],b[3]-o[0],b[4],b[5]-o[2]],bx=(b,t,r)=>h.bx(m(b),t,r),solid=(b,t,q)=>h.solid(m(b),t,q),up=f<2,dn=f>-1,wm=f<0?"plaster":"bedwall";
+ const slant=(x0,x1,y,z,hh,d,mat)=>{const L=Math.hypot(x1-x0,(x1-x0)*.8),q=B.MeshBuilder.CreateBox("sl",{width:L,height:hh,depth:d},h.sc);q.rotation.z=Math.atan(.8);q.position.set((x0+x1)/2-o[0],y+((x0+x1)/2-SX0)*.8,z-o[2]);q.bakeCurrentTransformIntoVertices();h.add(q,mat)};
+ const flight=y0=>{for(let i=0;i<14;i++){const x=SX0+i*.25,y=y0+i*.2;bx([x,y,SZ0+.02,x+.02,y+.17,SZ1],"cream");bx([x-.03,y+.165,SZ0,x+.27,y+.2,SZ1],"walnut",.007)}slant(SX0+.5,SX1,y0-.17,(SZ0+SZ1)/2,.05,SZ1-SZ0,"plaster");slant(SX0+.02,SX1,y0+.02,SZ1-.012,.26,.024,"trim")};
+ /* a handrail with posts: level around the hole, slanted beside the steps */
+ const level=(x0,x1,z)=>{bx([x0,.94,z-.03,x1,1.0,z+.03],"walnut",.015);bx([x0,.06,z-.02,x1,.1,z+.02],"trim",.004);for(let x=x0+.03;x<x1;x+=.125)bx([x-.012,.1,z-.012,x+.012,.95,z+.012],"trim",.004)},
+ slope=(x0,x1,z,y0=0)=>{slant(x0,x1,y0+.98,z,.06,.06,"walnut");for(let x=x0+.1;x<x1;x+=.25){const y=y0+(x-SX0)*.8;bx([x-.012,y,z-.012,x+.012,y+.97,z+.012],"trim",.004)}},post=(x,z,y=0)=>{bx([x-.045,y,z-.045,x+.045,y+1.08,z+.045],"walnut",.01);bx([x-.06,y+1.08,z-.06,x+.06,y+1.12,z+.06],"walnut",.01)};
+ if(up)flight(0);if(dn){flight(-SRISE);
+  /* the edge of the hole in the floor */bx([HOLE[0],-.1,SZ0-.03,SX1,.006,SZ0],"trim");bx([HOLE[0]-.03,-.1,SZ0-.03,HOLE[0],.006,SZ1],"trim");bx([HOLE[0],-.1,SZ1-.02,SX1,.1,SZ1],"trim")}
+ if(f===0){bx([SX0,0,3.92,0,2.7,SZ0],"bedwall");bx([SX0,0,3.906,0,.1,3.92],"trim",.004);solid([SX0,0,3.92,.07,2.7,SZ0],"wall",{surf:true,faces:[[0,0,-1]]});bx([0,0,3.92,.07,2.7,SZ0],"shopwall");level(.1,SX1,3.955);post(SX1,3.955);solid([0,0,3.92,SX1,1,SZ0],"stuff",{ray:false})}
+ if(f>0){level(HOLE[0],SX1,3.955);post(SX1,3.955);post(HOLE[0],3.955);solid([up?SX0:HOLE[0],0,3.92,SX1,1,SZ0],"stuff",{ray:false});if(up){slope(SX0+.1,.9,SZ0+.05);post(SX0+.05,SZ0+.05)}else{for(let z=4.05;z<4.95;z+=.12)bx([HOLE[0]-.012,.1,z-.012,HOLE[0]+.012,.95,z+.012],"trim",.004);bx([HOLE[0]-.03,.94,SZ0,HOLE[0]+.03,1,SZ1],"walnut",.012);solid([HOLE[0]-.06,0,SZ0,HOLE[0]+.03,1,SZ1],"stuff",{ray:false})}}
+ if(f<0){slope(SX0+.1,-.9,SZ0+.03);post(SX0+.05,SZ0+.03);bx([-.95,0,3.92,SX1,2.7,SZ0],wm);bx([SX1,0,3.92,SX1+.07,2.7,SZ1],wm);solid([SX0,0,3.92,-.95,1,SZ0],"stuff",{ray:false});solid([-.95,0,3.92,SX1,2.7,SZ0],"wall",{surf:true,faces:[[0,0,-1]]});solid([SX1,0,3.92,SX1+.07,2.7,SZ1],"wall",{surf:true,faces:[[1,0,0]]})}
+ /* on the fast settings the other floors are not drawn, so the stairs fade into the dark */
+ const s0=h.solo.length;const dark=(y)=>{const q=B.MeshBuilder.CreateBox("dk",{width:3.6,height:.02,depth:1.1},h.sc);q.position.set((SX0+SX1)/2-o[0],y,(SZ0+SZ1)/2-o[2]);q.bakeCurrentTransformIntoVertices();q.material=h.M.black;q.dark=1;h.solo.push(q)};if(up)dark(3.0);if(dn)dark(-1.6)}
 function shellUp(h,cx){const{B,sc,M,wall,room,bx,add,N}=h;
  if(!M.view){const t=new B.DynamicTexture("view",{width:1024,height:512},sc,true),g=t.getContext(),R=rngOf(77),q=g.createLinearGradient(0,0,0,300);q.addColorStop(0,"#5d9ad6");q.addColorStop(1,"#d3e6f2");g.fillStyle=q;g.fillRect(0,0,1024,512);g.fillStyle="#ffffffaa";for(let i=0;i<9;i++){const x=R()*1024,y=30+R()*110;for(let k=0;k<6;k++){g.beginPath();g.ellipse(x+k*17-40,y+R()*10,24,10+R()*6,0,0,7);g.fill()}}
   for(const[y,c,a]of[[262,"#8aa9a6",22],[280,"#6f9468",15]]){g.fillStyle=c;g.beginPath();g.moveTo(0,512);for(let x=0;x<=1024;x+=16)g.lineTo(x,y+Math.sin(x*.011+a)*a+Math.sin(x*.031)*a*.4);g.lineTo(1024,512);g.fill()}
@@ -21,12 +33,12 @@ function shellUp(h,cx){const{B,sc,M,wall,room,bx,add,N}=h;
   for(const x of[250,760]){g.fillStyle="#9b3b30";g.fillRect(x,306,72,44);g.fillStyle="#565b63";g.beginPath();g.moveTo(x-8,308);g.lineTo(x+36,278);g.lineTo(x+80,308);g.fill();g.fillStyle="#efe9dc";g.fillRect(x+26,324,20,26)}
   for(let i=0;i<90;i++){const y=300+R()*180,s=(y-284)*.16+4,x=R()*1024;g.fillStyle=["#3f6b35","#4d7c3c","#5b8b45","#38602f"][i%4];g.beginPath();g.arc(x,y-s,s,0,7);g.arc(x+s*.7,y-s*.7,s*.75,0,7);g.arc(x-s*.7,y-s*.6,s*.7,0,7);g.fill();g.fillStyle="#4a3828";g.fillRect(x-s*.09,y-s*.3,s*.18,s*.6)}t.update();
   const m=new B.StandardMaterial("view",sc);m.disableLighting=true;m.specularColor=B.Color3.Black();m.diffuseTexture=t;m.diffuseColor=B.Color3.Black();m.emissiveColor=new B.Color3(1,1,1);m.backFaceCulling=false;m.keepUV=1;M.view=m;h.view(m)}
- let vn=0;const view=(ax,c,u,w)=>{const m=B.MeshBuilder.CreatePlane("vw",{width:w+3,height:3.4},sc),uv=m.getVerticesData("uv"),o=(vn++*.27)%.6;for(let i=0;i<uv.length;i+=2)uv[i]=o+uv[i]*.38;m.setVerticesData("uv",uv);if(ax==="x"){m.position.set(cx+u,1.35,c+Math.sign(c)*.75);if(c<0)m.rotation.y=Math.PI}else{m.position.set(cx+c+Math.sign(c)*.75,1.35,u);m.rotation.y=c>0?Math.PI/2:-Math.PI/2}m.bakeCurrentTransformIntoVertices();m.material=M.view;m.isPickable=false;h.solo.push(m)};
+ let vn=0;const view=(ax,c,u,w)=>{const m=B.MeshBuilder.CreatePlane("vw",{width:w+3,height:3.4},sc),uv=m.getVerticesData("uv"),o=(vn++*.27)%.6;for(let i=0;i<uv.length;i+=2)uv[i]=o+uv[i]*.38;m.setVerticesData("uv",uv);if(ax==="x"){m.position.set(cx+u,1.35,c+Math.sign(c)*.75);if(c<0)m.rotation.y=Math.PI}else{m.position.set(cx+c+Math.sign(c)*.75,1.35,u);m.rotation.y=c>0?Math.PI/2:-Math.PI/2}m.bakeCurrentTransformIntoVertices();m.material=M.view;m.dark=1;m.isPickable=false;h.solo.push(m)};
  const wx=(c0,c1,a,b,ops,m,o)=>{if(o)ops.forEach(q=>view("x",c0<0?c0:c1,(q[0]+q[1])/2,q[1]-q[0]));wall("x",c0,c1,cx+a,cx+b,ops.map(q=>[q[0]+cx,q[1]+cx,...q.slice(2)]),m,[N.pz,N.nz],o)},wz=(c0,c1,a,b,ops,m,o)=>{if(o)ops.forEach(q=>view("z",c0<0?c0:c1,(q[0]+q[1])/2,q[1]-q[0]));wall("z",cx+c0,cx+c1,a,b,ops,m,[N.px,N.nx],o)};
- return{wx,wz,rm:(x0,z0,x1,z1,f)=>room(cx+x0,z0,cx+x1,z1,f),sill:(x0,z0,x1,z1)=>bx([cx+x0,-.09,z0,cx+x1,.004,z1],"walnut",.003)}}
+ return{wx,wz,rm:(x0,z0,x1,z1,f,a,b)=>room(cx+x0,z0,cx+x1,z1,f,a,b),sill:(x0,z0,x1,z1)=>bx([cx+x0,-.09,z0,cx+x1,.004,z1],"walnut",.003)}}
 const WN=(a,b,y=.95)=>[a,b,y,2.1,"win"],DR=(a)=>[a,a+.95,0,2.1,"door"];
 /* the windows upstairs, which also show on the outside of the house: [side, from, to, sill] */
-const UPWIN=[[["s",-4.6,-2.6,.95],["s",.3,1.3,1.3],["s",3.2,5,.95],["n",-4.2,-2,.95],["n",2.2,4.6,.95],["w",-3.6,-2.2,.95],["w",2,3.4,.95],["e",-3.6,-2.2,.95],["e",2.2,3.6,.95]],[["s",-4.2,-2,.95],["n",-4.2,-2,.95],["n",2.6,4.6,.95],["w",-.9,.9,.95],["e",2.4,3.8,.95]]];
+const UPWIN=[[["s",-4.6,-2.6,.95],["s",.3,1.3,1.3],["s",3.2,5,.95],["n",-5.6,-4.2,.95],["n",3.4,5.2,.95],["w",-3.6,-2.2,.95],["w",-.5,.5,.95],["w",2,3.4,.95],["e",-3.6,-2.2,.95],["e",-.5,.5,.95],["e",2.2,3.6,.95]],[["s",-4.2,-2,.95],["s",3.4,4.8,.95],["n",-5.4,-3.4,.95],["n",2.6,4.6,.95],["w",-1.2,1.2,.95],["w",3.1,4.4,.95],["e",-3.6,-2.4,.95],["e",1.0,2.1,.95],["e",3.1,4.4,.95]]];
 function outsideUp(h,HT,RY){const{bx}=h;bx([-6.2,HT,-5.2,6.2,RY,-5.06],"siding");bx([-6.2,HT,5.06,6.2,RY,5.2],"siding");bx([-6.2,HT,-5.06,-6.06,RY,5.06],"siding");bx([6.06,HT,-5.06,6.2,RY,5.06],"siding");
  for(let f=0;f<2;f++){const y=HT+.1+f*2.8;for(const s of[-1,1]){bx([-6.24,y-.1,s*5.2-.03,6.24,y+.1,s*5.2+.03],"trim",.008);bx([s*6.2-.03,y-.1,-5.24,s*6.2+.03,y+.1,5.24],"trim",.008)}
   UPWIN[f].forEach(([d,a,b,sl])=>{const y0=y+sl,y1=y+2.1,s=d==="s"||d==="w"?-1:1,X=d==="s"||d==="n",c=s*(X?5.2:6.2),K=(u0,u1,v0,v1,o0,o1)=>{const q0=Math.min(c+s*o0,c+s*o1),q1=Math.max(c+s*o0,c+s*o1);return X?[u0,v0,q0,u1,v1,q1]:[q0,v0,u0,q1,v1,u1]};bx(K(a,b,y0,y1,-.02,.012),"pane");for(const u of[a-.06,b-.02,(a+b)/2-.02])bx(K(u,u+(u===a-.06||u===b-.02?.08:.04),y0-.06,y1+.06,0,.035),"trim",.005);for(const v of[y0-.07,y1-.01,(y0+y1)/2-.02])bx(K(a-.06,b+.06,v,v+(v===(y0+y1)/2-.02?.04:.08),0,.04),"trim",.005)})}
@@ -34,63 +46,45 @@ function outsideUp(h,HT,RY){const{bx}=h;bx([-6.2,HT,-5.2,6.2,RY,-5.06],"siding")
 /* furniture gets put down in the middle-of-the-house numbers and moved over by cx */
 const shiftH=(h,cx)=>{const m=b=>[b[0]+cx,b[1],b[2],b[3]+cx,b[4],b[5]];return{bx:(b,t,r)=>h.bx(m(b),t,r),thing:(b,t,r,g,o)=>h.thing(m(b),t,r,g,o),solid:(b,t,o)=>h.solid(m(b),t,o),cyl:(a,x,y,z,...r)=>h.cyl(a,x+cx,y,z,...r),ball:(x,y,z,d,c)=>h.ball(x+cx,y,z,d,c)}};
 function buildUp1(h){const cx=U1,s=shellUp(h,cx),{wx,wz,rm,sill}=s,q=shiftH(h,cx),{bx,thing,solid,cyl,ball}=q;
- wx(-5.2,-5,-6.2,-.43,[WN(-4.6,-2.6)],["siding","bedwall"],-1);wx(-5.2,-5,-.43,2.07,[WN(.3,1.3,1.3)],["siding","kitwall"],-1);wx(-5.2,-5,2.07,6.2,[WN(3.2,5)],["siding","bedwall"],-1);
- wx(5,5.2,-6.2,0,[WN(-4.2,-2)],["shopwall","siding"],1);wx(5,5.2,0,6.2,[WN(2.2,4.6)],["bedwall","siding"],1);
- wz(-6.2,-6,-5,-.9,[WN(-3.6,-2.2)],["siding","bedwall"],-1);wz(-6.2,-6,-.9,.9,[],["siding","plaster"],-1);wz(-6.2,-6,.9,5,[WN(2,3.4)],["siding","shopwall"],-1);
- wz(6,6.2,-5,-.9,[WN(-3.6,-2.2)],["bedwall","siding"],1);wz(6,6.2,-.9,.9,[],["plaster","siding"],1);wz(6,6.2,.9,5,[WN(2.2,3.6)],["bedwall","siding"],1);
+ const W=(sd,a,b)=>UPWIN[0].filter(q=>q[0]===sd&&q[1]>=a&&q[2]<=b).map(q=>WN(q[1],q[2],q[3]));
+ wx(-5.2,-5,-6.2,-.43,W("s",-6.2,-.43),["siding","bedwall"],-1);wx(-5.2,-5,-.43,2.07,W("s",-.43,2.07),["siding","kitwall"],-1);wx(-5.2,-5,2.07,6.2,W("s",2.07,6.2),["siding","bedwall"],-1);
+ wx(5,5.2,-6.2,-3.67,W("n",-6.2,-3.67),["shopwall","siding"],1);wx(5,5.2,-3.67,2.57,[],["plaster","siding"],1);wx(5,5.2,2.57,6.2,W("n",2.57,6.2),["bedwall","siding"],1);
+ wz(-6.2,-6,-5,-.9,W("w",-5,-.9),["siding","bedwall"],-1);wz(-6.2,-6,-.9,.9,W("w",-.9,.9),["siding","plaster"],-1);wz(-6.2,-6,.9,5,W("w",.9,5),["siding","shopwall"],-1);
+ wz(6,6.2,-5,-.9,W("e",-5,-.9),["bedwall","siding"],1);wz(6,6.2,-.9,.9,W("e",-.9,.9),["plaster","siding"],1);wz(6,6.2,.9,5,W("e",.9,5),["bedwall","siding"],1);
  wx(-.97,-.83,-6,-.43,[DR(-3.4)],["bedwall","plaster"]);wx(-.97,-.83,-.43,2.07,[DR(.35)],["kitwall","plaster"]);wx(-.97,-.83,2.07,6,[DR(3.2)],["bedwall","plaster"]);
- wx(.83,.97,-6,0,[DR(-2.4)],["plaster","shopwall"]);wx(.83,.97,0,6,[DR(2)],["plaster","bedwall"]);
- wz(-.5,-.36,-5,-.97,[],["bedwall","kitwall"]);wz(2,2.14,-5,-.97,[],["kitwall","bedwall"]);wz(-.07,.07,.97,5,[],["shopwall","bedwall"]);
- rm(-6,-.83,6,.83,"oak");rm(-6,-5,-.5,-.97,"oak");rm(-.36,-5,2,-.97,"tile");rm(2.14,-5,6,-.97,"oak");rm(-6,.97,-.07,5,"concrete");rm(.07,.97,6,5,"oak");
- for(const x of[-3.4,.35,3.2])sill(x,-.98,x+.95,-.82);for(const x of[-2.4,2])sill(x,.82,x+.95,.98);
- const g={...h,bx,solid};flight(g,-4.7,-1,-.83,.83,false,"plaster");flight(g,4.7,1,-.83,.83,true,"plaster");
- bx([-3.9,0,-.45,3.9,.012,.45],"rug",.004);
+ wx(.83,.97,-6,-3.67,[DR(-5.3)],["plaster","shopwall"]);wx(.83,.97,-3.67,2.57,[[-2,1,0,2.25,"door"]],["plaster","plaster"]);wx(.83,.97,2.57,6,[DR(3.3)],["plaster","bedwall"]);
+ wz(-.5,-.36,-5,-.97,[],["bedwall","kitwall"]);wz(2,2.14,-5,-.97,[],["kitwall","bedwall"]);wz(-3.74,-3.6,.97,5,[],["shopwall","plaster"]);wz(2.5,2.64,.97,5,[],["plaster","bedwall"]);
+ rm(-6,-.83,6,.83,"oak");rm(-6,-5,-.5,-.97,"oak");rm(-.36,-5,2,-.97,"tile");rm(2.14,-5,6,-.97,"oak");rm(-6,.97,-3.74,5,"concrete");rm(-3.6,.97,2.5,5,"oak",holeAt(1),holeAt(1));rm(2.64,.97,6,5,"oak");
+ for(const x of[-3.4,.35,3.2])sill(x,-.98,x+.95,-.82);for(const x of[-5.3,3.3])sill(x,.82,x+.95,.98);sill(-2,.82,1,.98);
+ stairSet(h,1);bx([-5,0,-.45,5,.012,.45],"rug",.004);
  /* a bed with its head against a wall. d is which way the foot points along x */
  const bed=(x,z0,z1,d,c)=>{const e=x+d*2.05,a=Math.min(x,e),b=Math.max(x,e);thing([a,.12,z0,b,.34,z1],"walnut",.015);thing([d>0?x:x-.07,.1,z0-.04,d>0?x+.07:x,1.1,z1+.04],"walnut",.02);bx([a+.05,.33,z0+.04,b-.05,.54,z1-.04],"sheet",.07);const m0=x+d*.75,m1=e+d*.02;bx([Math.min(m0,m1),.42,z0-.01,Math.max(m0,m1),.59,z1+.01],c,.06);const p0=x+d*.14,p1=x+d*.6,n=z1-z0>1.3?2:1,w=(z1-z0)/n;for(let i=0;i<n;i++)bx([Math.min(p0,p1),.52,z0+i*w+.1,Math.max(p0,p1),.68,z0+(i+1)*w-.1],"sheet",.07);for(const u of[a,b-.06])for(const v of[z0,z1-.06])bx([u,0,v,u+.06,.14,v+.06],"walnut",.01)};
- const lamp=(x,z,y,c)=>{cyl("y",x,y+.02,z,.14,.03,"dgrey");cyl("y",x,y+.15,z,.03,.26,"brass");cyl("y",x,y+.34,z,.26,.2,c,.17)};
- const draw=(x0,x1,z0,z1,hh,n)=>{thing([x0,0,z0,x1,hh,z1],"pine",.012);const f=z0<-4?z1:z0,s=z0<-4?1:-1;for(let i=0;i<n;i++){const y=.05+i*(hh-.06)/n;bx([x0+.04,y,Math.min(f,f+s*.016),x1-.04,y+(hh-.06)/n-.03,Math.max(f,f+s*.016)],"pine",.005);ball((x0+x1)/2,y+(hh-.1)/n/2,f+s*.03,.035,"brass")}};
  /* blue bedroom */
- bed(-6,-4.75,-3.75,1,"blue");thing([-5.95,0,-3.6,-5.5,.5,-3.2],"pine",.012);lamp(-5.72,-3.4,.5,"cream");bx([-4.6,0,-3.4,-1.6,.012,-1.6],"rug2",.005);draw(-2.2,-1.0,-4.98,-4.5,.95,3);thing([-1.0,0,-3.6,-.52,.72,-2.2],"pine",.012);
- cyl("y",-1.75,1.1,-4.74,.03,.28,"steel");ball(-1.75,1.25,-4.74,.24,"blue");for(let i=0;i<5;i++)bx([-.95,.72,-3.5+i*.09,-.62,.98+(i%3)*.03,-3.43+i*.09],["red","green","cream","orange","blue"][i],.004);
- {const x=-1.5,y=.13,z=-1.7;bx([x-.3,y-.05,z-.13,x+.3,y+.05,z+.13],"red",.03);bx([x-.1,y+.05,z-.1,x+.16,y+.15,z+.1],"cream",.02);for(const a of[-.18,.18])for(const b of[-.13,.13])cyl("z",x+a,.07,z+b,.13,.05,"black")}
+ bed(-6,-4.75,-3.75,1,"blue");thing([-5.95,0,-3.6,-5.5,.5,-3.2],"pine",.012);bx([-4.6,0,-3.4,-1.6,.012,-1.6],"rug2",.005);
  /* bathroom */
- thing([-.33,0,-4.98,.35,.58,-3.3],"ceramic",.07);bx([-.24,.5,-4.88,.26,.59,-3.4],"white",.05);cyl("y",.0,.72,-4.92,.03,.28,"chrome");cyl("z",.0,.85,-4.83,.03,.18,"chrome");
- thing([1.25,0,-4.98,1.75,.85,-4.75],"ceramic",.03);thing([1.3,0,-4.75,1.7,.4,-4.25],"ceramic",.09);cyl("y",1.5,.42,-4.48,.42,.04,"white",.42,28);
- thing([1.45,0,-3.2,1.98,.8,-2.2],"cab",.01);bx([1.42,.8,-3.25,1.98,.85,-2.15],"counter",.008);cyl("y",1.7,.853,-2.7,.36,.012,"ceramic",.4,28);cyl("y",1.9,.95,-2.7,.03,.2,"chrome");cyl("x",1.82,1.04,-2.7,.03,.16,"chrome");thing([1.96,1.15,-3.1,2,2,-2.3],"trim",.006,"glass",{walk:false});bx([1.955,1.19,-3.06,1.961,1.96,-2.34],"mirror");bx([.3,0,-3,1.2,.015,-2.2],"blue",.006);
+ thing([-.33,0,-4.98,.35,.58,-3.3],"ceramic",.07);bx([-.24,.5,-4.88,.26,.585,-3.4],"white",.05);cyl("y",.0,.72,-4.92,.03,.28,"chrome");cyl("z",.0,.85,-4.83,.03,.18,"chrome");
+ thing([1.25,0,-4.98,1.75,.85,-4.75],"ceramic",.03);thing([1.3,0,-4.75,1.7,.4,-4.25],"ceramic",.09);cyl("y",1.5,.42,-4.48,.42,.04,"white",.42,28);cyl("y",1.72,.8,-4.86,.05,.02,"chrome");
+ thing([1.45,0,-3.2,1.98,.8,-2.2],"cab",.01);bx([1.42,.8,-3.25,1.98,.85,-2.15],"counter",.008);cyl("y",1.7,.853,-2.7,.36,.012,"ceramic",.4,28);cyl("y",1.9,.95,-2.7,.03,.2,"chrome");cyl("x",1.82,1.04,-2.7,.03,.16,"chrome");
  /* green bedroom */
- bed(6,-4.8,-3.75,-1,"green");thing([5.5,0,-3.6,5.95,.5,-3.2],"pine",.012);lamp(5.72,-3.4,.5,"orange");thing([2.16,.7,-4.4,2.75,.75,-2.9],"pine",.01);for(const z of[-4.36,-2.98])for(const x of[2.18,2.68])bx([x,0,z,x+.05,.7,z+.05],"pine",.006);solid([2.16,0,-4.4,2.75,.7,-2.9],"stuff",{ray:false});thing([2.95,0,-3.9,3.35,.46,-3.5],"red",.03);bx([2.2,.77,-4.0,2.26,1.12,-3.4],"black",.01);bx([2.22,.75,-3.75,2.3,.8,-3.65],"dgrey");bx([2.4,.75,-3.95,2.58,.77,-3.45],"white",.006);bx([3.6,0,-2.9,5.2,.012,-1.5],"rug",.005);ball(4.9,.13,-1.7,.26,"orange");lamp(2.4,-3.1,.75,"yellow");
+ bed(6,-4.8,-3.75,-1,"green");thing([5.5,0,-3.6,5.95,.5,-3.2],"pine",.012);thing([2.16,.7,-4.4,2.75,.75,-2.5],"pine",.01);for(const z of[-4.36,-2.58])for(const x of[2.18,2.68])bx([x,0,z,x+.05,.7,z+.05],"pine",.006);solid([2.16,0,-4.4,2.75,.7,-2.5],"stuff",{ray:false});
  /* the other workshop */
- thing([-5.2,.84,4.2,-1.4,.9,4.98],"pine",.008);solid([-5.15,0,4.24,-1.45,.84,4.98],"stuff");for(const x of[-5.18,-3.35,-1.5])for(const z of[4.24,4.88])bx([x,0,z,x+.08,.85,z+.08],"pine",.006);bx([-5.1,.2,4.3,-1.5,.23,4.95],"pine",.004);thing([-.1,1.1,2.4,-.07,2.0,4.2],"peg",.003,"stuff",{walk:false});
- for(let i=0;i<5;i++){cyl("y",-.13,1.74,2.6+i*.14,.028,.1,["red","blue","yellow","green","orange"][i]);cyl("y",-.13,1.62,2.6+i*.14,.01,.15,"steel")}bx([-.14,1.3,2.7,-.12,1.42,3.3],"steel",.002);cyl("x",-.13,1.45,3.7,.16,.02,"steel");
- bx([-4.9,.9,4.4,-4.3,1.2,4.75],"dgrey",.02);bx([-4.86,.95,4.385,-4.5,1.16,4.4],"mirror",.004);for(let i=0;i<3;i++)cyl("z",-4.4,.98+i*.08,4.39,.04,.02,["red","white","yellow"][i]);bx([-1.95,.9,4.5,-1.6,1.1,4.8],"red",.015);cyl("y",-2.6,.98,4.7,.1,.16,"steel");
- thing([-5.98,0,1.05,-5.5,1.8,1.9],"dsteel",.01);for(let i=0;i<4;i++)bx([-5.51,.1+i*.43,1.09,-5.48,.46+i*.43,1.86],"steel",.006);cyl("y",-3.3,.5,3.6,.36,.05,"red");for(let i=0;i<3;i++){const a=i*2.094;cyl("y",-3.3+Math.cos(a)*.13,.24,3.6+Math.sin(a)*.13,.03,.48,"steel")}solid([-3.5,0,3.4,-3.1,.55,3.8],"stuff");
+ thing([-5.98,.84,1.9,-5.38,.9,4.9],"pine",.008);solid([-5.95,0,1.95,-5.42,.84,4.85],"stuff");for(const z of[1.94,3.36,4.78])for(const x of[-5.94,-5.48])bx([x,0,z,x+.08,.85,z+.08],"pine",.006);bx([-5.94,.2,2,-5.44,.23,4.8],"pine",.004);thing([-3.79,1.05,3.0,-3.76,2.05,4.8],"peg",.003,"stuff",{walk:false});
  /* the big bedroom */
- bed(.07,2.2,3.9,1,"quilt");for(const z of[1.62,4.1]){thing([.1,0,z,.52,.5,z+.42],"walnut",.012);lamp(.31,z+.21,.5,"cream")}bx([1.6,0,1.9,4.6,.012,4.2],"rug",.005);thing([5.4,0,1.0,5.98,2.0,2.0],"walnut",.015);bx([5.385,.08,1.05,5.4,1.92,1.49],"walnut",.008);bx([5.385,.08,1.51,5.4,1.92,1.95],"walnut",.008);for(const z of[1.44,1.56])ball(5.37,1,z,.035,"brass");draw(3.0,4.3,4.52,4.98,.85,3);thing([5.1,.0,3.9,5.9,.42,4.7],"sofa",.06);thing([5.72,.0,3.9,5.95,1.0,4.75],"sofa",.06)}
+ bed(6,1.35,2.15,-1,"quilt");thing([5.55,0,2.25,5.97,.5,2.67],"walnut",.012)}
 function buildUp2(h){const cx=U2,s=shellUp(h,cx),{wx,wz,rm,sill}=s,q=shiftH(h,cx),{bx,thing,solid,cyl,ball}=q,M=h.M,B=h.B,lin=(k,r,g,b)=>{if(!M[k]){M[k]=M.brass.clone(k);M[k].albedoColor=new B.Color3(r,g,b);M[k].albedoTexture=null}};lin("gold",1,.7,.16);lin("silver",.8,.82,.86);lin("bronze",.72,.36,.14);
- wx(-5.2,-5,-6.2,2,[WN(-4.2,-2)],["siding","kitwall"],-1);wx(-5.2,-5,2,6.2,[],["siding","concrete"],-1);wx(5,5.2,-6.2,2,[WN(-4.2,-2)],["kitwall","siding"],1);wx(5,5.2,2,6.2,[WN(2.6,4.6)],["plaster","siding"],1);
- wz(-6.2,-6,-5,5,[WN(-.9,.9)],["siding","kitwall"],-1);wz(6,6.2,-5,-.9,[],["concrete","siding"],1);wz(6,6.2,-.9,5,[WN(2.4,3.8)],["plaster","siding"],1);
- wz(1.93,2.07,-5,-.9,[],["kitwall","concrete"]);wz(1.93,2.07,-.9,5,[DR(1.45)],["kitwall","plaster"]);wx(-.97,-.83,2.07,6,[DR(2.6)],["concrete","plaster"]);
- rm(-6,-5,1.93,5,"oak");rm(2.07,-.83,6,5,"oak");rm(2.07,-5,6,-.97,"concrete");sill(1.91,1.45,2.09,2.4);sill(2.6,-.98,3.55,-.82);
- const g={...h,bx,solid};flight(g,4.7,1,-.83,.83,false,"plaster");bx([4.7,0,.83,6,2.7,.9],"plaster");bx([4.7,0,.9,6,.1,.914],"trim",.004);solid([4.7,0,.83,6,2.7,.9],"wall",{surf:true,faces:[[0,0,1]]});
- /* trophies: k is the shape */
- const cup=(x,y,z,s,m,k=0)=>{bx([x-.07*s,y,z-.07*s,x+.07*s,y+.05*s,z+.07*s],"black",.004);if(k===1){cyl("y",x,y+.13*s,z,.03*s,.16*s,m);ball(x,y+.27*s,z,.16*s,m);return}if(k===2){cyl("y",x,y+.12*s,z,.05*s,.14*s,m,.03*s);for(let i=0;i<5;i++){const a=i*1.2566+1.571;cyl("y",x+Math.cos(a)*.05*s,y+.26*s+Math.sin(a)*.05*s,z,.06*s,.06*s,m)}ball(x,y+.26*s,z,.09*s,m);return}
-  cyl("y",x,y+.08*s,z,.07*s,.06*s,m,.03*s);cyl("y",x,y+.13*s,z,.03*s,.06*s,m);cyl("y",x,y+.23*s,z,.06*s,.15*s,m,.16*s);for(const e of[-1,1]){bx([x+e*.1*s-.02*s,y+.26*s,z-.008,x+e*.1*s+.02*s,y+.275*s,z+.008],m);bx([x+e*.115*s-.007,y+.2*s,z-.008,x+e*.115*s+.007,y+.27*s,z+.008],m)}};
- const MT=["gold","silver","bronze"],R=rngOf(61);
- /* shelves full of them */
- const shelf=(x0,x1,z,s)=>{for(let k=0;k<3;k++){const y=.45+k*.62;thing([x0,y-.03,Math.min(z,z+s*.34),x1,y,Math.max(z,z+s*.34)],"walnut",.006,"stuff",{walk:k<2});const n=Math.round((x1-x0)/.36);for(let i=0;i<n;i++)cup(x0+.2+i*(x1-x0-.4)/Math.max(1,n-1),y,z+s*.18,1.15+R()*.45,MT[(i+k*2)%3],(i*2+k)%3)}for(const x of[x0,x1-.03])bx([x,0,Math.min(z,z+s*.34),x+.03,2.0,Math.max(z,z+s*.34)],"walnut",.004)};
- shelf(-5.9,-4.5,5,-1);shelf(-1.7,1.6,5,-1);shelf(-5.9,-4.5,-5,1);shelf(-1.7,1.6,-5,1);
+ const W=(sd,a,b)=>UPWIN[1].filter(q=>q[0]===sd&&q[1]>=a&&q[2]<=b).map(q=>WN(q[1],q[2],q[3]));
+ wx(-5.2,-5,-6.2,2,W("s",-6.2,2),["siding","kitwall"],-1);wx(-5.2,-5,2,6.2,W("s",2,6.2),["siding","concrete"],-1);wx(5,5.2,-6.2,6.2,W("n",-6.2,6.2),["plaster","siding"],1);
+ wz(-6.2,-6,-5,2.5,W("w",-5,2.5),["siding","kitwall"],-1);wz(-6.2,-6,2.5,5,W("w",2.5,5),["siding","plaster"],-1);wz(6,6.2,-5,-.9,W("e",-5,-.9),["concrete","siding"],1);wz(6,6.2,-.9,2.5,W("e",-.9,2.5),["shopwall","siding"],1);wz(6,6.2,2.5,5,W("e",2.5,5),["plaster","siding"],1);
+ wx(2.43,2.57,-6,2,[DR(-.4)],["kitwall","plaster"]);wx(2.43,2.57,2,6,[DR(3.2)],["shopwall","plaster"]);wz(1.93,2.07,-5,-.9,[],["kitwall","concrete"]);wz(1.93,2.07,-.9,2.43,[],["kitwall","shopwall"]);wx(-.97,-.83,2.07,6,[DR(2.6)],["concrete","shopwall"]);
+ rm(-6,2.57,6,5,"oak",holeAt(2));rm(-6,-5,1.93,2.43,"oak");rm(2.07,-.83,6,2.43,"concrete");rm(2.07,-5,6,-.97,"concrete");sill(-.4,2.42,.55,2.58);sill(3.2,2.42,4.15,2.58);sill(2.6,-.98,3.55,-.82);stairSet(h,2);
+ /* empty shelves. They fill up as you finish jobs */
+ const shelf=(x0,x1,z,s)=>{for(let k=0;k<3;k++){const y=.45+k*.62;thing([x0,y-.03,Math.min(z,z+s*.34),x1,y,Math.max(z,z+s*.34)],"walnut",.006,"stuff",{walk:k<2,ray:true})}for(const x of[x0,x1-.03])bx([x,0,Math.min(z,z+s*.34),x+.03,2.0,Math.max(z,z+s*.34)],"walnut",.004)};
+ SHELVES.forEach(q=>shelf(...q));
  /* the crown on its own stand, with ropes around it */
  const C=[-2.6,0];bx([-4.3,0,-1.6,-.9,.012,1.6],"red",.005);for(const a of[-1.35,1.35])for(const b of[-1.25,1.25]){cyl("y",C[0]+a,.02,b,.26,.04,"gold");cyl("y",C[0]+a,.45,b,.04,.86,"gold");ball(C[0]+a,.92,b,.09,"gold")}const rope=(a,b)=>{const P=[];for(let i=0;i<=12;i++){const t=i/12;P.push(new B.Vector3(cx+a[0]+(b[0]-a[0])*t,.8-.24*Math.sin(t*Math.PI),a[1]+(b[1]-a[1])*t))}h.add(B.MeshBuilder.CreateTube("rp",{path:P,radius:.022,tessellation:10},h.sc),"red")};
  for(const b of[-1.25,1.25])rope([C[0]-1.35,b],[C[0]+1.35,b]);rope([C[0]-1.35,-1.25],[C[0]-1.35,1.25]);
  bx([C[0]-.28,0,-.28,C[0]+.28,.08,.28],"white",.01);bx([C[0]-.2,.08,-.2,C[0]+.2,.98,.2],"white",.01);bx([C[0]-.26,.98,-.26,C[0]+.26,1.04,.26],"white",.01);bx([C[0]-.16,1.04,-.16,C[0]+.16,1.1,.16],"red",.03);solid([C[0]-.2,0,-.2,C[0]+.2,1.04,.2],"stuff",{surf:true,faces:[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]});
- /* big cups on the floor, ribbons, a suit of armor */
- for(const[x,z,m]of[[1.2,-1.7,"gold"],[1.2,-3.2,"silver"]]){solid([x-.25,0,z-.25,x+.25,1.4,z+.25],"stuff");bx([x-.25,0,z-.25,x+.25,.4,z+.25],"walnut",.01);cup(x,.4,z,2.9,m)}
- {const X=-5.4,Z=-1.9;solid([X-.3,0,Z-.3,X+.3,1.9,Z+.3],"stuff");bx([X-.3,0,Z-.3,X+.3,.1,Z+.3],"walnut",.01);for(const e of[-1,1]){cyl("y",X,.5,Z+e*.1,.14,.8,"silver",.17);bx([X-.08,.1,Z+e*.1-.07,X+.2,.2,Z+e*.1+.07],"silver",.03);cyl("y",X,1.12,Z+e*.27,.1,.6,"silver",.12);ball(X,1.42,Z+e*.25,.2,"silver")}bx([X-.13,.88,Z-.2,X+.13,1.48,Z+.2],"silver",.08);ball(X,1.65,Z,.27,"silver");bx([X+.1,1.64,Z-.09,X+.14,1.68,Z+.09],"black",.004);cyl("y",X,1.85,Z,.05,.2,"red",.14);cyl("y",X+.2,.95,Z+.32,.03,1.8,"walnut")}
- [["blue",-3.3],["red",-2.9],["yellow",2.9],["green",3.3]].forEach(([c,z])=>{cyl("x",-5.985,1.65,z,.2,.02,c);cyl("x",-5.97,1.65,z,.13,.02,"gold");for(const e of[-.05,.05])bx([-5.99,1.35,z+e-.03,-5.98,1.6,z+e+.03],c,.002)});
- /* the vault room */
- {const X=5.35,Z=-3.0;thing([X-.35,0,Z-.6,X+.62,1.6,Z+.6],"dsteel",.03);bx([X-.38,.1,Z-.5,X-.34,1.5,Z+.5],"steel",.02);cyl("x",X-.42,.85,Z,.36,.03,"chrome");for(let i=0;i<4;i++){const a=i*Math.PI/4;const m=B.MeshBuilder.CreateBox("b",{width:.03,height:.44,depth:.03},h.sc);m.rotation.x=a;m.position.set(cx+X-.44,.85,Z);m.bakeCurrentTransformIntoVertices();h.add(m,"chrome")}cyl("x",X-.4,1.2,Z+.25,.14,.03,"black");cyl("x",X-.42,1.2,Z+.25,.03,.02,"white");for(const y of[.35,1.25])cyl("y",X-.36,y,Z-.52,.06,.16,"chrome")}
- thing([2.1,0,-4.95,3.7,.3,-4.2],"pine",.01);for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)for(let k=0;k<2;k++)bx([2.2+i*.23+r*.115,.3+r*.09,-4.85+k*.3,2.41+i*.23+r*.115,.385+r*.09,-4.58+k*.3],"gold",.014);
- thing([4.2,0,-4.9,5.1,.42,-4.3],"walnut",.015);for(const x of[4.26,4.62,4.98])bx([x,0,-4.92,x+.06,.43,-4.28],"gold",.004);{const r=rngOf(14);for(let i=0;i<70;i++)cyl(["y","x","z"][i%3],4.28+r()*.74,.42+r()*.1*(1-Math.abs(i%14-7)/9),-4.82+r()*.44,.07,.012,"gold")}
- [["red",2.5],["blue",3.0],["green",3.5]].forEach(([c,z])=>{const x=2.3;solid([x-.17,0,-z-.17,x+.17,1.35,-z+.17],"stuff");bx([x-.15,0,-z-.15,x+.15,.95,-z+.15],"black",.01);cyl("y",x,1.02,-z,.02,.09,c,.12,8);cyl("y",x,1.08,-z,.12,.03,c,.08,8);bx([x-.13,.95,-z-.13,x+.13,1.3,-z+.13],"glass"in M?"bglass":"white")});
- /* the landing */
- bx([2.4,0,.9,4.4,.012,4.2],"rug2",.005);thing([5.2,.0,2.2,5.95,.45,4.0],"walnut",.015);bx([5.22,.44,2.22,5.93,.54,3.98],"cush",.04);cyl("y",2.45,.2,4.6,.36,.4,"ceramic",.44);cyl("y",2.45,.402,4.6,.4,.02,"soil");solid([2.2,0,4.35,2.7,1.2,4.85],"stuff");{const r=rngOf(9);for(let i=0;i<22;i++){const m=B.MeshBuilder.CreateDisc("lf",{radius:.5,tessellation:10,sideOrientation:2},h.sc),t=.25+r()*.9,l=.35+r()*.35,a=r()*6.28;m.scaling.set(.14,l,1);m.rotation.set(t,a,0);m.position.set(cx+2.45+Math.sin(a)*Math.sin(t)*l/2,.42+Math.cos(t)*l/2,4.6+Math.cos(a)*Math.sin(t)*l/2);m.bakeCurrentTransformIntoVertices();h.add(m,"leaf2")}}}
+ /* the control room: a desk under the big screens */
+ thing([5.0,.72,-.7,5.75,.78,2.0],"dsteel",.012);solid([5.05,0,-.68,5.75,.72,1.98],"stuff");bx([5.55,.0,-.66,5.72,.72,1.96],"dgrey",.01);bx([5.05,0,-.66,5.2,.72,-.5],"dgrey",.01);bx([5.05,0,1.8,5.2,.72,1.96],"dgrey",.01)}
+/* [from, to, wall, which way it sticks out] */
+const SHELVES=[[-5.9,-4.4,-5,1],[-1.8,1.75,-5,1],[-5.9,-.8,2.43,-1]];
