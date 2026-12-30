@@ -2,7 +2,7 @@
 /* key: [animation, name, what it does, seconds, color group] */
 const MOVES={p:["Punch_Right","Punch right","Hits what is in front of you. The burglar runs, and a switch flips.",.9,"hit"],o:["Punch_Left","Punch left","The other fist. Use both, one after the other.",.9,"hit"],k:["Kick_Right","Kick right","Kicks the ball, the burglar, or a door open.",1,"hit"],j:["Kick_Left","Kick left","The other foot.",1,"hit"],
  r:["Roll","Roll","Rolls forward, fast and low. Roll into the burglar and he runs.",.75,"hit"],t:["Punch_Right","Throw tomato","Splat. It works on the burglar, on switches and on doors.",.8,"hit"],
- y:["Cheer","Yell","Yell HEY! The burglar runs, and the chickens do too.",1.2,"say"],c:["Clap","Clap","Clap switches near you flip.",2,"say"],u:["Wave","Whistle","Calls every rover to you, and the chickens.",1.4,"say"],
+ y:["Cheer","Yell","Yell HEY! The burglar runs, and the chickens do too.",1.2,"say"],c:["Clap","Clap","Clap switches near you flip.",2,"say"],u:["Wave","Whistle","Calls the horses, the rovers and the chickens.",1.4,"say"],
  v:["Wave","Wave","Be polite. The burglar might even wave back.",2.4,"fun"],g:["Cheer","Cheer","Hooray!",2.4,"fun"],b:["Dance","Dance","Nobody can watch it without dancing too. Not even the burglar.",6,"fun"],x:["Sit_Ground_Idle","Sit down","Sits on the ground until you walk.",1e9,"fun"],z:["Death","Flop over","Plays dead until you walk.",1e9,"fun"]},
  OTHERK={w:["Walk forward","go"],a:["Walk left","go"],s:["Walk backward","go"],d:["Walk right","go"],e:["Use whatever you are looking at","use"],h:["Hide or show the wires","use"],f:["Flashlight on or off","use"],n:["Next time of day: day, evening, night","use"],m:["Sound on or off","use"],q:["Turn the rover's camera left while you drive it","use"],l:["Rover lights while you drive it","use"]," ":["Jump","go"],shift:["Run while you hold it","go"],"/":["Open this key list","use"]};
 function makeMoves(X){const{B,sc,M,cam3}=X;let roll=0,low=0,cool=0,sw=null,ball=null,toms=[],hey=0;
@@ -32,7 +32,7 @@ function makeMoves(X){const{B,sc,M,cam3}=X;let roll=0,low=0,cool=0,sw=null,ball=
   else if(k==="r"){roll=.7;whoosh()}
   else if(k==="t"){swing("pr",1);throwTom()}
   else if(k==="y"){[330,440,392].forEach((f,i)=>ping(f,i*.07,.22,"sawtooth",.09));hey=now;const b=BU().at;if(b&&V3.dist(realPos(b),realPos(me()))<10)BU().scare("You yelled HEY! and the burglar ran.");X.farm().shoo(me(),1)}
-  else if(k==="u"){ping(1500,0,.16,"sine",.12);ping(2300,.14,.24,"sine",.12);let n=0;X.parts().forEach(p=>{if(p.type==="rover"&&!p.hand){p.man="come";p.on=true;p.path=null;p.say="";n++}});X.farm().shoo(me(),-1);if(n)toast(n===1?"The rover is on its way.":"The rovers are on their way.",2200)}
+  else if(k==="u"){ping(1500,0,.16,"sine",.12);ping(2300,.14,.24,"sine",.12);let n=0;X.parts().forEach(p=>{if(p.type==="rover"&&!p.hand){p.man="come";p.on=true;p.path=null;p.say="";n++}});X.farm().shoo(me(),-1);X.farm().RA.call();if(n)toast(n===1?"The rover is on its way.":"The rovers are on their way.",2200)}
   else if(k==="c"){let n=0;for(let i=0;i<4;i++){ping(1900,i*.33,.03,"square",.1);ping(900,i*.33,.04,"triangle",.1)}X.parts().forEach(p=>[p,...(p.sub||[])].forEach(q=>{if(q.type==="clap"&&V3.dist(realPos((q.host||q).pos),realPos(me()))<8){q.on=!q.on;n++}}));if(n)X.redraw()}
   else if(k==="v"){const b=BU().at;if(b&&infront(b,7))BU().fun("wave")}
   else if(k==="b"){[523,659,784,659,523,659,784,1047].forEach((f,i)=>ping(f,i*.3,.2,"triangle",.09));for(let i=0;i<8;i++)ping(90,i*.3,.1,"sine",.16);const b=BU().at;if(b&&infront(b,7))BU().fun("dance")}
