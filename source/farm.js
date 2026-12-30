@@ -17,6 +17,7 @@ const PLACES={
  pasture:{n:"the pasture",b:[-43,-22,13,33],o:[-25.92,1.3,18.7],nrm:[1,0,0],w:.6,at:[-23.4,18.7,-1.57]},
  corn:{n:"the corn field",b:[-43,-28,.5,12],o:[-30.92,1.3,5.7],nrm:[1,0,0],w:.6,at:[-28.4,5.7,-1.57]},
  paddock:{n:"the horse paddock",b:[-24.2,-7,10.6,23.4],o:[-9.62,1.3,16.3],nrm:[1,0,0],w:.6,at:[-6.7,16.3,-1.57]},
+ dog:{n:"the doghouse",b:[2.4,9,-15,-9.4],o:[8.02,1.3,-12.5],nrm:[-1,0,0],w:.6,at:[6.55,-12.5,1.57]},
  jail:{n:"the jail",b:[-35.2,-23.6,-14.6,-7.2],o:[-25.7,1.3,-9.12],nrm:[0,0,1],w:.6,at:[-25.7,-6.3,3.14]},
  stage:{n:"the stage",b:[-16,-5,24,32],o:[-10.5,1.55,30.8],nrm:[0,0,-1],w:.62,at:[-10.5,26.3,0]},
  strip:{n:"the airstrip",b:[-44,9,34,46],o:[-14.3,1.3,37],nrm:[0,0,-1],w:.6,at:[-14.3,34.3,0]},
@@ -92,7 +93,7 @@ function buildFarm(h){const bx=(b,m,r=0)=>h.bx(b,m,r>=.03?r:0),thing=(b,m,r=.02,
  bx([-43.5,G,38,8.6,G+.014,43],"concrete");for(let x=-41;x<7;x+=4.2)bx([x,G+.01,40.35,x+2.2,G+.018,40.65],"white");for(const z of[38.15,42.75])bx([-43.5,G+.01,z,8.6,G+.018,z+.1],"white");for(let i=0;i<6;i++)bx([5.4,G+.01,38.6+i*.7,8,G+.019,38.95+i*.7],"white");
  board(-16.1,37,-12.5,37.08);for(const x of[-34,-24,-4])board(x-.5,37,x+.5,37.08,.5,1.3);cyl("y",-20,2.4,36.6,.06,5,"steel");
  {const x0=0,x1=8,z0=29,z1=36,t=.12,H=3.7;wl([x0,G,z0,x1,H,z0+t],"cab",Z1);wl([x0,G,z0+t,x0+t,H,z1],"cab",X1);wl([x1-t,G,z0+t,x1,H,z1],"cab",X1);wl([x0+t,G,z1-t,x0+.7,H,z1],"cab",Z1);wl([x1-.7,G,z1-t,x1-t,H,z1],"cab",Z1);wl([x0+.7,3.1,z1-t,x1-.7,H,z1],"cab",Z1);bx([x0,G,z0,x1,G+.015,z1],"concrete");gable(x0,x1,z0,z1,H,1.4,"galv","cab");bx([x0,G,z1,x1,G+.014,38],"concrete");thing([.4,G,29.4,1.6,.9,30.2],"dsteel",.012);cyl("y",7.3,.35,30,.58,.9,"blue");solid([7,G,29.7,7.6,.8,30.3],"stuff")}
- board(-9.6,-13.28,-6,-13.2);
+ board(-9.6,-13.28,-6,-13.2);board(8.02,-14.1,8.1,-10.9);
 }
 /* everything on the farm that moves or reacts */
 function makeFarm(X){const{B,sc,M,cam3,redo,sg}=X,V=(x,y,z)=>new B.Vector3(x,y,z),go=(a,b,v)=>a<b?Math.min(b,a+v):Math.max(b,a-v),R=rngOf(91);
@@ -188,7 +189,7 @@ function makeFarm(X){const{B,sc,M,cam3,redo,sg}=X,V=(x,y,z)=>new B.Vector3(x,y,z
   vane.rotation.z+=dt*1.5;sock.rotation.y=.9+Math.sin(now/1100)*.18;sock.rotation.x=.12+Math.sin(now/500)*.05;
   /* buggy */
   if(ride){const y=X.yaw(),mv=X.moved();bp=[me[0]-(-.29*Math.cos(y)-.2*Math.sin(y)),me[2]-(.29*Math.sin(y)-.2*Math.cos(y)),y];spin+=mv*3.2;if(Math.abs(mv)>.001)sh=(now/250|0)!==((now-dt*1000)/250|0)}bug.position.set(bp[0],-.1,bp[1]);bug.rotation.y=bp[2];whl.forEach(w=>w.rotation.x=spin);
-  if(!F0.on&&BU.tick(dt,now,ps,X.job()))sh=true;MO.tick(dt,now,ps,cast,spray);RA.tick(dt,now,ps,S);DG.tick(dt,now);animalTalk(dt,now,me);TW.tick(dt,now);HU.tick(dt,now,cast);{const RK=X.toys().RK;MY.tick(dt,now,cast,ride||!!RA.on,!!(RK.show&&RK.feed||RK.live))}if(heres.length)heres=heres.filter(p=>performance.now()<p.till);clouds2(dt,now,heres.length?[...ps,...heres]:ps,cast);
+  if(!F0.on&&BU.tick(dt,now,ps,X.job()))sh=true;MO.tick(dt,now,ps,cast,spray);RA.tick(dt,now,ps,S);DG.tick(dt,now,S);animalTalk(dt,now,me);TW.tick(dt,now);HU.tick(dt,now,cast);{const RK=X.toys().RK;MY.tick(dt,now,cast,ride||!!RA.on,!!(RK.show&&RK.feed||RK.live))}if(heres.length)heres=heres.filter(p=>performance.now()<p.till);clouds2(dt,now,heres.length?[...ps,...heres]:ps,cast);
   /* fans blow, turbines catch it. A big fan turns to face the closest turbine. What comes out is always less than what the fan used */
   {const TB2=ps.filter(p=>p.type==="wind"&&!p.dead),fans=ps.filter(p=>p.type==="bigfan"||p.type==="motor");TB2.forEach(t=>{let v=0;const c=V3.add(pos(t),(t.host||t).nrm,.17);fans.forEach(f=>{const n=(f.host||f).nrm,big=f.type==="bigfan",a=V3.add(pos(f),n,big?.3:.12),d=V3.sub(c,a),L=V3.len(d)||.01;if(L>(big?6:2.2))return;const u=d.map(x=>x/L);if(!big&&V3.dot3(u,n)<.6)return;if(L>.6){const h=cast(a,u);if(h&&h.t<L-.35)return}if(big&&(!f.at||f.at===t.id||L<f.al)){f.at=t.id;f.al=L;const fr=frameOf(n,(f.host||f).rot);f.aim=[V3.dot3(u,fr.r),V3.dot3(u,fr.u),V3.dot3(u,n)]}if(big&&f.at!==t.id)return;const w=power(f);if(w<.12)return;v+=9*(big?.8:.45)*Math.min(2,w)*(1-L/(big?9:4));if((f.wt=(f.wt||0)+dt)>.07){f.wt=0;const s=()=>(Math.random()-.5)*(big?.32:.16),sp=3.2+2*Math.min(2,w);if(dots.length<PN-200)dots.push({p:[a[0]+s(),a[1]+s(),a[2]+s()],v:u.map(x=>x*sp),l:L/sp,s:.014,c:[.8,.92,1],g:0})}});const out=X.outdoors(pos(t));t.blow=v>.8?v:0;t.wv=Math.min(18,out?Math.max(9,v):v>.8?v:9);if(t.blow&&power(t)>=0&&!t.on)S.blown=(S.blown||0)+dt});fans.forEach(f=>{if(f.type==="bigfan"&&!TB2.some(t=>t.id===f.at)){f.at=0;f.aim=[0,.0,1]}})}
   /* storms: lightning goes for the closest rod that is outside */

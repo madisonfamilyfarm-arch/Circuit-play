@@ -166,6 +166,12 @@ JG("Horses and the jail",[
 ["Watch the burglar","jail","Point a camera at the jail, so the sheriff can keep an eye on the burglar.",["battery","camera"],["+ 1 -"],Q=>Q.on("camera","jail").length],
 ["Jail break alarm","jail","Make a noise go off when something crosses a light beam by the jail.",["battery","beam","buzzer"],["+ 1 2 -"],Q=>Q.ctl("beam",NOISE,"jail")]]);
 
+JG("Scout the dog",[
+["Scout says hello","dog","A clap switch hears loud noises, and Scout is loud. Make a light come on by his house when he barks.",["battery","clap","bulb"],["+ 1 2 -"],Q=>Q.E.dogclap&&Q.on(LAMP,"dog").length,{dog:1}],
+["Warm doghouse","dog","It gets cold at night. Put a heater by the doghouse that turns on by itself when it is freezing.",["battery","cold","heater"],["+ 1 2 -"],Q=>Q.ctl("cold","heater","dog")],
+["Hot dog","dog","Scout is panting. Make a fan turn on by itself when it gets hot by the doghouse.",["battery","temp","motor"],["+ 1 2 -"],Q=>Q.ctl("temp",["motor","bigfan"],"dog")],
+["Night light for Scout","dog","Scout does not like the dark. Give him a light that comes on at night.",["battery","light","bulb"],["+ 1 2 -"],Q=>Q.ctl("light",LAMP,"dog"),{time:"night"}]]);
+
 /* turn the short form into jobs the house understands */
 const WINS=["That works. Nice job.","It works, and you built it.","Perfect. That is good wiring.","Look at that. It works.","Done, and done right.","That is exactly it."];
 {const MC={den:3,music:3,bath:3,bunk:3,living:3,bedroom:3,porch:3,front:3,kitchen:3,barn:4,stage:6,green:6,hangar:6};
@@ -173,7 +179,7 @@ J2.forEach(([g,n,pl,d,ps,ws,t,x={}],ji2)=>{const P=PLACES[pl],f=frameOf(P.nrm),a
  rows.forEach((R,ri)=>{let u=-R.reduce((a,k)=>a+W(k),0)/2;R.forEach(k=>{const c=u+W(k)/2;u+=W(k);const y=P.o[1]-ri*.5;p[k].push(...[0,1,2].map(m=>+(P.o[m]+f.r[m]*c*P.w+(m===1?y-P.o[1]:0)).toFixed(3)),...P.nrm)})});
  const s=[],nd=(tk)=>tk==="+"?"0.1":tk==="-"?"0.0":tk;ws.forEach(w=>{const T2=w.split(" ");let at=null;T2.forEach(tk=>{if(/^\d+$/.test(tk)){if(at)s.push([at,tk+".0"]);at=tk+".1"}else{const q=nd(tk);if(at)s.push([at,q]);at=q}})});
  const cnt={};ps.forEach(q=>{const k=T[q.split("@")[0]].n;cnt[k]=(cnt[k]||0)+1});const key=p[p.length-1];
- HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act,rain:x.rain,nmv:x.nm,bg:x.bg}))})}
+ HJ.push(Object.assign({q:1,j2:1,g,k:"j"+ji2,n,d,why:d,hint:"One way to do it: "+Object.entries(cnt).map(([k,c])=>c>1?c+" of "+k.toLowerCase():k.toLowerCase()).join(", ")+". You can put them anywhere that makes sense. Tap Show me to see it built.",win:WINS[ji2%WINS.length],at:[P.at[0],P.at[1],P.at[2],.03],ring:[key[0],key.slice(1,4),key.slice(4)],p,s,test:t,code:x.sol?1:0,pl},x.val?{val:x.val}:{},x.time?{time:x.time}:{},x.at?{at:[...x.at,.03]}:{},x.sol?{sol:x.sol,rsol:x.sol,sol2:x.sol2}:{},{gd:x.gd,hg:x.hg,act:x.act,rain:x.rain,nmv:x.nm,bg:x.bg,dog:x.dog}))})}
 /* how the older jobs look when you build them in Your house without opening them */
 const FREE={
  door:Q=>Q.D.shut,latch:Q=>Q.L("servo").some(p=>p.link&&power(p)>.3)&&Q.near("lock",[-.18,1.55,-5.2],1.1),pin:Q=>Q.L("servo").some(p=>p.link)&&Q.ctl("keypad","servo"),

@@ -17,11 +17,11 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
  {const t=new B.DynamicTexture("dn",{width:256,height:64},sc,true),m=new B.StandardMaterial("dn",sc),g=t.getContext();g.fillStyle="#f3ead2";g.fillRect(0,0,256,64);g.fillStyle="#3a2716";g.font="bold 44px sans-serif";g.textAlign="center";g.fillText(N.toUpperCase(),128,48);t.update();m.diffuseTexture=t;m.emissiveColor=new B.Color3(.35,.35,.35);m.specularColor=B.Color3.Black();const p=B.MeshBuilder.CreatePlane("dn",{width:.5,height:.125},sc);p.material=m;p.parent=hs;p.position.set(0,.74,-.562);p.isPickable=false}
  /* his ball */
  const bl=make((b,s,q)=>s(0,0,0,.075,.075,.075,"leaf"));if(!M.tennis){M.P("tennis","#c8e03a",0,.8)}bl.getChildMeshes().forEach(m=>m.material=M.tennis);bl.setEnabled(false);let ball=null;
- let sel=null,path=null,pT=0,bk=0,seen=0,told=0,hap=0,sit=0,lie=0,spk=0,chase=0,stuck=0;
+ let sel=null,path=null,pT=0,bk=0,seen=0,told=0,hap=0,sit=0,lie=0,spk=0,chase=0,stuck=0,ST={};
  const me=()=>[cam3.position.x,cam3.position.y,cam3.position.z],dist=(x,z)=>Math.hypot(c.x-x,c.z-z),R=()=>X.toys().RV;
  const bark=(n=1)=>{for(let i=0;i<n;i++){const q=[c.x,.6,c.z,2.4];pingAt(q,410,i*.26,.05,"sawtooth",.13);pingAt(q,250,i*.26+.04,.09,"sawtooth",.13);pingAt(q,150,i*.26+.05,.08,"square",.05)}spk=.5;
   /* a bark is loud, so clap switches near him hear it */
-  X.parts().forEach(p=>{if(p.type==="clap"&&!p.on&&V3.dist(realPos((p.host||p).pos),[c.x,.5,c.z])<9){p.on=true;X.redraw()}})};
+  X.parts().forEach(p=>{if(p.type==="clap"&&V3.dist(realPos((p.host||p).pos),[c.x,.5,c.z])<14){ST.dogclap=1;if(!p.on){p.on=true;X.redraw()}}})};
  const whine=()=>{for(let i=0;i<6;i++)pingAt([c.x,.6,c.z],900+Math.sin(i)*120,i*.06,.06,"sine",.04)};
  /* walk or run to a place, around walls and through open doors */
  function go(x,z,dt,now,run,near=.4){if(dist(x,z)<near){path=null;return true}const rv=R();if(stuck&&now<pT&&!path)return false;if(!path||now>pT||Math.hypot(path.to[0]-x,path.to[1]-z)>1.2){pT=now+1400+Math.random()*400;const P=rv&&rv.pathTo([c.x,0,c.z],[x,0,z]);path=P?{P:[...P],to:[x,z]}:null;if(!P){stuck=1;c.tx=c.x;c.tz=c.z;return false}stuck=0}
@@ -34,7 +34,7 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
   c.tail.rotation.x=-.2-.5*Math.min(1,hap);c.tail.rotation.y=Math.sin(now/(hap>.2?62:150))*(hap>.2?.75:c.pl>.5?0:.3);c.tail.rotation.z=0;if(spk>0){spk-=dt;c.head.rotation.x-=.35*Math.abs(Math.sin(now/75))}
   c.g.position.set(c.x,(R()?R().gy(c.x,c.z):-.1)+(c.jp>0?Math.sin(Math.min(1,c.jp/.45)*Math.PI)*.35:0),c.z);if(c.jp>0)c.jp-=dt}
  function like(n){const w=c.love;c.love=Math.min(10,c.love+n);hap=4;keep();if(w<5&&c.love>=5)toast(N+" trusts you now. If a burglar comes, he will chase him.",4200)}
- return{c,name:N,get sel(){return sel},set sel(v){sel=v},get love(){return c.love},near:()=>dist(cam3.position.x,cam3.position.z),bark,
+ return{c,name:N,get ball(){return!!ball},get sel(){return sel},set sel(v){sel=v},get love(){return c.love},near:()=>dist(cam3.position.x,cam3.position.z),bark,
   hit(o,d,t){const v=[c.x-o[0],.35-o[1],c.z-o[2]],k=V3.dot3(v,d);return c.g.isEnabled(false)&&!floorOf(o[0])&&k>0&&k<Math.min(t+.6,5.5)&&V3.len(V3.sub(v,d.map(e=>e*k)))<.5?c:null},
   come(){if(dist(cam3.position.x,cam3.position.z)<60&&!floorOf(cam3.position.x)){c.come=9;hap=3;return true}return false},
   act(k){const m=me();if(k==="d_pet"){like(.5);c.jp=0;sit=1;whine();toast(c.love>=5?N+" leans on you.":N+" likes that.",1900)}
@@ -43,7 +43,7 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
    else if(k==="d_fo"){c.fo=c.fo?0:1;keep();hap=2;toast(c.fo?N+" follows you now.":N+" goes back home.",2200)}
    else if(k==="d_ball"){const y=X.yaw(),p=X.pitch();ball={p:[m[0]+Math.sin(y)*.4,m[1]-.15,m[2]+Math.cos(y)*.4],v:[Math.sin(y)*9*Math.cos(p),2.6-Math.sin(p)*7,Math.cos(y)*9*Math.cos(p)],st:"fly",t:0};bl.setEnabled(true);ping(500,0,.08,"triangle",.08);hap=3;bark(1)}
    else if(k==="d_x")sel=null},
-  tick(dt,now){if(!R())return;hap=Math.max(0,hap-dt);const m=me(),night=X.time()==="night",up=floorOf(m[0]),dm=up?99:dist(m[0],m[2]);sit=lie=0;c.gz=0;
+  tick(dt,now,S={}){if(!R())return;ST=S;hap=Math.max(0,hap-dt);const m=me(),night=X.time()==="night",up=floorOf(m[0]),dm=up?99:dist(m[0],m[2]);sit=lie=0;c.gz=0;
    /* the ball in the air, bouncing off whatever it hits */
    if(ball&&ball.st==="fly"){ball.t+=dt;const b=ball;b.v[1]-=9.8*dt;for(const a of[0,2]){const q=b.p[a]+b.v[a]*dt,x=a?b.p[0]:q,z=a?q:b.p[2];if(X.free3(x,z,b.p[1]-.05))b.p[a]=q;else b.v[a]*=-.4}b.p[1]+=b.v[1]*dt;const g=R().gy(b.p[0],b.p[2])+.04;if(b.p[1]<g){b.p[1]=g;if(b.v[1]<-1)pingAt(b.p,240,0,.05,"triangle",.08);b.v=[b.v[0]*.6,-b.v[1]*.45,b.v[2]*.6];if(Math.hypot(...b.v)<.6||b.t>5)b.st="lie"}bl.position.set(...b.p)}
    const BU=X.farm()&&X.farm().BU,b=!X.job()&&BU&&BU.at&&!floorOf(BU.at[0])&&BU.st!=="off"?BU.at:null;
@@ -55,5 +55,6 @@ function makeDog(X,make,far){const{B,sc,M,cam3}=X,HOME=[5.4,-13.2],N="Scout",T0=
    else if(c.fo&&!up){if(dm>2.3)go(m[0],m[2],dt,now,dm>5?5:dm>3.4?3:1.7,1.7);else{c.v*=.7;path=null;if(c.v<.1){sit=1;turn(m[0],m[2],dt)}}}
    else if(night){/* bed time */if(go(HOME[0],HOME[1]+.68,dt,now,1.4,.3)||c.bed){c.bed=1;c.v=0;c.x+=(HOME[0]-c.x)*Math.min(1,dt*2);c.z+=(HOME[1]+.4-c.z)*Math.min(1,dt*2);turn(HOME[0],HOME[1]+4,dt);lie=1}}
    else{/* sniff around the front yard */c.tk-=dt;if(c.tk<0){c.tk=5+Math.random()*9;c.wx=HOME[0]+(Math.random()-.6)*9;c.wz=HOME[1]+.4+Math.random()*5;c.nap=Math.random()<.3}if(c.wx!==undefined&&X.free3(c.wx,c.wz)&&!go(c.wx,c.wz,dt,now,0,.4)){}else{c.v*=.8;if(c.nap)lie=1;else c.gz=Math.sin(now/2600)>.1?1:0}}
+   if(X.job()&&X.job().dog&&now>bk&&!ball){/* he helps with the job */bk=now+4200;bark(2);hap=1}
    if(!night||c.fo||sel||ball||b)c.bed=0;if(!b)seen=0;if(sel&&dm>6){sel=null;X.redraw()}
    if(c.g.isEnabled(false))pose(dt,now)}}}
