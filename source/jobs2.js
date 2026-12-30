@@ -156,6 +156,16 @@ JG("Barn, yard and road",[
 ["Catch the lightning","back","Make it rain from the More menu, and catch a bolt with a lightning rod. Store it in a rechargeable battery.",["rod","recharge"],["+ 1.1","1.0 -"],Q=>Q.L("recharge").some(p=>p.soc>.5)&&(Q.E.zaps||0)>0,{rain:1}],
 ["Sun and wind","back","Use a solar panel and a wind turbine together to run one lamp, day or night.",["solar","wind","bulb"],["+ 2 -","1.1 0.1","1.0 0.0"],Q=>Q.src("solar")&&Q.src("wind")&&Q.on(LAMP).length]]);
 
+JG("Horses and the jail",[
+["Call the horses","paddock","Put a bell at the horse paddock, with a button. Ring it, and see who comes.",["battery","button","bell"],["+ 1 2 -"],Q=>(Q.E.hcame||0)>.5],
+["Feed the horses","paddock","The horses are hungry. Put up a feeder at the paddock and give it power.",["battery","feeder"],["+ 1 -"],Q=>(Q.E.hfed||0)>.5],
+["Breakfast for horses","paddock","Make the horse feeder run on a timer, so nobody has to get up early.",["battery","timer","feeder"],["+ 1 2 -"],Q=>Q.blink("feeder","paddock",3,"timer"),{val:{timer:1}}],
+["Lights for the evening ride","paddock","Hang string lights at the paddock that turn on by themselves when it gets dark.",["battery","light","strings"],["+ 1 2 -"],Q=>Q.ctl("light","strings","paddock"),{time:"eve"}],
+["Horse thief alarm","paddock","Make a siren go off when somebody sneaks up to the horses.",["battery","motion","siren"],["+ 1 2 -"],Q=>Q.ctl("motion","siren","paddock")],
+["Light up the jail","jail","The jail is dark at night. Put up a floodlight that turns on by itself.",["battery","light","flood"],["+ 1 2 -"],Q=>Q.ctl("light","flood","jail"),{time:"night"}],
+["Watch the burglar","jail","Point a camera at the jail, so the sheriff can keep an eye on the burglar.",["battery","camera"],["+ 1 -"],Q=>Q.on("camera","jail").length],
+["Jail break alarm","jail","Make a noise go off when something crosses a light beam by the jail.",["battery","beam","buzzer"],["+ 1 2 -"],Q=>Q.ctl("beam",NOISE,"jail")]]);
+
 /* turn the short form into jobs the house understands */
 const WINS=["That works. Nice job.","It works, and you built it.","Perfect. That is good wiring.","Look at that. It works.","Done, and done right.","That is exactly it."];
 {const MC={den:3,music:3,bath:3,bunk:3,living:3,bedroom:3,porch:3,front:3,kitchen:3,barn:4,stage:6,green:6,hangar:6};
