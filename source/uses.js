@@ -1,6 +1,7 @@
 /* ===== things upstairs and downstairs that you can use: tap one and it does its job ===== */
 const FACTS=["A battery pushes, a wire carries, and a bulb slows it down. That slowing down is what makes the light.","Lightning is hotter than the outside of the sun. A lightning rod gives it an easy way into the ground.","A magnet is hiding in every motor. Electricity makes it spin.","Birds can sit on a power line because they touch only one wire. There is no loop through them.","Two batteries in a row push twice as hard. Side by side they last twice as long.","A switch is just a gap in the wire that you can close.","Water with salt in it lets electricity through very well. That is why wires and puddles do not mix.","The first computer bug was a real moth, stuck in a machine in 1947.","Your heart beats because of tiny electric signals.","An electric eel can make 600 volts or more, enough to stun a horse.","A fuse is a wire that is made to break first, so nothing else does.","A solar panel is a slice of sand that got cleaned up very, very well."];
 function makeUses(X){const{B,sc,M,sg,SOL,cam3}=X,V=(x,y,z)=>new B.Vector3(x,y,z),OX={"-1":0,0:0,1:U1,2:U2},L=[],T=[],lit=[],roots={};
+ let pianoKey=()=>false,pianoTick=()=>{};
  const root=f=>{if(!roots[f]){const g=new B.TransformNode("use",sc);g.position.set(f<0?77:OX[f],0,0);roots[f]=g}return roots[f]};
  const grp=(par,x,y,z)=>{const g=new B.TransformNode("u",sc);g.position.set(x,y,z);g.parent=par;return g};
  const put=(m,mat,par,c=1)=>{m.material=typeof mat==="string"?M[mat]:mat;m.parent=par;m.isPickable=false;m.receiveShadows=true;m.mg=c?2:1;if(c)sg.addShadowCaster(m);return m};
@@ -106,7 +107,14 @@ function makeUses(X){const{B,sc,M,sg,SOL,cam3}=X,V=(x,y,z)=>new B.Vector3(x,y,z)
   /* television */
   {let ch=0;const m=M.tvs,off=box(G,73.55,.67,-5.856,75.25,1.63,-5.848,"black",.002);off.mg=0;off.setEnabled(false);use(f,[73.4,.5,-5.95,75.4,1.75,-5.75],"Television",()=>{ch=(ch+1)%4;off.setEnabled(ch===3);if(m)m.emissiveColor.set(...[[1,1,1],[1,.45,.35],[.4,1,.6],[1,1,1]][ch]);say(ch===3?"Off.":"Channel "+(ch+2)+".",1300);click(f,[74.4,1.2,-5.8],ch!==3)})}
   /* piano: the key you tap is the note you hear */
-  use(f,[79.25,.6,-5.45,80.85,1.0,-5.05],"Piano",p=>{const k=Math.max(0,Math.min(20,Math.floor((p[0]-79.34)/1.42*21))),n=[0,2,4,5,7,9,11][k%7]+12*Math.floor(k/7);snd(f,[80,1,-5.4],()=>{const q=196*Math.pow(2,n/12);ping(q,0,.9,"triangle",.2);ping(q*2,0,.4,"sine",.06)})});
+  use(f,[79.25,.6,-5.45,80.85,1.0,-5.05],"Piano",p=>{const k=Math.max(0,Math.min(20,Math.floor((p[0]-79.34)/1.42*21))),n=[0,2,4,5,7,9,11][k%7]+12*Math.floor(k/7);note(n-5);openP()});
+ /* the piano opens on your screen too. Keys 1 to 0 are the white keys, from C up */
+ const WH=[0,2,4,5,7,9,11,12,14,16],nearP=()=>{const c=X.cam3.position;return Math.hypot(c.x-80.05,c.z+4.6)<2.6};let pno=null;
+ function note(n){snd(f,[80,1,-5.4],()=>{const q=261.63*Math.pow(2,n/12);ping(q,0,.9,"triangle",.2);ping(q*2,0,.4,"sine",.06)})}
+ function openP(){if(pno)return;pno=document.createElement("div");pno.id="pno";pno.innerHTML=WH.map((n,i)=>`<i data-n="${n}">${(i+1)%10}${[0,2,5,7,9].includes(n%12)&&i<9?`<s data-n="${n+1}"></s>`:""}</i>`).join("")+"<button>Close</button>";$("low3").insertBefore(pno,$("bar3"));pno.querySelector("button").onclick=shutP;pno.onpointerdown=e=>{const k=e.target.closest("[data-n]");if(k){e.preventDefault();audio();hitP(+k.dataset.n)}}}
+ const shutP=()=>{if(pno){pno.remove();pno=null}};
+ function hitP(n){note(n);const k=pno&&pno.querySelector(`[data-n="${n}"]`);if(k){k.classList.add("dn");setTimeout(()=>k.classList.remove("dn"),220)}}
+ pianoKey=k=>{const i="1234567890".indexOf(k);if(i<0||k.length!==1||!nearP())return false;openP();hitP(WH[i]);return true};pianoTick=()=>{if(pno&&!nearP())shutP()};
   use(f,[81.4,0,-3.85,82.95,1.35,-2.5],"Drums",p=>{const y=p[1],x=p[0];snd(f,[82.2,.6,-3.2],()=>{if(y>1.05)for(let i=0;i<6;i++)ping(3200+Math.random()*4200,i*.012,.25,"square",.022);else if(y>.68){const t=x<82.2?210:170;ping(t,0,.2,"triangle",.24);ping(t*.6,.02,.22,"sine",.2)}else if(x>82.6){ping(95,0,.3,"triangle",.3)}else{ping(62,0,.28,"sine",.45);ping(120,0,.06,"square",.12)}})});
   for(const[z,o,n]of[[-4.6,1,"Orange guitar"],[-1.2,2,"Blue guitar"]]){let c=0;use(f,[83.8,1.0,z-.25,84,2.4,z+.25],n,()=>{const C=[[0,4,7,12,16],[5,9,12,17,21],[7,11,14,19,23],[0,4,7,12,16]][c++%4];snd(f,[83.9,1.4,z],()=>C.forEach((k,i)=>ping(110*o*Math.pow(2,k/12),i*.035,.9,o===1?"sawtooth":"triangle",o===1?.045:.1)))})}
   /* darts */
@@ -125,7 +133,7 @@ function makeUses(X){const{B,sc,M,sg,SOL,cam3}=X,V=(x,y,z)=>new B.Vector3(x,y,z)
  return{list:L,lights:()=>lit.filter(o=>o.on&&X.shown(floorOf(o.pos[0]))).map(o=>({type:"bulb",pos:o.pos,nrm:o.nrm,I:.1,R:90})),
   tap(o,d,wall,part){const h=hit(o,d,wall+.32);if(!h||h.t>part)return false;h.u.go(h.p);return true},
   hint(c,now,sp2){if(X.job()||!floorOf(cam3.position.x))return;if(now>ht){ht=now+160;const y=X.yaw(),t=X.pitch(),o=[cam3.position.x,cam3.position.y,cam3.position.z],d=[Math.sin(y)*Math.cos(t),-Math.sin(t),Math.cos(y)*Math.cos(t)],w=X.cast(o,d);const h=hit(o,d,(w?w.t:99)+.32);hu=h&&h.u}if(!hu)return;const b=hu.b,z=sp2([(b[0]+b[3])/2,Math.min(b[4]+.12,2.3),(b[2]+b[5])/2]);if(!z)return;c.save();c.font="600 15px system-ui,sans-serif";c.textAlign="center";const w=c.measureText(hu.n).width+20;c.fillStyle="#101820d0";c.beginPath();if(c.roundRect)c.roundRect(z[0]-w/2,z[1]-26,w,26,8);else c.rect(z[0]-w/2,z[1]-26,w,26);c.fill();c.fillStyle="#ffd34d";c.fillText(hu.n,z[0],z[1]-8);c.restore()},
-  tick(dt,now){for(const f in roots){const v=X.shown(+f);if(roots[f].isEnabled(false)!==v)roots[f].setEnabled(v)}for(const t of T)t(dt,now)}}}
+  key:k=>pianoKey(k),tick(dt,now){pianoTick();for(const f in roots){const v=X.shown(+f);if(roots[f].isEnabled(false)!==v)roots[f].setEnabled(v)}for(const t of T)t(dt,now)}}}
 /* names of parts, and which ones can be handed to you */
 const T3=k=>typeof MINE!=="undefined"?true:!!window.document&&!!PARTOK(k),PARTOK=k=>{try{return!!T[k]}catch(e){return false}},nm=k=>T[k].n.toLowerCase().replace("9v","9 volt").replace("led","LED"),PWORDS=()=>{const o={};PGRP.forEach(g=>g[1].forEach(k=>o[k]=1));return o};
 /* ---- two small arcade games ---- */

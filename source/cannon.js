@@ -25,11 +25,11 @@ function makeCannon(X,{grp,box,rod,ball,put,spray}){
  function set(kind){k=kind;cans.forEach(put0);crates.forEach(put0);shots.forEach(s=>{s.v=null;s.g.position.y=-9});bits.forEach(b=>{b.v=null;b.m.position.y=-9});splats.forEach(m=>m.setEnabled(false));gs=gv=tdn=tA=0;go2=null;hits=0;turn=[0,0];wasL=false;const f=kind===null?free0:{yaw:kind==="cannon"?-.55:0,pit:.2,pow:11,p:HOME};yaw=f.yaw;pit=f.pit;pow=f.pow;can0.position.set(f.p[0],-.1,f.p[1]);pose()}
  function solve(){yaw=0;pit=.2;pow=11;can0.position.set(HOME[0],-.1,HOME[1]);pose()}
  function knock(L,p,R){/* the ones it touches fly, and whatever was standing on them comes down too */
-  let n=0;const kick=(c,f)=>{if(c.v)return;n++;c.v=[(Math.random()-.5)*4*f+(c.h[0]-p[0])*3,(1.6+Math.random()*3)*f,(2+Math.random()*3.5)*f,Math.random()*9*f,Math.random()*9*f];ping((c.s>.4?120:700)+Math.random()*(c.s>.4?90:900),.02*n,.12,c.s>.4?"square":"triangle",.07)};
+  let n=0;const kick=(c,f)=>{if(c.v)return;n++;c.v=[(Math.random()-.5)*4*f+(c.h[0]-p[0])*3,(1.6+Math.random()*3)*f,(2+Math.random()*3.5)*f,Math.random()*9*f,Math.random()*9*f];pingAt([p[0],1,p[2],3],(c.s>.4?120:700)+Math.random()*(c.s>.4?90:900),.02*n,.12,c.s>.4?"square":"triangle",.07)};
   L.forEach(c=>{if(V3.dist(c.h,p)<R)kick(c,1)});for(let q=0;q<3;q++)L.forEach(c=>{if(!c.v&&c.r&&L.some(b=>b.v&&b.r===c.r-1&&Math.abs(b.x-c.x)<.12))kick(c,.45)});return n}
  function burst(p,n,v){for(let i=0;i<12;i++){const b=bits[bi=(bi+1)%bits.length];b.m.position.set(...p);b.t=2.5+Math.random();b.v=[n[0]*1.6+v[0]*.12+(Math.random()-.5)*3,1+n[1]*1.4+Math.random()*2.2,n[2]*1.6+v[2]*.12+(Math.random()-.5)*3]}
-  const s=splats[si=(si+1)%splats.length];s.setEnabled(true);s.position.set(p[0]+n[0]*.015,p[1]+n[1]*.015,p[2]+n[2]*.015);s.rotation.set(n[1]?Math.PI/2:0,n[0]?Math.PI/2:0,0);const z=.7+Math.random()*.5;s.scaling.setAll(z);ping(150,0,.12,"square",.12);ping(80,.03,.18,"sawtooth",.1)}
- function fire(){const s=shots.find(s=>!s.v);if(!s)return;const d=dir(),m=muz();s.v=d.map(c=>c*pow);s.g.position.set(...m);s.age=0;for(let i=0;i<4;i++)ping(70-i*9,i*.03,.35,"square",.16);boom=.25;X.puff(m[0],m[1],m[2],9)}
+  const s=splats[si=(si+1)%splats.length];s.setEnabled(true);s.position.set(p[0]+n[0]*.015,p[1]+n[1]*.015,p[2]+n[2]*.015);s.rotation.set(n[1]?Math.PI/2:0,n[0]?Math.PI/2:0,0);const z=.7+Math.random()*.5;s.scaling.setAll(z);pingAt(p,150,0,.12,"square",.12);pingAt(p,80,.03,.18,"sawtooth",.1)}
+ function fire(){const s=shots.find(s=>!s.v);if(!s)return;const d=dir(),m=muz();s.v=d.map(c=>c*pow);s.g.position.set(...m);s.age=0;for(let i=0;i<4;i++)pingAt([...m,6],70-i*9,i*.03,.35,"square",.16);boom=.25;X.puff(m[0],m[1],m[2],9)}
  const say1=t=>{hits++;toast(t,1800)};
  function hitSolid(p){for(const s of SOL){const b=s.b;if(s===own||s.tag==="ground"||s.floor||!s.walk&&s.tag!=="wall")continue;if(p[0]>b[0]&&p[0]<b[3]&&p[1]>b[1]&&p[1]<b[4]&&p[2]>b[2]&&p[2]<b[5]){let best=9,n=[0,1,0],q=p.slice();for(let a=0;a<3;a++)for(const e of[0,1]){if(a===1&&!e)continue;const D=Math.abs(p[a]-b[a+3*e]);if(D<best){best=D;n=[0,0,0];n[a]=e?1:-1;q=p.slice();q[a]=b[a+3*e]}}return{p:q,n}}}return null}
  function step(p){/* what does a pumpkin at p run into? */
@@ -37,14 +37,14 @@ function makeCannon(X,{grp,box,rod,ball,put,spray}){
   if(Math.abs(p[2]-17.5)<.14&&Math.hypot(p[0]+1.6,p[1]-1.17)<.62)return"gong";if(tA<.5&&Math.abs(p[2]-22)<.16&&Math.hypot(p[0]-rail.position.x-tgt.position.x,p[1]-1.07)<.62)return"tgt";return null}
  function tick(dt,now,pull){let sh=false,win=false;
   if(turn[0]||turn[1]){yaw+=turn[0]*dt*.55;pit=Math.max(0,Math.min(1.15,pit+turn[1]*dt*.4));pose();sh=true}
-  if(go2){const x=can0.position.x,z=can0.position.z,dx=go2[0]-x,dz=go2[1]-z,L=Math.hypot(dx,dz),s=Math.min(L,dt*2.6);if(L<.02){go2=null;keep();ropeUp()}else{can0.position.x+=dx/L*s;can0.position.z+=dz/L*s;stand();if(Math.random()<dt*9)ping(90+Math.random()*30,0,.05,"triangle",.05);ropeUp()}sh=true}
+  if(go2){const x=can0.position.x,z=can0.position.z,dx=go2[0]-x,dz=go2[1]-z,L=Math.hypot(dx,dz),s=Math.min(L,dt*2.6);if(L<.02){go2=null;keep();ropeUp()}else{can0.position.x+=dx/L*s;can0.position.z+=dz/L*s;stand();if(Math.random()<dt*9)pingAt([can0.position.x,1,can0.position.z],90+Math.random()*30,0,.05,"triangle",.05);ropeUp()}sh=true}
   if(pull&&!wasL){cans.every(c=>c.v)&&cans.forEach(put0);fire()}wasL=pull;boom=Math.max(0,boom-dt);brl.position.z=-boom*.7*Math.cos(pit);brl.position.y=.48-boom*.7*Math.sin(pit);if(boom)sh=true;
   shots.forEach(s=>{if(!s.v)return;sh=true;s.age+=dt;const p=[s.g.position.x,s.g.position.y,s.g.position.z],N=4;for(let i=0;i<N&&s.v;i++){const h=dt/N;s.v[1]-=G*h;for(let a=0;a<3;a++)p[a]+=s.v[a]*h;const w=step(p);
     if(w==="cans"){knock(cans,p,.62);s.v=s.v.map((c,a)=>a===2?c*.4:c*.5);if(!s.got){s.got=1;say1(cans.every(c=>c.v)?"Every last can!":"Some of the cans! Get the rest.")}}
     else if(w==="crates"){knock(crates,p,.75);burst(p,[0,0,-1],s.v);s.v=null;say1("Crash! Down come the crates.")}
-    else if(w==="gong"){gv=2.6;burst([p[0],p[1],17.46],[0,0,-1],s.v);s.v=null;[196,247,392,523].forEach((f,i)=>ping(f*.5,i*.012,2.2,"sine",.13));say1("Gong!")}
-    else if(w==="tgt"){tdn=4;const r=Math.hypot(p[0]-rail.position.x-tgt.position.x,p[1]-1.07);burst([p[0],p[1],21.95],[0,0,-1],s.v);s.v=null;ping(880,0,.1,"square",.1);say1(r<.2?"Bullseye!":"Hit the target!")}
-    else if(Math.hypot(p[0]-2.6,p[2]-9.6)<.75&&p[1]<.16){for(let q=0;q<46;q++)spray(p[0],.15,p[2],(Math.random()-.5)*2.4,1.5+Math.random()*3,(Math.random()-.5)*2.4);s.v=null;ping(320,0,.2,"sine",.1);say1("Splash! Right in the pond.")}
+    else if(w==="gong"){gv=2.6;burst([p[0],p[1],17.46],[0,0,-1],s.v);s.v=null;[196,247,392,523].forEach((f,i)=>pingAt([p[0],p[1],p[2],5],f*.5,i*.012,2.2,"sine",.13));say1("Gong!")}
+    else if(w==="tgt"){tdn=4;const r=Math.hypot(p[0]-rail.position.x-tgt.position.x,p[1]-1.07);burst([p[0],p[1],21.95],[0,0,-1],s.v);s.v=null;pingAt(p,880,0,.1,"square",.1);say1(r<.2?"Bullseye!":"Hit the target!")}
+    else if(Math.hypot(p[0]-2.6,p[2]-9.6)<.75&&p[1]<.16){for(let q=0;q<46;q++)spray(p[0],.15,p[2],(Math.random()-.5)*2.4,1.5+Math.random()*3,(Math.random()-.5)*2.4);s.v=null;pingAt(p,320,0,.2,"sine",.1);say1("Splash! Right in the pond.")}
     else{const q=hitSolid(p);if(q){burst(q.p,q.n,s.v);s.v=null}else if(p[1]<-.05){p[1]=-.08;burst(p,[0,1,0],s.v);s.v=null}else if(s.age>12)s.v=null}}
    if(s.v){s.g.position.set(...p);s.g.rotation.x+=dt*9}else{s.g.position.y=-9;s.got=0}});
   bits.forEach(b=>{if(b.t<=0)return;b.t-=dt;const q=b.m.position;if(b.t<=0){q.y=-9;return}if(b.v){b.v[1]-=9*dt;q.x+=b.v[0]*dt;q.y+=b.v[1]*dt;q.z+=b.v[2]*dt;b.m.rotation.x+=dt*8;if(q.y<-.08){q.y=-.08;b.v=null}}});

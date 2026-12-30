@@ -84,7 +84,7 @@ function makeRocket(X,{grp,box,rod,put,pad,rk,chute}){
  /* cameras you mount and rovers can use the laptop too */
  let allL=null,allT=0;const everything=now=>{if(!allL||now>allT||now<allT-5000){allT=now+1500;allL=sc.meshes.filter(m=>m.isEnabled()&&m.isVisible&&m.material&&!only.includes(m)&&!SCR.includes(m)&&m!==dome)}return allL};
  const feedOf=()=>fi>0?feeds[fi-1]:null;
- function eye(p,now){const M4=(q,yaw,pit)=>{rcam.position.set(...q);rcam.rotation.set(pit,yaw,0)};if(p.chase){M4(p.pos,p.hd,.2);zoom(1.2);return}if(p.type==="rover"){const h=p.hd||0;M4([p.pos[0]+Math.sin(h)*.17,p.pos[1]+.27,p.pos[2]+Math.cos(h)*.17],h,.06);zoom(1.15);return}
+ function eye(p,now){const M4=(q,yaw,pit)=>{rcam.position.set(...q);rcam.rotation.set(pit,yaw,0)};if(p.chase){M4(p.pos,p.hd,.2);zoom(1.2);return}if(p.type==="rover"){const h=p.hd||0,l=p.lk||[0,0],y=h+l[0],s=stairH(p.pos[0],p.pos[2]);M4([p.pos[0]+Math.sin(y)*.09+Math.sin(h)*.03,p.pos[1]+.33+(p.hy||0),p.pos[2]+Math.cos(y)*.09+Math.cos(h)*.03],y,.06-l[1]-(p.tl||0)*Math.cos(l[0]));zoom(1.15/(p.zx||1));return}
   const f=frameOf(p.nrm),l=p.eyeL=p.eyeL||[0,0],w=p.look||[0,0];l[0]+=(w[0]-l[0])*.1;l[1]+=(w[1]-l[1])*.1;const a=-l[0],b=l[1],d=V3.add(V3.add(p.nrm.map(c=>c*Math.cos(a)*Math.cos(b)),f.r,Math.sin(a)*Math.cos(b)),f.u,Math.sin(b));M4(V3.add(p.pos,p.nrm,.24),Math.atan2(d[0],d[2]),-Math.asin(Math.max(-1,Math.min(1,d[1])))+(p.see||p.man?0:p.nrm[1]?0:.18));const z=p.man?.95:p.see?Math.max(.34,Math.min(1.1,2.4/p.see[2])):1.1;p.zm=(p.zm||1.1)+(z-(p.zm||1.1))*.06;zoom(p.zm)}
  function launch(){if(rs!=="pad"||hot)return false;GO=reach(bats);TOP=GO[0];top=0;rs="count";t=0;beat=4;said=0;said2=0;hot=true;big=1;show=1;return true}
  function reset(){rs="pad";t=0;h=0;spd=0;hot=false;show=0;big=0;sepT=-1;top=0;boost.setEnabled(false);chute.setEnabled(false);flame.setEnabled(false);trail.setEnabled(false);trA=0;rk.position.set(0,.1,0);rk.scaling.setAll(1);rk.rotation.z=0;list0=null}
@@ -98,11 +98,11 @@ function makeRocket(X,{grp,box,rod,put,pad,rk,chute}){
   const y0=372,y1=262,x=24,ML=[[0,"Barn"],[2300,"Clouds"],[11000,"Jets"],[SPACE,"Space"]];if(TOP>SPACE*1.01){if(TOP>4e8)ML.push([3.844e8,"Moon"]);ML.push([TOP,GO[1].length<13?GO[1][0].toUpperCase()+GO[1].slice(1):"Top"])}
   const N=ML.length-1,frac=v=>{for(let i=0;i<N;i++)if(v<=ML[i+1][0]){const a=Math.log(1+ML[i][0]),b=Math.log(1+ML[i+1][0]);return(i+(Math.log(1+v)-a)/(b-a))/N}return 1};g.strokeStyle="#4a7a60";g.lineWidth=3;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();ML.forEach(([,n],i)=>{const y=y0-(y0-y1)*i/N;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.stroke();T(n,x+34,y+6,16,"#a9d8bd")});const y=y0-(y0-y1)*frac(h);g.fillStyle="#ff6a4a";g.beginPath();g.moveTo(x+12,y);g.lineTo(x+28,y-9);g.lineTo(x+28,y+9);g.fill();tel.update()}
  function tick(dt,now,heat,nb){{const L=eyes(),c=feedOf();if(L.length&&(L.length!==feeds.length||now>znT||now<znT-3000)){znT=now+1000;camNames(L)}feeds=L;fi=c?L.indexOf(c)+1:Math.min(fi,L.length);if(rs!=="pad")fi=0}if(rs==="pad"){if(nb!==bats)tw=0;bats=nb}let ev=null;const p0=h;if(!heat)hot=rs!=="pad"&&hot;
-  if(rs==="count"){t+=dt;const n=Math.ceil(3.2-t);if(n<beat){beat=n;ping(n>0?880:1320,0,n>0?.12:.4,"square",.09)}if(!said){said=1;call("count")}if(Math.random()<.5)X.puff(PX,.05,PZ,1);if(t>=3.2){rs="up";t=0;said=0;trail.setEnabled(true);trA=.55;list0=near0();for(let i=0;i<30;i++)ping(48+Math.random()*50,i*.12,.35,"sawtooth",.07*(1-i/34))}}
-  else if(rs==="up"){t+=dt;h=lift(t);if(t<1.6)X.puff(PX+(Math.random()-.5)*1.4,.1,PZ+(Math.random()-.5)*1.4,2);if(h<110)X.puff(PX,h-.1,PZ,2);if(sepT<0&&h>700&&TOP>5000){sepT=0;ping(160,0,.25,"square",.12);ping(90,.05,.4,"sawtooth",.1);call("stage")}if(t>=UP){rs="hang";t=0}if(said<1&&h>=SPACE*.98){said=1;call("space")}}
+  if(rs==="count"){t+=dt;const n=Math.ceil(3.2-t);if(n<beat){beat=n;pingAt([PX,1,PZ,9],n>0?880:1320,0,n>0?.12:.4,"square",.09)}if(!said){said=1;call("count")}if(Math.random()<.5)X.puff(PX,.05,PZ,1);if(t>=3.2){rs="up";t=0;said=0;trail.setEnabled(true);trA=.55;list0=near0();for(let i=0;i<30;i++)pingAt([PX,1,PZ,9],48+Math.random()*50,i*.12,.35,"sawtooth",.07*(1-i/34))}}
+  else if(rs==="up"){t+=dt;h=lift(t);if(t<1.6)X.puff(PX+(Math.random()-.5)*1.4,.1,PZ+(Math.random()-.5)*1.4,2);if(h<110)X.puff(PX,h-.1,PZ,2);if(sepT<0&&h>700&&TOP>5000){sepT=0;pingAt([PX,1,PZ,9],160,0,.25,"square",.12);pingAt([PX,1,PZ,9],90,.05,.4,"sawtooth",.1);call("stage")}if(t>=UP){rs="hang";t=0}if(said<1&&h>=SPACE*.98){said=1;call("space")}}
   else if(rs==="hang"){t+=dt;h=TOP*(1+.004*Math.sin(t/HANG*Math.PI));if(!said2&&GO[2]&&t>.2){said2=1;const c=LINE[GO[1]];if(c)call(c)}if(t>HANG+(GO[2]?3.5:0)){rs="down";t=0;said=0}}
-  else if(rs==="down"){t+=dt;const x=Math.min(1,t/DN);h=Math.exp(Math.log(TOP)+(Math.log(62)-Math.log(TOP))*Math.pow(x,1.35));if(x>=1){rs="chute";t=0;chute.setEnabled(true);list0=near0();call("home");ping(200,0,.2,"triangle",.12)}}
-  else if(rs==="chute"){t+=dt;h=Math.max(0,h-dt*(4.2+46*Math.exp(-t*1.25)));if(h<=0){rs="pad";t=0;landT=now+9000;chute.setEnabled(false);ev="landed";ping(120,0,.15,"square",.1);X.puff(PX,.1,PZ,5)}}
+  else if(rs==="down"){t+=dt;const x=Math.min(1,t/DN);h=Math.exp(Math.log(TOP)+(Math.log(62)-Math.log(TOP))*Math.pow(x,1.35));if(x>=1){rs="chute";t=0;chute.setEnabled(true);list0=near0();call("home");pingAt([PX,1,PZ,9],200,0,.2,"triangle",.12)}}
+  else if(rs==="chute"){t+=dt;h=Math.max(0,h-dt*(4.2+46*Math.exp(-t*1.25)));if(h<=0){rs="pad";t=0;landT=now+9000;chute.setEnabled(false);ev="landed";pingAt([PX,1,PZ,9],120,0,.15,"square",.1);X.puff(PX,.1,PZ,5)}}
   top=Math.max(top,h);const v=Math.abs(h-p0)/Math.max(dt,1e-4)*2.237;spd+=((rs==="hang"||rs==="pad"?0:v/(1+v/3900))-spd)*Math.min(1,dt*5);
   const fly=rs!=="pad"&&rs!=="count";
   /* seen from the yard: it shrinks to a dot when it is far away */
@@ -124,25 +124,28 @@ function makeRocket(X,{grp,box,rod,put,pad,rk,chute}){
   return{ev,shadow:fly&&h<45,fly}}
  /* ---- the big picture on your own screen ---- */
  let R=null,win=null,sizing=0;try{win=JSON.parse(localStorage.getItem("sc-win"))}catch(e){}
- const steerable=()=>{const f=feedOf();return rs==="pad"&&f&&f.type==="camera"?f:null};
+ const steerable=()=>{const f=feedOf();return rs==="pad"&&f&&f.type==="camera"?f:null},/* pictures you can turn by dragging */turns=()=>{const f=feedOf();return rs==="pad"&&f&&!f.chase&&(f.type==="camera"||f.type==="rover")?f:null},BARH=26;
  const fit2=(w,hh,top0)=>{const mx=Math.max(170,Math.min(w-20,(hh-top0-20)*2));win.w=Math.max(170,Math.min(mx,win.w));win.x=Math.max(10,Math.min(w-10-win.w,win.x));win.y=Math.max(top0,Math.min(Math.max(top0,hh-14-win.w/2),win.y))};
  function hud(oc,w,hh,now){if(!show){hudS.setEnabled(false);R=null;return}
-  const top0=$("hud3").getBoundingClientRect().bottom-$("walk").getBoundingClientRect().top+10;let W,x,y;
-  if(win&&rs==="pad"){fit2(w,hh,top0);W=win.w;x=win.x;y=win.y}else{W=Math.min(big?w-24:w*.56,big?Math.min(620,hh*.95):300);x=w-W-12;y=Math.min(top0,hh-W/2-20)}
+  const top0=$("hud3").getBoundingClientRect().bottom-$("walk").getBoundingClientRect().top+10+BARH;let W,x,y;
+  if(win&&rs==="pad"){fit2(w,hh,top0);W=win.w;x=win.x;y=win.y}else{W=Math.min(big?w-24:w*.56,big?Math.min(620,hh*.95):300);if(feedOf()&&feedOf().hand){const lo=$("low3").getBoundingClientRect().top-$("walk").getBoundingClientRect().top;W=Math.max(170,Math.min(W,(lo-top0-12)*2))}x=w-W-12;y=Math.min(top0,hh-W/2-20)}
   const Hh=W/2,f=steerable(),V0=W*.72;R=[x,y,W,Hh,w,hh,top0];
   const d=.3,ph=Math.tan(cam3.fov/2)*d*2/hh;hudS.setEnabled(true);hudS.scaling.setAll(W*ph);hudS.position.set((x+W/2-w/2)*ph,(hh/2-y-Hh/2)*ph,d);
   oc.clearRect(x-8,y-8,W+16,Hh+16);oc.lineJoin="round";oc.lineWidth=8;oc.strokeStyle="#22262b";oc.strokeRect(x-3,y-3,W+6,Hh+6);oc.lineWidth=1.5;oc.strokeStyle="#6b737c";oc.strokeRect(x-7,y-7,W+14,Hh+14);
+  /* the bar on top: drag it to move the window */
+  if(rs==="pad"){oc.clearRect(x-8,y-BARH-9,W+16,BARH+2);oc.fillStyle="#22262b";oc.beginPath();oc.roundRect(x-7,y-BARH-8,W+14,BARH+2,[9,9,0,0]);oc.fill();oc.fillStyle="#9aa3ad";for(let i=0;i<9;i++)for(let j=0;j<2;j++){oc.beginPath();oc.arc(x+W/2-28+i*7,y-BARH/2-11+j*7,1.6,0,7);oc.fill()}}
   oc.textBaseline="middle";oc.textAlign="left";
   if(rs==="pad"){/* grab corners */oc.lineCap="round";oc.lineWidth=5;oc.strokeStyle=sizing?"#fff":"#ffc53d";const q=Math.min(20,W*.08);for(const[cx,cy,a,b]of[[x-3,y-3,1,1],[x+W+3,y-3,-1,1],[x-3,y+Hh+3,1,-1],[x+W+3,y+Hh+3,-1,-1]]){oc.beginPath();oc.moveTo(cx+a*q,cy);oc.lineTo(cx,cy);oc.lineTo(cx,cy+b*q);oc.stroke()}
    /* close */const bx=x+V0-19,by=y+20;oc.fillStyle="#22262bdd";oc.beginPath();oc.arc(bx,by,14,0,7);oc.fill();oc.lineWidth=2.6;oc.strokeStyle="#fff";oc.beginPath();oc.moveTo(bx-5,by-5);oc.lineTo(bx+5,by+5);oc.moveTo(bx+5,by-5);oc.lineTo(bx-5,by+5);oc.stroke();oc.lineCap="butt"}
   const pill=(s,px,py,on,mid)=>{oc.font="600 12.5px system-ui,sans-serif";const m=oc.measureText(s).width+18;if(mid)px-=m/2;oc.fillStyle=on?"#ffc53d":"#22262bdd";oc.beginPath();oc.roundRect(px,py-13,m,26,8);oc.fill();oc.fillStyle=on?"#1b1d20":"#fff";oc.fillText(s,px+9,py+.5);return m};
   if(Math.floor(now/600)%2){oc.fillStyle="#ff3b30";oc.beginPath();oc.arc(x+15,y+20,5,0,7);oc.fill()}
   const nm=f?f.zn||"Camera":feedOf()?feedOf().zn||"Rover":"Rocket camera";pill(nm,x+26,y+20,f&&f.man);
-  if(rs!=="pad")pill(big?"Tap to make it small":"Tap to make it big",x+V0/2,y+Hh-18,0,1);else if(f&&power(f)>.1&&W>=230)pill(f.man?(f.mv?"You are turning it":"Swipe here to turn it"):W<330?"Tap its name to turn it":"Drag to move. Tap its name to turn it",x+V0/2,y+Hh-18,0,1)}
+  if(rs!=="pad")pill(big?"Tap to make it small":"Tap to make it big",x+V0/2,y+Hh-18,0,1);else if(f&&power(f)>.1&&W>=230)if(!f.man||f.mv)pill(f.mv?"You are turning it":W<330?"Drag here to turn it":"Drag the picture to turn the camera",x+V0/2,y+Hh-18,0,1)}
  /* fingers on the picture: a corner makes it bigger or smaller, a swipe turns the camera */
- function grab(sx,sy){if(!R||rs!=="pad")return null;const[x,y,W,Hh]=R,V0=W*.72;if(sx<x-22||sx>x+W+22||sy<y-22||sy>y+Hh+22)return null;for(const[cx,cy,a,b]of[[x,y,-1,-1],[x+W,y,1,-1],[x,y+Hh,-1,1],[x+W,y+Hh,1,1]])if(Math.abs(sx-cx)<26&&Math.abs(sy-cy)<26&&!(b<0&&a<0&&sx>x+22&&sy>y+8))return{k:"size",a,b,x,y,W,Hh};if(sx<x||sx>x+W||sy<y||sy>y+Hh)return null;const st=steerable();return st&&st.man&&sx<x+V0&&sy>y+38?{k:"turn",f:st}:{k:"move",x,y,W}}
+ function grab(sx,sy){if(!R||rs!=="pad")return null;const[x,y,W,Hh]=R,V0=W*.72;if(sy<y-3&&sy>y-BARH-10&&sx>x-6&&sx<x+W+6)return{k:"move",x,y,W};if(sx<x-22||sx>x+W+22||sy<y-22||sy>y+Hh+22)return null;for(const[cx,cy,a,b]of[[x,y,-1,-1],[x+W,y,1,-1],[x,y+Hh,-1,1],[x+W,y+Hh,1,1]])if(Math.abs(sx-cx)<26&&Math.abs(sy-cy)<26&&!(b<0&&a<0&&sx>x+22&&sy>y+8))return{k:"size",a,b,x,y,W,Hh};if(sx<x||sx>x+W||sy<y||sy>y+Hh)return null;const st=turns();return st&&sx<x+V0?{k:"turn",f:st}:null}
  function drag(g,dx,dy,sx,sy){if(g.k==="size"){const a=g.a*dx,b=2*g.b*dy,W=g.W+(Math.abs(a)>Math.abs(b)?a:b);if(!R)return;const[,,,,w,hh,top0]=R,mx=Math.max(170,Math.min(w-20,(hh-top0-20)*2)),w2=Math.max(170,Math.min(mx,W));win={w:w2,x:g.a<0?g.x+g.W-w2:g.x,y:g.b<0?g.y+g.Hh-w2/2:g.y};sizing=1;show=1}
   else if(g.k==="move"){if(!R)return;win={w:g.W,x:g.x+dx,y:g.y+dy};show=1}
+  else if(g.k==="turn"&&g.f.type==="rover"){const l=g.f.lk=g.f.lk||[0,0];l[0]=Math.max(-2.6,Math.min(2.6,l[0]+sx*2.6/R[2]));l[1]=Math.max(-.5,Math.min(.9,l[1]-sy*2/R[2]))}
   else if(g.k==="turn"){const f=g.f;if(power(f)<=.1)return;if(!f.man)f.man=[...(f.look||[0,0])];f.mv=1;f.man[0]=Math.max(-1.45,Math.min(1.45,f.man[0]+sx*2.6/R[2]));f.man[1]=Math.max(-1.1,Math.min(1.1,f.man[1]-sy*2.6/R[2]))}}
  function drop2(g){sizing=0;if(g.k==="turn")g.f.mv=0;if(g.k==="size"||g.k==="move")try{localStorage.setItem("sc-win",JSON.stringify(win))}catch(e){}}
  const lapAt=[TX,1.0,TZ+.1];
@@ -150,7 +153,7 @@ function makeRocket(X,{grp,box,rod,put,pad,rk,chute}){
    if(rs!=="pad"){big=big?0:1;return true}
    if(uy<40&&ux>V0-40&&ux<V0+4){show=0;big=0;ping(420,0,.06,"square",.05);return true}
    if(ux>V0&&feedOf()&&uy>R[3]*.82){camSheet();return true}if(ux>V0){if(feeds.length){fi=(fi+1)%(feeds.length+1);tw=0;allT=0;ping(700,0,.05,"square",.05)}return true}
-   const f=steerable();if(f&&uy<40){if(power(f)<=.1)toast("This camera has no power yet.",2200);else if(f.man){f.man=null;toast("The camera looks around by itself again.",2400)}else{f.man=[...(f.look||[0,0])];toast("Swipe on the picture to turn the camera.",2600)}ping(f.man?780:520,0,.07,"triangle",.07)}return true}
+   const f=steerable();if(f&&uy<40){if(power(f)<=.1)toast("This camera has no power yet.",2200);else if(f.man){f.man=null;toast("The camera looks around by itself again.",2400)}else{f.man=[...(f.look||[0,0])];toast("Drag the picture to turn the camera.",2600)}ping(f.man?780:520,0,.07,"triangle",.07)}return true}
   const z=sp2(lapAt),D=V3.dist(lapAt,o);if(z&&D<8&&Math.hypot(z[0]-sx,z[1]-sy)<Math.max(34,150/D)){show=1;big=1;landT=0;if(!fi&&rs==="pad"&&feeds.length){fi=1;tw=0;allT=0}return true}return false}
  /* a detonator set right on the cord, or by the pad, can light it by itself */
  const CORD=[[-7.45,1.28,9.95],[-7.3,.6,9.8],[-7.1,.1,9.95],[-6.8,-.05,10.4],[-6.55,0,10.9],[-6.35,.12,11.2]];

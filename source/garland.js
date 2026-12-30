@@ -1,0 +1,17 @@
+/* ===== light strings that really hang from one hook to the next ===== */
+/* p.ls holds the hooks that this hook has a string going to. The strings carry power too, so one battery lights them all */
+function makeGarlands(X){const{B,sc,M}=X,COL=["#ff4a3a","#ffc83a","#3fc85a","#3f90ff","#c05aff"],E=COL.map(c=>M.lin(c)),had=new Map(),mk=(k,on)=>COL.map((c,i)=>{const m=new B.PBRMaterial("gar"+k+i,sc);m.albedoColor=M.lin(c);m.metallic=0;m.roughness=.25;m.maxSimultaneousLights=4;return m}),dark=mk("d"),lit=mk("l");
+ const hook=p=>V3.add(p.pos,p.nrm,.075),list=()=>X.parts().filter(p=>p.type==="strings"&&p.pos),key=(a,b)=>a.id<b.id?a.id+"-"+b.id:b.id+"-"+a.id;
+ const has=(a,b)=>(a.ls||[]).includes(b.id)||(b.ls||[]).includes(a.id);
+ /* the cord sags like a real one, with a bulb about every foot */
+ const cord=(A,Z)=>{const L=V3.dist(A,Z),sag=Math.min(.5,.05+L*.075);return{L,at:u=>[A[0]+(Z[0]-A[0])*u,A[1]+(Z[1]-A[1])*u-4*sag*u*(1-u),A[2]+(Z[2]-A[2])*u]}};
+ function build(a,b){const A=hook(a),Z=hook(b),c=cord(A,Z),root=new B.TransformNode("gar",sc);root.position.set(...A);const V=q=>new B.Vector3(q[0]-A[0],q[1]-A[1],q[2]-A[2]),n=Math.max(8,Math.ceil(c.L*5)),P=[];for(let i=0;i<=n;i++)P.push(V(c.at(i/n)));
+  const t=B.MeshBuilder.CreateTube("gt",{path:P,radius:.0055,tessellation:6,cap:3},sc);t.material=M.black;t.parent=root;t.isPickable=false;const k=Math.max(2,Math.round(c.L/.3)),G=COL.map(()=>[]),caps=[];for(let i=0;i<k;i++){const q=V(c.at((i+.5)/k)),s=B.MeshBuilder.CreateSphere("gb",{diameter:.052,segments:8},sc);s.scaling.y=1.3;s.position.set(q.x,q.y-.05,q.z);G[i%5].push(s);const h=B.MeshBuilder.CreateCylinder("gc",{diameter:.022,height:.026,tessellation:8},sc);h.position.set(q.x,q.y-.013,q.z);caps.push(h)}
+  const merge=(L,mat)=>{if(!L.length)return null;const m=B.Mesh.MergeMeshes(L,true,true);m.parent=root;m.isPickable=false;m.material=mat;return m};merge(caps,M.black);return{root,bulbs:G.map((g,i)=>merge(g,dark[i])),on:false,sig:sig(a,b),f:floorOf(a.pos[0])}}
+ const sig=(a,b)=>[...a.pos,...b.pos].map(v=>v.toFixed(2)).join();
+ return{has,
+  /* null when it worked, or the reason why not */
+  join(a,b){if(a===b)return"That is the same one. Tap a different one.";if(has(a,b))return"Those two already have a string between them.";if(floorOf(a.pos[0])!==floorOf(b.pos[0]))return"A light string cannot go through the ceiling.";const A=hook(a),Z=hook(b),L=V3.dist(A,Z);if(L>16)return"That is too far for one string. Put another one up in between.";const d=V3.sub(Z,A).map(v=>v/L),h=X.cast(A,d);if(h&&h.t<L-.12&&h.s.b[4]>1.9)return"There is a wall in the way. Put another one up in between.";(a.ls=a.ls||[]).push(b.id);return null},
+  unhook(p){p.ls=[];list().forEach(q=>{if(q.ls)q.ls=q.ls.filter(i=>i!==p.id)})},
+  count(p){return list().filter(q=>q!==p&&has(p,q)).length},
+  tick(now){const L=list(),by=new Map(L.map(p=>[p.id,p])),seen=new Set();L.forEach(p=>p.gk=0);L.forEach(a=>(a.ls||[]).forEach(id=>{const b=by.get(id);if(!b)return;a.gk=b.gk=1;const k=key(a,b);if(seen.has(k))return;seen.add(k);let g=had.get(k);if(g&&g.sig!==sig(a,b)){g.root.dispose();g=null}if(!g){g=build(a,b);had.set(k,g)}const v=X.shown(g.f);if(g.root.isEnabled(false)!==v)g.root.setEnabled(v);const on=power(a)>.1||power(b)>.1;if(on!==g.on){g.on=on;g.bulbs.forEach((m,i)=>{if(m)m.material=(on?lit:dark)[i]})}}));had.forEach((g,k)=>{if(!seen.has(k)){g.root.dispose();had.delete(k)}});lit.forEach((m,i)=>{const w=2.1+.6*Math.sin(now/420+i*1.7);m.emissiveColor.set(E[i].r*w,E[i].g*w,E[i].b*w)})}}}
