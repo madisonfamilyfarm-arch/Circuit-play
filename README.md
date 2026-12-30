@@ -1,6 +1,15 @@
 # Circuit Play
 
-Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box them up as your own parts, then use them in a 3D house and yard to fix things. There are 179 jobs in the house and on the farm, and they count by themselves when you build them.
+Sketch Circuit is a wiring and coding game. Draw circuits on a whiteboard, box them up as your own parts, then use them in a 3D house and yard to fix things. There are 191 jobs in the house and on the farm, and they count by themselves when you build them.
+
+New here? Press **I am new, show me how** on the first screen, and it walks you through things out loud.
+
+Some things to try:
+
+- **Fix a broken circuit** (under Jobs). Something is secretly wrong, and it is different every time.
+- **Drive the rover** up to a part that is not working, and press Check wiring. It tells you why.
+- **House check-up** (under More) lists everything that is not working and takes you there.
+- Catch the burglar, ride a horse, or throw the ball for Scout the dog.
 
 ## Turn on the link (one time)
 
