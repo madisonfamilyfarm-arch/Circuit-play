@@ -93,3 +93,5 @@ function buildUp2(h){const cx=U2,s=shellUp(h,cx),{wx,wz,rm,sill}=s,q=shiftH(h,cx
  thing([5.0,.72,-.7,5.75,.78,2.0],"dsteel",.012);solid([5.05,0,-.68,5.75,.72,1.98],"stuff");bx([5.55,.0,-.66,5.72,.72,1.96],"dgrey",.01);bx([5.05,0,-.66,5.2,.72,-.5],"dgrey",.01);bx([5.05,0,1.8,5.2,.72,1.96],"dgrey",.01)}
 /* [from, to, wall, which way it sticks out] */
 const SHELVES=[[-5.9,-4.4,-5,1],[-1.8,1.75,-5,1],[-5.9,-.8,2.43,-1]];
+/* every trophy spot on those shelves: x, height, z, shape, metal, size */
+const TROS=[];SHELVES.forEach(([x0,x1,z,s])=>{const n=Math.round((x1-x0)/.36);for(let k=0;k<3;k++)for(let i=0;i<n;i++)TROS.push([x0+.2+i*(x1-x0-.4)/Math.max(1,n-1),.45+k*.62,z+s*.18,(i*2+k)%3,["gold","silver","bronze"][(i+k*2)%3],1.25+((i*37+k*11)%10)*.03])});
